@@ -1,0 +1,90 @@
+media:
+  input: images
+  output: images
+
+content:
+  - name: grids
+    label: Grid designs
+    type: file
+    path: data/grids.json
+    format: json
+    list: true
+    fields:
+      - name: client
+        label: Client name
+        type: string
+        required: true
+      - name: images
+        label: Grid images (6 or 9, in order)
+        type: image
+        list: true
+        required: true
+
+  - name: rows
+    label: Row designs
+    type: file
+    path: data/rows.json
+    format: json
+    list: true
+    fields:
+      - name: client
+        label: Client name
+        type: string
+        required: true
+      - name: images
+        label: Row images (3, left to right)
+        type: image
+        list: true
+        required: true
+
+  - name: posts
+    label: Single posts
+    type: file
+    path: data/posts.json
+    format: json
+    list: true
+    fields:
+      - name: image
+        label: Post image
+        type: image
+        required: true
+      - name: client
+        label: Client name
+        type: string
+      - name: size
+        label: Size
+        type: select
+        options:
+          values: [post, square]
+
+  - name: carousels
+    label: Carousels
+    type: file
+    path: data/carousels.json
+    format: json
+    list: true
+    fields:
+      - name: client
+        label: Client name
+        type: string
+        required: true
+      - name: slides
+        label: Slides (in order)
+        type: image
+        list: true
+        required: true
+
+  - name: stories
+    label: Stories
+    type: file
+    path: data/stories.json
+    format: json
+    list: true
+    fields:
+      - name: image
+        label: Story image (9:16)
+        type: image
+        required: true
+      - name: client
+        label: Client name
+        type: string
