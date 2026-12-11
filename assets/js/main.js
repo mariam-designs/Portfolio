@@ -671,7 +671,7 @@
 
   /* ======================= ABOUT ======================= */
   // "Oct 2025 — Sep 2026" → start on one line, end under it (like the CV)
-  const yrs = (v) => { const p = String(tv(v) || "").split(/\s+[—–-]\s+/); return p.length === 2 ? `<span>${esc(p[0])} —</span><span>${esc(p[1])}</span>` : `<span>${esc(p[0])}</span>`; };
+  const yrs = (v) => { const p = String(tv(v) || "").split(/\s+[—–-]\s+/); return p.length === 2 ? `<span>${esc(p[0])} —</span> <span>${esc(p[1])}</span>` : `<span>${esc(p[0])}</span>`; };
   $("[data-about]").innerHTML = `
     <div class="about">
       <figure class="ab-photo id-wrap" data-reveal>
