@@ -118,10 +118,65 @@
     i.addEventListener("change", () => { res([...i.files]); i.remove(); });
     document.body.append(i); i.click();
   });
+  // files go up in name order (1, 2, 3 … 10), not in the order the computer lists them
+  const byName = (files) => [...files].sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: "base" }));
   const uploadMany = async (files) => {
     const out = [];
-    for (const f of files) { try { out.push(await upload(f)); } catch (e) { toast(`Upload failed: ${e.msg || e.message}`, "bad", 6000); } }
+    for (const f of byName(files)) { try { out.push(await upload(f)); } catch (e) { toast(`Upload failed: ${e.msg || e.message}`, "bad", 6000); } }
     return out;
+  };
+
+  /* ---------------------------------------------------------- drag & drop */
+  // Hold any item and drag it to its new place. apply(from, to) updates the data.
+  const sortable = (box, sel, apply, handle) => {
+    box.addEventListener("pointerdown", (e) => {
+      if (e.button > 0) return;
+      const it = e.target.closest(sel); if (!it || it.parentElement !== box) return;
+      if (handle ? !e.target.closest(handle) : e.target.closest("input,select,textarea,button,a,summary")) return;
+      const sx = e.clientX, sy = e.clientY, from = [...box.children].filter((c) => c.matches(sel)).indexOf(it);
+      let drag = false, ghost = null, raf = 0, lastX = 0, lastY = 0;
+      const place = () => {
+        const over = document.elementFromPoint(lastX, lastY)?.closest(sel);
+        if (over && over !== it && over.parentElement === box) {
+          const list = [...box.children], a = list.indexOf(it), b = list.indexOf(over);
+          box.insertBefore(it, a < b ? over.nextSibling : over);
+        }
+      };
+      const auto = () => { if (!drag) return; const edge = Math.min(70, innerHeight * 0.12); if (lastY < edge) { scrollBy(0, -12); place(); } else if (lastY > innerHeight - edge) { scrollBy(0, 12); place(); } raf = requestAnimationFrame(auto); };
+      const move = (ev) => {
+        if (!drag) {
+          if (Math.hypot(ev.clientX - sx, ev.clientY - sy) < 6) return;
+          drag = true; const r = it.getBoundingClientRect();
+          ghost = it.cloneNode(true); ghost.classList.add("ghost");
+          Object.assign(ghost.style, { left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px` });
+          document.body.append(ghost); it.classList.add("placeholder"); document.body.classList.add("dragging"); raf = requestAnimationFrame(auto);
+        }
+        ev.preventDefault(); lastX = ev.clientX; lastY = ev.clientY;
+        ghost.style.transform = `translate(${ev.clientX - sx}px, ${ev.clientY - sy}px) rotate(1.5deg) scale(1.03)`;
+        place();
+      };
+      const up = () => {
+        removeEventListener("pointermove", move); removeEventListener("pointerup", up); removeEventListener("pointercancel", up);
+        if (!drag) return;
+        cancelAnimationFrame(raf); ghost.remove(); it.classList.remove("placeholder"); document.body.classList.remove("dragging");
+        const to = [...box.children].filter((c) => c.matches(sel)).indexOf(it);
+        if (to !== from && to > -1) { apply(from, to); markDirty(); }
+        render();
+      };
+      addEventListener("pointermove", move, { passive: false }); addEventListener("pointerup", up); addEventListener("pointercancel", up);
+    });
+  };
+  const moveItem = (arr, from, to) => arr.splice(to, 0, arr.splice(from, 1)[0]);
+  // drop picture files from the computer onto a box
+  const fileDrop = (node, onFiles) => {
+    node.addEventListener("dragover", (e) => { if ([...(e.dataTransfer?.types || [])].includes("Files")) { e.preventDefault(); e.stopPropagation(); node.classList.add("drop"); } });
+    node.addEventListener("dragleave", (e) => { if (!node.contains(e.relatedTarget)) node.classList.remove("drop"); });
+    node.addEventListener("drop", (e) => { if (!e.dataTransfer?.files?.length) return; e.preventDefault(); e.stopPropagation(); node.classList.remove("drop"); onFiles([...e.dataTransfer.files]); });
+  };
+  const replaceIn = async (arr, i, files) => {
+    const f = files && files[0] ? files[0] : (await pickFiles())[0]; if (!f) return;
+    try { const p = await upload(f); const cur = arr[i]; if (cur && typeof cur === "object" && "format" in cur) { delete cur.art; delete cur.video; cur.src = p; } else arr[i] = { src: p }; markDirty(); render(); }
+    catch (e) { toast(`Upload failed: ${e.msg || e.message}`, "bad", 6000); }
   };
 
   /* ---------------------------------------------------------- draft */
@@ -283,22 +338,21 @@
     else body.append(edit(arr, i));
     return body;
   };
-  const moveBtns = (arr, i, onChange = render) => [
-    el("button", { class: "btn icon", type: "button", title: "Move up", disabled: i === 0, onclick: (e) => { e.preventDefault(); [arr[i - 1], arr[i]] = [arr[i], arr[i - 1]]; markDirty(); onChange(); } }, "↑"),
-    el("button", { class: "btn icon", type: "button", title: "Move down", disabled: i === arr.length - 1, onclick: (e) => { e.preventDefault(); [arr[i + 1], arr[i]] = [arr[i], arr[i + 1]]; markDirty(); onChange(); } }, "↓"),
-    el("button", { class: "btn icon danger", type: "button", title: "Delete", onclick: (e) => { e.preventDefault(); if (confirm("Delete this item?")) { arr.splice(i, 1); markDirty(); onChange(); } } }, "✕"),
-  ];
+  const delBtn = (arr, i, what = "item") => el("button", { class: "btn icon danger", type: "button", title: "Delete", onclick: (e) => { e.preventDefault(); e.stopPropagation(); if (confirm(`Delete this ${what}?`)) { arr.splice(i, 1); markDirty(); render(); } } }, "✕");
+  const grip = () => el("span", { class: "grip", title: "Hold and drag to move" }, "⠿");
   const openSet = new Set();
   const listEditor = (arr, key, label, { open = false } = {}) => {
     const g = el("div", { class: "group" }, el("span", { class: "lbl" }, `${label} (${arr.length})`));
+    const box = el("div", { class: "sortlist" });
     arr.forEach((it, i) => {
       const id = `${key}:${i}`;
       const d = el("details", { class: "item", open: open || openSet.has(id), ontoggle: () => (d.open ? openSet.add(id) : openSet.delete(id)) },
-        el("summary", {}, el("span", { class: "chev" }, "›"), el("span", { class: "num" }, String(i + 1).padStart(2, "0")), el("span", { class: "t" }, titleOf(it, i)), ...moveBtns(arr, i)),
+        el("summary", {}, grip(), el("span", { class: "chev" }, "›"), el("span", { class: "num" }, String(i + 1).padStart(2, "0")), el("span", { class: "t" }, titleOf(it, i)), delBtn(arr, i)),
         itemBody(arr, i));
-      g.append(d);
+      box.append(d);
     });
-    g.append(el("div", { class: "list-add" }, el("button", { class: "btn small", type: "button", onclick: () => {
+    sortable(box, "details.item", (a, b) => { moveItem(arr, a, b); openSet.clear(); }, ".grip");
+    g.append(box, el("div", { class: "list-add" }, el("button", { class: "btn small", type: "button", onclick: () => {
       const t = TEMPLATE[key] ? TEMPLATE[key]() : arr.length ? blankLike(arr[arr.length - 1]) : "";
       if (t && typeof t === "object" && "year" in t) t.year = new Date().getFullYear();
       arr.push(t); openSet.add(`${key}:${arr.length - 1}`); markDirty(); render();
@@ -307,33 +361,41 @@
   };
 
   /* ---------------------------------------------------------- social editors */
+  // a set of pictures (grid tiles, row tiles, carousel slides): hold & drag to reorder,
+  // click a picture to replace it, drop files from the computer to add them
   const gallery = (arr, { cols3 = false, addLabel = "Add images" } = {}) => {
     const g = el("div", { class: `gal${cols3 ? " c3" : ""}` });
-    arr.forEach((v, i) => g.append(el("div", { class: "tile" }, thumb(v), el("span", { class: "n" }, i + 1),
-      el("div", { class: "bar" },
-        el("button", { type: "button", title: "Move left", onclick: () => { if (i) { [arr[i - 1], arr[i]] = [arr[i], arr[i - 1]]; markDirty(); render(); } } }, "‹"),
-        el("button", { type: "button", class: "x", title: "Remove", onclick: () => { arr.splice(i, 1); markDirty(); render(); } }, "✕"),
-        el("button", { type: "button", title: "Move right", onclick: () => { if (i < arr.length - 1) { [arr[i + 1], arr[i]] = [arr[i], arr[i + 1]]; markDirty(); render(); } } }, "›")))));
-    g.append(el("button", { class: "addtile", type: "button", onclick: async () => {
-      const files = await pickFiles({ multiple: true }); if (!files.length) return;
-      (await uploadMany(files)).forEach((p) => arr.push({ src: p })); markDirty(); render();
-    } }, el("big", {}, "+"), addLabel));
+    arr.forEach((v, i) => {
+      const t = el("div", { class: "tile", title: "Hold and drag to move · click to replace" }, thumb(v), el("span", { class: "n" }, i + 1),
+        el("div", { class: "bar" },
+          el("button", { type: "button", class: "rep", title: "Replace this picture", onclick: (e) => { e.stopPropagation(); replaceIn(arr, i); } }, "↺ Replace"),
+          el("button", { type: "button", class: "x", title: "Remove", onclick: (e) => { e.stopPropagation(); arr.splice(i, 1); markDirty(); render(); } }, "✕")));
+      fileDrop(t, (files) => replaceIn(arr, i, files));
+      g.append(t);
+    });
+    sortable(g, ".tile", (a, b) => moveItem(arr, a, b));
+    const add = async (files) => { (await uploadMany(files)).forEach((p) => arr.push({ src: p })); markDirty(); render(); };
+    g.append(el("button", { class: "addtile", type: "button", onclick: async () => { const files = await pickFiles({ multiple: true }); if (files.length) add(files); } },
+      el("big", {}, "+"), addLabel, el("small", {}, "or drop files here")));
+    fileDrop(g, add);
     return g;
   };
   const clientInput = (o, key = "brand") => { const n = input(o[key], (x) => (o[key] = x)); n.placeholder = "Client name"; return n; };
   const setCard = (arr, i, bodyFn) => el("div", { class: "card" },
-    el("div", { class: "card-head" }, el("span", { class: "num" }, String(i + 1).padStart(2, "0")), el("div", { class: "grow" }, clientInput(arr[i])), ...moveBtns(arr, i)),
+    el("div", { class: "card-head" }, grip(), el("span", { class: "num" }, String(i + 1).padStart(2, "0")), el("div", { class: "grow" }, clientInput(arr[i])), delBtn(arr, i)),
     bodyFn(arr[i]));
+  const setCards = (arr, bodyFn) => { const box = el("div", { class: "sortlist" }, arr.map((_, i) => setCard(arr, i, bodyFn))); sortable(box, ".card", (a, b) => moveItem(arr, a, b), ".grip"); return box; };
   const newSetBtn = (arr, label, make) => el("button", { class: "btn primary", type: "button", onclick: () => { arr.unshift(make()); markDirty(); render(); scrollTo({ top: 0, behavior: "smooth" }); } }, label);
+  const dragTip = el("p", { class: "tip" }, "Tip: hold a picture and drag it to its place · click ↺ to swap a picture · drop files from your computer straight onto a set.");
 
   const SOCIAL = {
     grids: {
       label: "Grids", count: () => D.content.socialGrids.length,
-      lead: "A whole Instagram feed planned as one picture. Upload 6 or 9 images in feed order (top-left first).",
+      lead: "A whole Instagram feed planned as one picture. Upload 6 or 9 images — they line up by file name (1, 2, 3…) — then drag to fine-tune.",
       draw: () => {
         const arr = D.content.socialGrids;
-        return [el("div", { class: "toolbar" }, newSetBtn(arr, "+ New grid", () => ({ brand: "", tiles: [] }))),
-          ...arr.map((_, i) => setCard(arr, i, (g) => gallery(g.tiles || (g.tiles = []), { cols3: true })))];
+        return [el("div", { class: "toolbar" }, newSetBtn(arr, "+ New grid", () => ({ brand: "", tiles: [] }))), dragTip.cloneNode(true),
+          setCards(arr, (g) => gallery(g.tiles || (g.tiles = []), { cols3: true }))];
       },
     },
     rows: {
@@ -341,24 +403,24 @@
       lead: "Three posts that read as one picture. Upload the 3 images left to right — or one wide image that gets split in 3.",
       draw: () => {
         const arr = D.content.socialRows;
-        return [el("div", { class: "toolbar" }, newSetBtn(arr, "+ New row", () => ({ brand: "", tiles: [] }))),
-          ...arr.map((_, i) => setCard(arr, i, (r) => {
+        return [el("div", { class: "toolbar" }, newSetBtn(arr, "+ New row", () => ({ brand: "", tiles: [] }))), dragTip.cloneNode(true),
+          setCards(arr, (r) => {
             if (r.art || r.src) return el("div", {},
               el("div", { class: "f" }, el("span", { class: "lbl" }, "Wide image (split in 3 on the site)"),
                 imgPicker(() => ({ art: r.art, src: r.src }), (o) => { delete r.art; delete r.src; if (o && o.src) r.src = o.src; else r.tiles = r.tiles || []; }, { allowVideo: false })),
               el("button", { class: "btn small", type: "button", onclick: () => { delete r.art; delete r.src; r.tiles = []; markDirty(); render(); } }, "Use 3 separate images instead"));
             return gallery(r.tiles || (r.tiles = []), { cols3: true });
-          }))];
+          })];
       },
     },
     posts: { label: "Single posts", count: () => D.content.social.filter((s) => s.format !== "story").length, lead: "Single posts. Each one shows in an Instagram frame on the site.", draw: () => postsEditor(false) },
     carousels: {
       label: "Carousels", count: () => D.content.socialCarousels.length,
-      lead: "Swipeable posts. Upload the slides in order — the first slide is the cover.",
+      lead: "Swipeable posts. Upload the slides — they line up by file name — the first slide is the cover.",
       draw: () => {
         const arr = D.content.socialCarousels;
-        return [el("div", { class: "toolbar" }, newSetBtn(arr, "+ New carousel", () => ({ brand: "", slides: [] }))),
-          ...arr.map((_, i) => setCard(arr, i, (c) => gallery(c.slides || (c.slides = []), { addLabel: "Add slides" })))];
+        return [el("div", { class: "toolbar" }, newSetBtn(arr, "+ New carousel", () => ({ brand: "", slides: [] }))), dragTip.cloneNode(true),
+          setCards(arr, (c) => gallery(c.slides || (c.slides = []), { addLabel: "Add slides" }))];
       },
     },
     stories: { label: "Stories", count: () => D.content.social.filter((s) => s.format === "story").length, lead: "Vertical 9:16 stories.", draw: () => postsEditor(true) },
@@ -366,29 +428,31 @@
   let newClient = "";
   const postsEditor = (story) => {
     const all = D.content.social, idx = all.map((s, i) => [s, i]).filter(([s]) => (s.format === "story") === story).map(([, i]) => i);
-    const swap = (a, b) => { [all[a], all[b]] = [all[b], all[a]]; markDirty(); render(); };
     const cl = input(newClient, (x) => (newClient = x)); cl.placeholder = "Client name for the new uploads";
+    const addFiles = async (files) => {
+      const paths = await uploadMany(files);
+      const items = paths.map((p) => ({ src: p, format: story ? "story" : "post", brand: newClient }));
+      const firstPos = idx.length ? idx[0] : all.length; all.splice(firstPos, 0, ...items); markDirty(); render();
+    };
     const bar = el("div", { class: "toolbar" }, el("div", { class: "grow" }, cl),
-      el("button", { class: "btn primary", type: "button", onclick: async () => {
-        const files = await pickFiles({ multiple: true }); if (!files.length) return;
-        const paths = await uploadMany(files);
-        const items = paths.map((p) => ({ src: p, format: story ? "story" : "post", brand: newClient }));
-        const firstPos = idx.length ? idx[0] : all.length; all.splice(firstPos, 0, ...items); markDirty(); render();
-      } }, story ? "+ Add stories" : "+ Add posts"));
+      el("button", { class: "btn primary", type: "button", onclick: async () => { const files = await pickFiles({ multiple: true }); if (files.length) addFiles(files); } }, story ? "+ Add stories" : "+ Add posts"));
     const grid = el("div", { class: "postcards" });
-    idx.forEach((ai, j) => {
+    idx.forEach((ai) => {
       const s = all[ai];
-      grid.append(el("div", { class: `postcard${story ? " story" : ""}` }, thumb(s),
+      const card = el("div", { class: `postcard${story ? " story" : ""}`, title: "Hold the picture and drag to move" },
+        el("div", { class: "pthumb" }, thumb(s), el("button", { type: "button", class: "rep", title: "Replace this picture", onclick: (e) => { e.stopPropagation(); replaceIn(all, ai); } }, "↺ Replace")),
         el("div", { class: "pb" },
           clientInput(s),
-          story ? null : (() => { const sel = el("select", { onchange: () => { s.format = sel.value; markDirty(); } }, ["post", "square"].map((o) => el("option", { value: o, selected: s.format === o }, o === "post" ? "Post 4:5" : "Square 1:1"))); return sel; })(),
           el("div", { class: "row" },
-            el("button", { class: "btn icon", type: "button", title: "Move earlier", disabled: j === 0, onclick: () => swap(ai, idx[j - 1]) }, "‹"),
-            el("button", { class: "btn icon", type: "button", title: "Move later", disabled: j === idx.length - 1, onclick: () => swap(ai, idx[j + 1]) }, "›"),
-            el("button", { class: "btn small", type: "button", onclick: async () => { const [f] = await pickFiles(); if (!f) return; try { const p = await upload(f); delete s.art; s.src = p; markDirty(); render(); } catch (e) { toast(`Upload failed: ${e.msg || e.message}`, "bad"); } } }, "Replace"),
-            el("button", { class: "btn icon danger", type: "button", title: "Delete", onclick: () => { if (confirm("Delete this design?")) { all.splice(ai, 1); markDirty(); render(); } } }, "✕")))));
+            story ? el("span", { class: "grow" }) : (() => { const sel = el("select", { class: "grow", onchange: () => { s.format = sel.value; markDirty(); } }, ["post", "square"].map((o) => el("option", { value: o, selected: s.format === o }, o === "post" ? "Post 4:5" : "Square 1:1"))); return sel; })(),
+            el("button", { class: "btn icon danger", type: "button", title: "Delete", onclick: () => { if (confirm("Delete this design?")) { all.splice(ai, 1); markDirty(); render(); } } }, "✕"))));
+      fileDrop(card, (files) => replaceIn(all, ai, files));
+      grid.append(card);
     });
-    return [bar, grid];
+    // reorder within this kind only (posts among posts, stories among stories)
+    sortable(grid, ".postcard", (a, b) => { const sub = idx.map((i) => all[i]); moveItem(sub, a, b); idx.forEach((i, j) => (all[i] = sub[j])); });
+    fileDrop(grid, addFiles);
+    return [bar, el("p", { class: "tip" }, "Tip: hold a design and drag it to its place · ↺ swaps the picture · drop files here to add them."), grid];
   };
 
   /* ---------------------------------------------------------- views */
