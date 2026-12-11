@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-11T11:27:59.622Z",
+  "updated": "2026-12-11T11:39:24.288Z",
   "site": {
     "name": {
       "en": "Mariam Mustafa",
@@ -938,31 +938,35 @@
     ],
     "socialGrids": [
       {
-        "brand": "Lune Skin",
+        "brand": "GR TECHNOLOGY ",
         "tiles": [
-          "lune.tile1",
-          "lune.tile2",
-          "lune.tile4",
-          "lune.tile0",
-          "lune.tile5",
-          "lune.tile3",
-          "lune.tile2",
-          "lune.tile4",
-          "lune.tile1"
-        ]
-      },
-      {
-        "brand": "Hayl Coffee",
-        "tiles": [
-          "hayl.post",
-          "hayl.cup",
-          "hayl.bag",
-          "hayl.pattern",
-          "hayl.logo",
-          "hayl.cards",
-          "hayl.cup",
-          "hayl.post",
-          "hayl.bag"
+          {
+            "src": "images/2026-12/artboard-4-dib48.png"
+          },
+          {
+            "src": "images/2026-12/artboard-1-copy-2-k8yk5.png"
+          },
+          {
+            "src": "images/2026-12/artboard-1-copy-5-bms0y.png"
+          },
+          {
+            "src": "images/2026-12/artboard-1-copy-4-7ivmy.png"
+          },
+          {
+            "src": "images/2026-12/artboard-1-copy-o5imt.png"
+          },
+          {
+            "src": "images/2026-12/artboard-2-hngbb.png"
+          },
+          {
+            "src": "images/2026-12/artboard-3-oo3cj.png"
+          },
+          {
+            "src": "images/2026-12/artboard-1-copy-3-hl6qp.png"
+          },
+          {
+            "src": "images/2026-12/artboard-1-y5hd4.png"
+          }
         ]
       },
       {
