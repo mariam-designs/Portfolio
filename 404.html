@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>404 — Mariam Mustafa</title>
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#07050d">
+  <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;1,300&family=Manrope:wght@400;600&family=Amiri&family=IBM+Plex+Sans+Arabic:wght@400&display=swap">
+  <!-- Root-relative so it works for deep missing URLs. In a GitHub Pages sub-folder, change "/assets" to "assets". -->
+  <link rel="stylesheet" href="/assets/css/style.css">
+  <script>
+    if (location.protocol === "file:") document.querySelectorAll('link[href^="/assets"]').forEach(function (l) { l.href = l.getAttribute("href").slice(1); });
+    try { if (localStorage.getItem("mm-lang") === "ar") { document.documentElement.lang = "ar"; document.documentElement.dir = "rtl"; } } catch (e) {}
+  </script>
+</head>
+<body>
+  <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+  <main class="e404">
+    <div>
+      <p class="n" aria-hidden="true">404</p>
+      <h1 data-ar="هذه الصفحة ضاعت بين <em>الطبقات.</em>">This page got lost in the <em>layers.</em></h1>
+      <a class="btn btn--solid" data-home href="/index.html" data-ar="العودة للرئيسية">Back home</a>
+    </div>
+  </main>
+  <script>
+    if (document.documentElement.lang === "ar") document.querySelectorAll("[data-ar]").forEach(function (el) { el.innerHTML = el.getAttribute("data-ar"); });
+    if (location.protocol === "file:") document.querySelector("[data-home]").href = "index.html";
+  </script>
+</body>
+</html>
