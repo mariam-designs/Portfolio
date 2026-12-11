@@ -100,96 +100,30 @@
       }
     ],
     "clients": [
-      {
-        "name": "Hayl",
-        "style": "caps",
-        "glyph": "arch"
-      },
-      {
-        "name": "Lune",
-        "style": "script",
-        "glyph": "moon"
-      },
-      {
-        "name": "NABD",
-        "style": "thin",
-        "glyph": "ring"
-      },
-      {
-        "name": "Samra",
-        "style": "serif",
-        "glyph": "none"
-      },
-      {
-        "name": "Wadi",
-        "style": "bold",
-        "glyph": "drop"
-      },
-      {
-        "name": "Atlas Travel",
-        "style": "caps",
-        "glyph": "none"
-      },
-      {
-        "name": "زيتون",
-        "style": "arabic",
-        "glyph": "leaf"
-      },
-      {
-        "name": "Maison Rula",
-        "style": "serif",
-        "glyph": "none"
-      },
-      {
-        "name": "Bloom & Co.",
-        "style": "script",
-        "glyph": "star"
-      },
-      {
-        "name": "ORBIT",
-        "style": "bold",
-        "glyph": "ring"
-      },
-      {
-        "name": "Qamar Studio",
-        "style": "thin",
-        "glyph": "moon"
-      },
-      {
-        "name": "Dara Beauty",
-        "style": "serif",
-        "glyph": "none"
-      },
-      {
-        "name": "Nomad Coffee",
-        "style": "caps",
-        "glyph": "none"
-      },
-      {
-        "name": "نور",
-        "style": "arabic",
-        "glyph": "star"
-      },
-      {
-        "name": "Jasmine Spa",
-        "style": "script",
-        "glyph": "leaf"
-      },
-      {
-        "name": "KARMA",
-        "style": "bold",
-        "glyph": "none"
-      },
-      {
-        "name": "Sahra Hotel",
-        "style": "thin",
-        "glyph": "arch"
-      },
-      {
-        "name": "Mira Jewelry",
-        "style": "serif",
-        "glyph": "star"
-      }
+      { "name": "Challenge Burger", "src": "assets/clients/challenge-burger.png" },
+      { "name": "Fatty Dab’s Burger Shack", "src": "assets/clients/fatty-dabs.png" },
+      { "name": "الوجبة الذهبية", "src": "assets/clients/al-wajba-al-thahabia.png" },
+      { "name": "Meat Me", "src": "assets/clients/meat-me.png" },
+      { "name": "كباب الذيب", "src": "assets/clients/kabab-al-deeb.png" },
+      { "name": "Hamada", "src": "assets/clients/hamada.png" },
+      { "name": "Pollo", "src": "assets/clients/pollo.png" },
+      { "name": "Mr. Crunch", "src": "assets/clients/mr-crunch.png" },
+      { "name": "Route 65", "src": "assets/clients/route-65.png" },
+      { "name": "Tataki", "src": "assets/clients/tataki.png" },
+      { "name": "Wilys", "src": "assets/clients/wilys.png" },
+      { "name": "الموصلي", "src": "assets/clients/al-mosuli.png" },
+      { "name": "Grounded Coffee House", "src": "assets/clients/grounded.png" },
+      { "name": "Embers", "src": "assets/clients/embers.png" },
+      { "name": "Hungery", "src": "assets/clients/hungery.png" },
+      { "name": "Don Pollo", "src": "assets/clients/don-pollo.png" },
+      { "name": "Jarwan", "src": "assets/clients/jarwan.png" },
+      { "name": "Jarwan Specialty Coffee", "src": "assets/clients/jarwan-specialty.png" },
+      { "name": "VRTY", "src": "assets/clients/vrty.png" },
+      { "name": "KOW CO.", "src": "assets/clients/kow-co.png" },
+      { "name": "Client", "src": "assets/clients/client-robot.png" },
+      { "name": "Trip", "src": "assets/clients/trip.png" },
+      { "name": "DentHouse", "src": "assets/clients/denthouse.png" },
+      { "name": "Tortilla", "src": "assets/clients/tortilla.png" }
     ],
     "branding": [
       {

@@ -327,7 +327,15 @@
   const cl = C.clients || [];
   const clientHtml = (c) => `<span class="client c-${c.style || "serif"}" ${c.style === "arabic" ? 'lang="ar"' : ""}>${c.src ? `<img src="${esc(c.src)}" alt="${esc(c.name)}">` : `${c.glyph && GLYPH[c.glyph] ? `<svg viewBox="0 0 24 24" aria-hidden="true">${GLYPH[c.glyph]}</svg>` : ""}${esc(c.name)}`}</span>`;
   const clEl = $("[data-clients]");
-  clEl.innerHTML = `
+  // real logos → a tidy grid; written names → the falling pills
+  const clLogos = cl.length > 0 && cl.every((c) => c.src);
+  clEl.innerHTML = clLogos ? `
+    <div class="wrap">
+      <div class="cf cf--logos" data-cf>
+        <p class="cf-plate"><span class="label" id="clients-t">${t("clients.title2")}</span></p>
+        <ul class="cl-logos">${cl.map((c, i) => `<li data-reveal style="--i:${i}"><img src="${esc(c.src)}" alt="${esc(c.name)}" title="${esc(c.name)}" loading="lazy"></li>`).join("")}</ul>
+      </div>
+    </div>` : `
     <div class="wrap">
       <div class="cf" data-cf>
         <p class="cf-plate"><span class="label" id="clients-t">${t("clients.title2")}</span><span class="cl-note">${t("clients.note")}</span></p>
@@ -335,7 +343,7 @@
         <p class="cf-hint" aria-hidden="true">${isAr ? "✦ اسحب الأسماء وارمِها ✦" : "✦ Grab a name and toss it ✦"}</p>
       </div>
     </div>`;
-  {
+  if (!clLogos) {
     const cf = $("[data-cf]", clEl), box = $(".cf-box", cf);
     const els = $$(".cf-tile", box);
     const G = 0.62, REST = 0.18, FRIC = 0.86;
