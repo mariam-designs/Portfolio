@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-11T11:39:24.288Z",
+  "updated": "2026-12-11T11:51:22.080Z",
   "site": {
     "name": {
       "en": "Mariam Mustafa",
@@ -941,19 +941,22 @@
         "brand": "GR TECHNOLOGY ",
         "tiles": [
           {
-            "src": "images/2026-12/artboard-4-dib48.png"
+            "src": "images/2026-12/artboard-1-y5hd4.png"
+          },
+          {
+            "src": "images/2026-12/artboard-1-copy-o5imt.png"
           },
           {
             "src": "images/2026-12/artboard-1-copy-2-k8yk5.png"
           },
           {
-            "src": "images/2026-12/artboard-1-copy-5-bms0y.png"
+            "src": "images/2026-12/artboard-1-copy-3-hl6qp.png"
           },
           {
             "src": "images/2026-12/artboard-1-copy-4-7ivmy.png"
           },
           {
-            "src": "images/2026-12/artboard-1-copy-o5imt.png"
+            "src": "images/2026-12/artboard-1-copy-5-bms0y.png"
           },
           {
             "src": "images/2026-12/artboard-2-hngbb.png"
@@ -962,10 +965,7 @@
             "src": "images/2026-12/artboard-3-oo3cj.png"
           },
           {
-            "src": "images/2026-12/artboard-1-copy-3-hl6qp.png"
-          },
-          {
-            "src": "images/2026-12/artboard-1-y5hd4.png"
+            "src": "images/2026-12/artboard-4-dib48.png"
           }
         ]
       },
