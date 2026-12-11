@@ -2136,3 +2136,12 @@ body > .site-footer{padding-bottom:84px}
 .cl-logos li{display:flex;align-items:center;justify-content:center;height:var(--lh);overflow:visible}
 .cl-logos img{max-height:var(--lh)}
 @media (max-width:560px){.cl-logos{--lh:40px}}
+
+/* ===== v56: previous clients back in the moving frame, as small logo tiles ===== */
+.cf--logo .cf-tile{width:92px;height:58px;padding:0;justify-content:center;border-radius:16px}
+.cf--logo .cf-tile .client{display:flex;align-items:center;justify-content:center;width:100%;height:100%}
+.cf--logo .cf-tile .client img{width:auto;height:auto;max-width:68px;max-height:38px;filter:none;object-fit:contain;-webkit-user-drag:none}
+@media (max-width:600px){
+  .cf--logo .cf-tile{width:66px;height:44px;border-radius:12px}
+  .cf--logo .cf-tile .client img{max-width:48px;max-height:28px}
+}
