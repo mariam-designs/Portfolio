@@ -2096,7 +2096,7 @@ body > .site-footer{padding-bottom:84px}
 [lang=ar] .xp2-list li{grid-template-columns:205px minmax(0,1fr)}
 .xp2-list li::before{top:17px}
 .xp2.edu{padding:9px 14px 5px;border-radius:13px}
-.xp2.edu .xp2-h{margin-bottom:4px;font-size:10px}
+.xp2.edu .xp2-h{margin-bottom:4px}
 .xp2.edu .xp2-list li{padding-block:5px;font-size:13px}
 .xp2.edu .xp2-r small{font-size:.88em}
 @media (max-width:760px){
@@ -2106,4 +2106,15 @@ body > .site-footer{padding-bottom:84px}
   .xp2-list li::before{top:15px}
   .xp2.edu{padding:8px 12px 4px}
   .xp2.edu .xp2-list li{font-size:12.5px}
+}
+
+/* ===== v54: education: label outside, compact framed box ===== */
+.xp2.edu{padding:0;border:0;background:none;border-radius:0}
+.xp2.edu .xp2-h{margin-bottom:8px}
+.edu-box{width:fit-content;max-width:100%;padding:8px 16px;border-radius:12px;background:linear-gradient(135deg,rgba(168,85,247,.12),rgba(255,255,255,.03));border:1px solid rgba(196,181,253,.22)}
+.xp2.edu .xp2-list li{padding-block:2px;column-gap:16px}
+.xp2.edu .xp2-list li{grid-template-columns:auto minmax(0,1fr)}
+@media (max-width:760px){
+  .edu-box{width:auto;padding:8px 12px}
+  .xp2.edu .xp2-list li{grid-template-columns:minmax(0,1fr)}
 }

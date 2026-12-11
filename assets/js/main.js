@@ -695,7 +695,7 @@
         </dl>
         ${(S.education || []).length ? `<div class="xp2 edu" data-reveal>
             <p class="label xp2-h">${t("about.edu")}</p>
-            <ol class="xp2-list">${S.education.map((x, i) => `<li style="--d:${i}"><span class="xp2-y">${yrs(x.years)}</span><span class="xp2-r"><b>${esc(tv(x.school))}</b>${tv(x.degree) ? `<small>${esc(tv(x.degree))}</small>` : ""}</span></li>`).join("")}</ol>
+            <div class="edu-box"><ol class="xp2-list">${S.education.map((x, i) => `<li style="--d:${i}"><span class="xp2-y">${yrs(x.years)}</span><span class="xp2-r"><b>${esc(tv(x.school))}</b>${tv(x.degree) ? `<small>${esc(tv(x.degree))}</small>` : ""}</span></li>`).join("")}</ol></div>
           </div>` : ""}
         ${(() => {
           const real = (S.experience || []).length > 0;
