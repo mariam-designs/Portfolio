@@ -2069,3 +2069,22 @@ body > .site-footer{padding-bottom:84px}
 .xp2-list li{align-items:flex-start}
 .xp2-list li::before{top:14px;translate:0 0}
 .xp2.edu + .xp2{margin-top:18px}
+
+/* ===== v52: about: date | company + role, education in its own box ===== */
+.xp2-list li{display:grid;grid-template-columns:128px minmax(0,1fr);gap:18px;align-items:start;padding-block:9px}
+.xp2-y{min-width:0;white-space:normal;line-height:1.45}
+.xp2-y span{display:block}
+.xp2-r{line-height:1.45}
+.xp2-r b{display:block}
+.xp2-list li::before{top:16px}
+/* education: a framed box on top */
+.xp2.edu{padding:14px 18px 10px;border-radius:16px;background:linear-gradient(135deg,rgba(168,85,247,.12),rgba(255,255,255,.03));border:1px solid rgba(196,181,253,.22)}
+.xp2.edu .xp2-list{border:0}
+.xp2.edu .xp2-list li{padding-inline-start:0}
+.xp2.edu .xp2-list li::before{display:none}
+.xp2.edu + .xp2{margin-top:24px}
+@media (max-width:760px){
+  .xp2-list li{grid-template-columns:96px minmax(0,1fr);gap:12px}
+  .xp2-y{font-size:11.5px}
+  .xp2.edu{padding:12px 14px 8px}
+}
