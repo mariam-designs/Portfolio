@@ -1,22 +1,13 @@
 /* =====================================================================
-   YOUR UPLOADS
-   Everything you add in the dashboard (app.pagescms.org) is saved in
-   data/posts.json, grids.json, rows.json, carousels.json, stories.json.
-   This file reads them before the site is drawn.
-   As soon as a section has at least one real upload, that section shows
-   your real work instead of the sample placeholders.
+   YOUR DASHBOARD CHANGES
+   Everything you edit at  /admin  is saved in  data/site.json :
+     site    → your details (name, photo, CV, links, experience, tools…)
+     content → every section (clients, branding, social, print, campaigns…)
+     text    → any wording you changed, in English and Arabic
+   This file applies it before the site is drawn. If the file is missing,
+   the site simply shows what is in site.config.js / content.js / i18n.js.
    ===================================================================== */
 (() => {
-  const C = window.CONTENT || (window.CONTENT = {});
-  const arr = (v) => (Array.isArray(v) ? v : v ? [v] : []);
-  const img = (v) => (typeof v === "string" ? v : v && (v.image || v.src || v.path)) || "";
-  const pics = (v) => arr(v).map(img).filter(Boolean).map((src) => ({ src }));
-  const get = (name) =>
-    fetch(`data/${name}.json`, { cache: "no-store" })
-      .then((r) => (r.ok ? r.json() : []))
-      .then((d) => arr(d))
-      .catch(() => []);
-
   let started = false;
   const start = () => {
     if (started) return; started = true;
@@ -26,27 +17,15 @@
   };
   setTimeout(start, 3000);   // never keep the site waiting
 
-  Promise.all(["posts", "grids", "rows", "carousels", "stories"].map(get))
-    .then(([posts, grids, rows, cars, stories]) => {
-      posts = posts.filter((p) => img(p.image));
-      stories = stories.filter((p) => img(p.image));
-      const old = C.social || [];
-      if (posts.length || stories.length) {
-        C.social = [
-          ...(posts.length
-            ? posts.map((p) => ({ src: img(p.image), format: p.size === "square" ? "square" : "post", brand: p.client || "" }))
-            : old.filter((s) => s.format !== "story")),
-          ...(stories.length
-            ? stories.map((p) => ({ src: img(p.image), format: "story", brand: p.client || "" }))
-            : old.filter((s) => s.format === "story")),
-        ];
-      }
-      const g = grids.map((x) => ({ brand: x.client || "", tiles: pics(x.images) })).filter((x) => x.tiles.length);
-      if (g.length) C.socialGrids = g;
-      const r = rows.map((x) => ({ brand: x.client || "", tiles: pics(x.images).slice(0, 3) })).filter((x) => x.tiles.length);
-      if (r.length) C.socialRows = r;
-      const c = cars.map((x) => ({ brand: x.client || "", slides: pics(x.slides) })).filter((x) => x.slides.length);
-      if (c.length) C.socialCarousels = c;
+  fetch("data/site.json", { cache: "no-store" })
+    .then((r) => (r.ok ? r.json() : null))
+    .then((d) => {
+      if (!d || typeof d !== "object") return;
+      if (d.site && typeof d.site === "object") Object.assign(window.SITE || (window.SITE = {}), d.site);
+      if (d.content && typeof d.content === "object") Object.assign(window.CONTENT || (window.CONTENT = {}), d.content);
+      const S = window.I18N && window.I18N.strings;
+      if (S && d.text) ["en", "ar"].forEach((l) => { if (d.text[l] && S[l]) Object.assign(S[l], d.text[l]); });
     })
+    .catch(() => {})
     .finally(start);
 })();

@@ -158,6 +158,7 @@
   const lang = document.documentElement.lang === "ar" ? "ar" : "en";
   const AR = "٠١٢٣٤٥٦٧٨٩";
   window.I18N = {
+    strings: STR,   // the dashboard can override any text
     lang,
     isAr: lang === "ar",
     t: (k) => STR[lang][k] ?? STR.en[k] ?? k,

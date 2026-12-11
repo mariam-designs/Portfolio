@@ -1,0 +1,519 @@
+/* =====================================================================
+   ADMIN DASHBOARD — edit the whole portfolio and publish it to GitHub.
+   • Sign in with a GitHub access token (it stays in this browser only).
+   • Every change is kept as a draft until you press "Save & publish".
+   • Pictures are uploaded to  images/  in your repository.
+   • Everything is saved in  data/site.json  — the site reads it on load.
+   Open with  ?demo  to try it without signing in (nothing is saved).
+   ===================================================================== */
+(() => {
+  "use strict";
+  const $ = (s, r = document) => r.querySelector(s);
+  const clone = (v) => JSON.parse(JSON.stringify(v ?? null));
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const el = (tag, props = {}, ...kids) => {
+    const n = document.createElement(tag);
+    for (const [k, v] of Object.entries(props || {})) {
+      if (v == null || v === false) continue;
+      if (k === "class") n.className = v;
+      else if (k === "html") n.innerHTML = v;
+      else if (k.startsWith("on")) n.addEventListener(k.slice(2), v);
+      else if (k in n && typeof v !== "string") n[k] = v;
+      else n.setAttribute(k, v === true ? "" : v);
+    }
+    kids.flat(9).forEach((c) => c != null && c !== false && n.append(c.nodeType ? c : document.createTextNode(String(c))));
+    return n;
+  };
+
+  /* ---------------------------------------------------------- state */
+  const LS = "mm-admin-v1";
+  const DEMO = new URLSearchParams(location.search).has("demo");
+  let cfg = JSON.parse(localStorage.getItem(LS) || "{}");
+  cfg.repo = cfg.repo || "mariam-designs/Portfolio";
+  const STR = (window.I18N && window.I18N.strings) || { en: {}, ar: {} };
+  const DEF = { site: clone(window.SITE || {}), content: clone(window.CONTENT || {}) };
+  let D = null, dirty = false, view = "social", sub = "grids", saving = false;
+  const previews = new Map();         // uploaded path → local preview url
+  const demoFiles = new Map();
+
+  /* ---------------------------------------------------------- toast */
+  let toastT = 0;
+  const toast = (msg, kind = "", ms = 3200) => {
+    const t = $("#toast"); t.textContent = msg; t.className = `toast show ${kind}`;
+    clearTimeout(toastT); if (ms) toastT = setTimeout(() => (t.className = "toast"), ms);
+  };
+
+  /* ---------------------------------------------------------- GitHub */
+  const b64enc = (str) => { const b = new TextEncoder().encode(str); let s = ""; for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode(...b.subarray(i, i + 0x8000)); return btoa(s); };
+  const b64dec = (b) => new TextDecoder().decode(Uint8Array.from(atob(String(b).replace(/\s/g, "")), (c) => c.charCodeAt(0)));
+  const blobB64 = (blob) => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(",")[1] || ""); r.onerror = rej; r.readAsDataURL(blob); });
+  const encPath = (p) => p.split("/").map(encodeURIComponent).join("/");
+
+  const gh = async (path, opt = {}) => {
+    const r = await fetch(`https://api.github.com/repos/${cfg.repo}${path}`, {
+      ...opt, cache: "no-store",
+      headers: { Accept: "application/vnd.github+json", Authorization: `Bearer ${cfg.token}`, "X-GitHub-Api-Version": "2022-11-28", ...(opt.body ? { "Content-Type": "application/json" } : {}) },
+    });
+    if (!r.ok) { const e = new Error(`GitHub ${r.status}`); e.status = r.status; try { e.msg = (await r.json()).message; } catch (_) {} throw e; }
+    return r.status === 204 ? null : r.json();
+  };
+  const getFile = async (path) => {
+    if (DEMO) return demoFiles.has(path) ? { text: demoFiles.get(path), sha: "demo" } : null;
+    try { const j = await gh(`/contents/${encPath(path)}?ref=${encodeURIComponent(cfg.branch)}`); return { text: b64dec(j.content || ""), sha: j.sha }; }
+    catch (e) { if (e.status === 404) return null; throw e; }
+  };
+  const putFile = async (path, b64, message, sha) => {
+    if (DEMO) { demoFiles.set(path, b64.length < 200000 ? (() => { try { return b64dec(b64); } catch (_) { return ""; } })() : ""); return; }
+    await gh(`/contents/${encPath(path)}`, { method: "PUT", body: JSON.stringify({ message, content: b64, branch: cfg.branch, ...(sha ? { sha } : {}) }) });
+  };
+
+  /* ---------------------------------------------------------- images */
+  const isPath = (v) => typeof v === "string" && (/[\/]/.test(v) || /\.(png|jpe?g|webp|gif|svg|avif|mp4|webm|mov|pdf)$/i.test(v));
+  const srcURL = (p) => previews.get(p) || (DEMO ? `../${p}` : `https://raw.githubusercontent.com/${cfg.repo}/${cfg.branch}/${encPath(p)}`);
+  const asImg = (v) => (typeof v === "string" ? (isPath(v) ? { src: v } : { art: v }) : v || {});
+  const thumbHTML = (v) => {
+    const o = asImg(v);
+    if (o.video) return `<video src="${esc(srcURL(o.video))}" muted playsinline></video>`;
+    if (o.src) return `<img src="${esc(srcURL(o.src))}" alt="" loading="lazy">`;
+    if (o.art && window.ART && window.ART.has(o.art)) return window.ART.render(o.art);
+    return `<span class="empty">No image</span>`;
+  };
+  const thumb = (v, cls = "thumb") => el("div", { class: cls, html: thumbHTML(v) });
+
+  const prepare = async (file) => {
+    const ext0 = (file.name.split(".").pop() || "bin").toLowerCase();
+    if (/^image\/(jpeg|png|webp)$/.test(file.type) && window.createImageBitmap) {
+      try {
+        const bmp = await createImageBitmap(file);
+        const max = 2400, k = Math.min(1, max / Math.max(bmp.width, bmp.height));
+        if (k < 1 || file.size > 1.6e6) {
+          const c = document.createElement("canvas"); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+          c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
+          const type = file.type === "image/jpeg" ? "image/jpeg" : "image/webp";      // webp keeps transparency
+          const blob = await new Promise((r) => c.toBlob(r, type, 0.88));
+          if (blob) return { blob, ext: type === "image/jpeg" ? "jpg" : "webp" };
+        }
+      } catch (_) {}
+    }
+    return { blob: file, ext: ext0 };
+  };
+  let queue = Promise.resolve(), pending = 0;
+  const upload = (file) => {
+    pending++;
+    const job = queue.then(async () => {
+      if (file.size > 45e6) throw new Error(`${file.name} is too big (max 45 MB)`);
+      const { blob, ext } = await prepare(file);
+      const d = new Date(), base = (file.name.replace(/\.[^.]+$/, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40)) || "image";
+      const path = `images/${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}/${base}-${Math.random().toString(36).slice(2, 7)}.${ext}`;
+      toast(`Uploading ${file.name}…`, "", 0);
+      await putFile(path, await blobB64(blob), `Upload ${path}`);
+      previews.set(path, URL.createObjectURL(blob));
+      return path;
+    });
+    queue = job.catch(() => {});
+    return job.finally(() => { pending--; if (!pending) toast("Uploaded ✓ — press “Save & publish” when you are done", "ok"); });
+  };
+  const pickFiles = ({ multiple = false, accept = "image/*" } = {}) => new Promise((res) => {
+    const i = el("input", { type: "file", accept, multiple, style: "display:none" });
+    i.addEventListener("change", () => { res([...i.files]); i.remove(); });
+    document.body.append(i); i.click();
+  });
+  const uploadMany = async (files) => {
+    const out = [];
+    for (const f of files) { try { out.push(await upload(f)); } catch (e) { toast(`Upload failed: ${e.msg || e.message}`, "bad", 6000); } }
+    return out;
+  };
+
+  /* ---------------------------------------------------------- draft */
+  const markDirty = () => { dirty = true; updatePill(); };
+  const updatePill = () => { const p = $("#pill"); if (!p) return; p.className = `pill${DEMO ? " demo" : dirty ? " dirty" : ""}`; p.textContent = DEMO ? (dirty ? "Demo · not saved" : "Demo mode") : dirty ? "Unsaved changes" : "All saved"; };
+  addEventListener("beforeunload", (e) => { if (dirty && !DEMO) { e.preventDefault(); e.returnValue = ""; } });
+
+  const cleanText = () => {
+    const out = { en: {}, ar: {} };
+    ["en", "ar"].forEach((l) => Object.entries(D.text[l] || {}).forEach(([k, v]) => { if (typeof v === "string" && v !== STR[l]?.[k]) out[l][k] = v; }));
+    return out;
+  };
+  const save = async () => {
+    if (saving) return;
+    if (pending) { toast("Wait for the uploads to finish…"); return; }
+    saving = true; const b = $("#save"); if (b) { b.disabled = true; b.textContent = "Publishing…"; }
+    try {
+      const json = JSON.stringify({ updated: new Date().toISOString(), site: D.site, content: D.content, text: cleanText() }, null, 2) + "\n";
+      const cur = await getFile("data/site.json");
+      await putFile("data/site.json", b64enc(json), "Update site from admin", cur && cur.sha);
+      dirty = false; updatePill();
+      toast(DEMO ? "Demo: this would be published now (nothing was saved)" : "Published ✓ — your site updates in about a minute", "ok", 6000);
+    } catch (e) {
+      toast(e.status === 401 || e.status === 403 ? "Your access key can’t write to the repository — sign in again" : `Could not publish: ${e.msg || e.message}`, "bad", 8000);
+    } finally { saving = false; if (b) { b.disabled = false; b.textContent = "Save & publish"; } }
+  };
+
+  /* ---------------------------------------------------------- labels */
+  const LABEL = {
+    name: "Name", industry: "Industry", year: "Year", accent: "Accent colour", tagline: "Short description", teaser: "Card image (on the page)",
+    cover: "Cover image", logo: "Logo", palette: "Colours", hex: "Colour", fonts: "Fonts", family: "Font name", css: "Font (CSS)", weight: "Weight",
+    spacing: "Letter spacing", italic: "Italic", role: "Role", applications: "Mockups", label: "Caption", pattern: "Pattern image",
+    posters: "Posters", more: "More images", client: "Client", idea: "The idea", deliverables: "Deliverables", main: "Main image",
+    style: "Text style", glyph: "Small icon", brand: "Client", format: "Size", years: "Years", place: "Company / studio", note: "What you did",
+    short: "Short (2 letters)", location: "Location", titleFont: "Font for section titles", cv: "CV (PDF file)", portrait: "Your photo",
+    email: "Email", phone: "Phone", sticker: "Sticker on “Portfolio”", links: "Links", behance: "Behance", instagram: "Instagram",
+    linkedin: "LinkedIn", whatsapp: "WhatsApp link", experience: "Experience", tools: "Tools", id: "ID (no spaces)",
+  };
+  const HINT = {
+    email: "Leave empty to hide it from the site.", phone: "Leave empty to hide it.", whatsapp: "Format: https://wa.me/9627XXXXXXXX",
+    id: "Short, lowercase, unique — e.g. hayl", accent: "The colour used on this brand’s card", css: "Usually the same as the font name",
+    cv: "Upload your CV as PDF — the CV button on the site opens it.", tiles: "",
+  };
+  const SELECT = {
+    style: ["serif", "caps", "bold", "script", "thin", "arabic"], glyph: ["none", "arch", "moon", "drop", "star", "ring", "leaf"],
+    titleFont: ["Unbounded", "Urbanist", "Syne"], format: ["post", "square", "story"],
+  };
+  const IMG_STR = new Set(["portrait", "sticker", "logo"]);     // site settings that hold a picture path
+  const HIDE = new Set(["respectReducedMotion", "map", "updated"]);
+  const human = (k) => LABEL[k] || String(k).replace(/([A-Z])/g, " $1").replace(/^./, (c) => c.toUpperCase());
+  const isBi = (v) => v && typeof v === "object" && !Array.isArray(v) && ("en" in v || "ar" in v) && Object.keys(v).every((k) => k === "en" || k === "ar");
+  const isImgObj = (v) => v && typeof v === "object" && !Array.isArray(v) && ("art" in v || "src" in v || "video" in v);
+  const titleOf = (v, i) => {
+    if (v && typeof v === "object") { const n = v.name || v.brand || v.client || v.family || v.hex || v.years || v.short; if (n) return typeof n === "object" ? n.en || n.ar : n; if (v.label) return typeof v.label === "object" ? v.label.en || v.label.ar : v.label; }
+    return typeof v === "string" ? v : `Item ${i + 1}`;
+  };
+  const blankLike = (v) => {
+    if (Array.isArray(v)) return [];
+    if (isImgObj(v)) { const o = { src: "" }; Object.keys(v).forEach((k) => { if (!["art", "src", "video"].includes(k)) o[k] = blankLike(v[k]); }); return o; }
+    if (isBi(v)) return { en: "", ar: "" };
+    if (v && typeof v === "object") { const o = {}; Object.keys(v).forEach((k) => (o[k] = blankLike(v[k]))); return o; }
+    if (typeof v === "number") return v;
+    if (typeof v === "boolean") return false;
+    return "";
+  };
+  const TEMPLATE = {
+    experience: () => ({ years: "", role: { en: "", ar: "" }, place: { en: "", ar: "" }, note: { en: "", ar: "" } }),
+    tools: () => ({ short: "", name: "" }),
+    clients: () => ({ name: "", style: "serif", glyph: "none" }),
+    heroCards: () => ({ src: "" }),
+    palette: () => ({ hex: "#7c3aed", name: { en: "", ar: "" } }),
+    applications: () => ({ src: "", label: { en: "", ar: "" } }),
+    posters: () => ({ src: "", name: "", label: { en: "", ar: "" } }),
+    more: () => ({ src: "" }),
+  };
+
+  /* ---------------------------------------------------------- generic editors */
+  const imgPicker = (get, set, { accept = "image/*,video/mp4", allowVideo = true } = {}) => {
+    const box = el("div", { class: "pick" });
+    const draw = () => {
+      const v = get(), o = asImg(v);
+      box.replaceChildren(
+        thumb(v),
+        el("div", { class: "acts" },
+          el("button", { class: "btn small", type: "button", onclick: async () => {
+            const [f] = await pickFiles({ accept }); if (!f) return;
+            try { const p = await upload(f); set(f.type.startsWith("video/") && allowVideo ? { video: p } : { src: p }); markDirty(); draw(); } catch (e) { toast(`Upload failed: ${e.msg || e.message}`, "bad", 6000); }
+          } }, o.src || o.video ? "Replace" : "Upload"),
+          (o.src || o.video || o.art) ? el("button", { class: "btn small danger", type: "button", onclick: () => { set(null); markDirty(); draw(); } }, "Remove") : null,
+          o.art && !o.src ? el("span", { class: "path" }, "Sample illustration") : el("span", { class: "path" }, o.src || o.video || ""),
+        ),
+      );
+    };
+    draw(); return box;
+  };
+  const input = (val, onIn, { long = false, dir } = {}) => {
+    const n = el(long ? "textarea" : "input", long ? { dir } : { type: "text", dir });
+    n.value = val ?? ""; n.addEventListener("input", () => { onIn(n.value); markDirty(); });
+    return n;
+  };
+
+  // edit obj[key] in place
+  const edit = (obj, key, path = []) => {
+    const v = obj[key], label = human(key), hint = HINT[key];
+    if (HIDE.has(key)) return null;
+    const wrap = (...kids) => el("div", { class: "f" }, el("label", {}, label), ...kids, hint ? el("span", { class: "hint" }, hint) : null);
+
+    if (IMG_STR.has(key) && (typeof v === "string" || v == null))
+      return wrap(imgPicker(() => (obj[key] ? { src: obj[key] } : null), (o) => (obj[key] = o ? o.src || o.video || "" : ""), { allowVideo: false }));
+    if (key === "cv")
+      return wrap(el("div", { class: "pick" },
+        el("span", { class: "path" }, obj.cv || "No CV uploaded yet"),
+        el("button", { class: "btn small", type: "button", onclick: async () => { const [f] = await pickFiles({ accept: "application/pdf" }); if (!f) return; try { obj.cv = await upload(f); markDirty(); render(); } catch (e) { toast(`Upload failed: ${e.msg || e.message}`, "bad"); } } }, obj.cv ? "Replace PDF" : "Upload PDF"),
+        obj.cv ? el("button", { class: "btn small danger", type: "button", onclick: () => { obj.cv = ""; markDirty(); render(); } }, "Remove") : null));
+    if (SELECT[key] && (typeof v === "string" || v == null)) {
+      const s = el("select", { onchange: () => { obj[key] = s.value; markDirty(); } }, SELECT[key].map((o) => el("option", { value: o, selected: o === v }, o)));
+      return wrap(s);
+    }
+    if (typeof v === "boolean")
+      return el("label", { class: "check" }, el("input", { type: "checkbox", checked: v, onchange: (e) => { obj[key] = e.target.checked; markDirty(); } }), key === "sample" ? "Show the “Sample” tag" : label);
+    if (typeof v === "number") {
+      const n = el("input", { type: "number", value: String(v) }); n.addEventListener("input", () => { obj[key] = n.value === "" ? 0 : +n.value; markDirty(); });
+      return wrap(n);
+    }
+    if (typeof v === "string" || v == null) {
+      if (/^#[0-9a-f]{6}$/i.test(v || "")) {
+        const c = el("input", { type: "color", value: v }), t = input(v, (x) => { obj[key] = x; if (/^#[0-9a-f]{6}$/i.test(x)) c.value = x; });
+        c.addEventListener("input", () => { obj[key] = c.value; t.value = c.value; markDirty(); });
+        return wrap(el("div", { class: "color" }, c, t));
+      }
+      return wrap(input(v, (x) => (obj[key] = x), { long: (v || "").length > 70 }));
+    }
+    if (isBi(v)) {
+      const long = ((v.en || "") + (v.ar || "")).length > 70;
+      return wrap(el("div", { class: "bi" },
+        el("div", {}, el("div", { class: "lang" }, "ENGLISH"), input(v.en, (x) => (v.en = x), { long })),
+        el("div", { class: "ar" }, el("div", { class: "lang" }, "العربي"), input(v.ar, (x) => (v.ar = x), { long, dir: "rtl" }))));
+    }
+    if (Array.isArray(v)) return listEditor(v, key, label);
+    if (isImgObj(v)) {
+      const g = el("div", { class: "group" }, el("span", { class: "lbl" }, label));
+      g.append(el("div", { class: "f" }, imgPicker(() => v, (o) => { delete v.art; delete v.src; delete v.video; if (o) Object.assign(v, o); else v.src = ""; })));
+      Object.keys(v).forEach((k2) => { if (!["art", "src", "video"].includes(k2)) { const e = edit(v, k2, [...path, key]); if (e) g.append(e); } });
+      return g;
+    }
+    if (v && typeof v === "object") {
+      const g = el("div", { class: "group" }, el("span", { class: "lbl" }, label));
+      Object.keys(v).forEach((k2) => { const e = edit(v, k2, [...path, key]); if (e) g.append(e); });
+      return g;
+    }
+    return null;
+  };
+  const itemBody = (arr, i) => {
+    const it = arr[i], body = el("div", { class: "body" });
+    if (isImgObj(it)) {
+      body.append(el("div", { class: "f" }, imgPicker(() => it, (o) => { delete it.art; delete it.src; delete it.video; if (o) Object.assign(it, o); else it.src = ""; })));
+      Object.keys(it).forEach((k2) => { if (!["art", "src", "video"].includes(k2)) { const e = edit(it, k2); if (e) body.append(e); } });
+    } else if (it && typeof it === "object") Object.keys(it).forEach((k2) => { const e = edit(it, k2); if (e) body.append(e); });
+    else body.append(edit(arr, i));
+    return body;
+  };
+  const moveBtns = (arr, i, onChange = render) => [
+    el("button", { class: "btn icon", type: "button", title: "Move up", disabled: i === 0, onclick: (e) => { e.preventDefault(); [arr[i - 1], arr[i]] = [arr[i], arr[i - 1]]; markDirty(); onChange(); } }, "↑"),
+    el("button", { class: "btn icon", type: "button", title: "Move down", disabled: i === arr.length - 1, onclick: (e) => { e.preventDefault(); [arr[i + 1], arr[i]] = [arr[i], arr[i + 1]]; markDirty(); onChange(); } }, "↓"),
+    el("button", { class: "btn icon danger", type: "button", title: "Delete", onclick: (e) => { e.preventDefault(); if (confirm("Delete this item?")) { arr.splice(i, 1); markDirty(); onChange(); } } }, "✕"),
+  ];
+  const openSet = new Set();
+  const listEditor = (arr, key, label, { open = false } = {}) => {
+    const g = el("div", { class: "group" }, el("span", { class: "lbl" }, `${label} (${arr.length})`));
+    arr.forEach((it, i) => {
+      const id = `${key}:${i}`;
+      const d = el("details", { class: "item", open: open || openSet.has(id), ontoggle: () => (d.open ? openSet.add(id) : openSet.delete(id)) },
+        el("summary", {}, el("span", { class: "chev" }, "›"), el("span", { class: "num" }, String(i + 1).padStart(2, "0")), el("span", { class: "t" }, titleOf(it, i)), ...moveBtns(arr, i)),
+        itemBody(arr, i));
+      g.append(d);
+    });
+    g.append(el("div", { class: "list-add" }, el("button", { class: "btn small", type: "button", onclick: () => {
+      const t = TEMPLATE[key] ? TEMPLATE[key]() : arr.length ? blankLike(arr[arr.length - 1]) : "";
+      if (t && typeof t === "object" && "year" in t) t.year = new Date().getFullYear();
+      arr.push(t); openSet.add(`${key}:${arr.length - 1}`); markDirty(); render();
+    } }, `+ Add ${label.toLowerCase().replace(/s$/, "")}`)));
+    return g;
+  };
+
+  /* ---------------------------------------------------------- social editors */
+  const gallery = (arr, { cols3 = false, addLabel = "Add images" } = {}) => {
+    const g = el("div", { class: `gal${cols3 ? " c3" : ""}` });
+    arr.forEach((v, i) => g.append(el("div", { class: "tile" }, thumb(v), el("span", { class: "n" }, i + 1),
+      el("div", { class: "bar" },
+        el("button", { type: "button", title: "Move left", onclick: () => { if (i) { [arr[i - 1], arr[i]] = [arr[i], arr[i - 1]]; markDirty(); render(); } } }, "‹"),
+        el("button", { type: "button", class: "x", title: "Remove", onclick: () => { arr.splice(i, 1); markDirty(); render(); } }, "✕"),
+        el("button", { type: "button", title: "Move right", onclick: () => { if (i < arr.length - 1) { [arr[i + 1], arr[i]] = [arr[i], arr[i + 1]]; markDirty(); render(); } } }, "›")))));
+    g.append(el("button", { class: "addtile", type: "button", onclick: async () => {
+      const files = await pickFiles({ multiple: true }); if (!files.length) return;
+      (await uploadMany(files)).forEach((p) => arr.push({ src: p })); markDirty(); render();
+    } }, el("big", {}, "+"), addLabel));
+    return g;
+  };
+  const clientInput = (o, key = "brand") => { const n = input(o[key], (x) => (o[key] = x)); n.placeholder = "Client name"; return n; };
+  const setCard = (arr, i, bodyFn) => el("div", { class: "card" },
+    el("div", { class: "card-head" }, el("span", { class: "num" }, String(i + 1).padStart(2, "0")), el("div", { class: "grow" }, clientInput(arr[i])), ...moveBtns(arr, i)),
+    bodyFn(arr[i]));
+  const newSetBtn = (arr, label, make) => el("button", { class: "btn primary", type: "button", onclick: () => { arr.unshift(make()); markDirty(); render(); scrollTo({ top: 0, behavior: "smooth" }); } }, label);
+
+  const SOCIAL = {
+    grids: {
+      label: "Grids", count: () => D.content.socialGrids.length,
+      lead: "A whole Instagram feed planned as one picture. Upload 6 or 9 images in feed order (top-left first).",
+      draw: () => {
+        const arr = D.content.socialGrids;
+        return [el("div", { class: "toolbar" }, newSetBtn(arr, "+ New grid", () => ({ brand: "", tiles: [] }))),
+          ...arr.map((_, i) => setCard(arr, i, (g) => gallery(g.tiles || (g.tiles = []), { cols3: true })))];
+      },
+    },
+    rows: {
+      label: "Rows", count: () => D.content.socialRows.length,
+      lead: "Three posts that read as one picture. Upload the 3 images left to right — or one wide image that gets split in 3.",
+      draw: () => {
+        const arr = D.content.socialRows;
+        return [el("div", { class: "toolbar" }, newSetBtn(arr, "+ New row", () => ({ brand: "", tiles: [] }))),
+          ...arr.map((_, i) => setCard(arr, i, (r) => {
+            if (r.art || r.src) return el("div", {},
+              el("div", { class: "f" }, el("span", { class: "lbl" }, "Wide image (split in 3 on the site)"),
+                imgPicker(() => ({ art: r.art, src: r.src }), (o) => { delete r.art; delete r.src; if (o && o.src) r.src = o.src; else r.tiles = r.tiles || []; }, { allowVideo: false })),
+              el("button", { class: "btn small", type: "button", onclick: () => { delete r.art; delete r.src; r.tiles = []; markDirty(); render(); } }, "Use 3 separate images instead"));
+            return gallery(r.tiles || (r.tiles = []), { cols3: true });
+          }))];
+      },
+    },
+    posts: { label: "Single posts", count: () => D.content.social.filter((s) => s.format !== "story").length, lead: "Single posts. Each one shows in an Instagram frame on the site.", draw: () => postsEditor(false) },
+    carousels: {
+      label: "Carousels", count: () => D.content.socialCarousels.length,
+      lead: "Swipeable posts. Upload the slides in order — the first slide is the cover.",
+      draw: () => {
+        const arr = D.content.socialCarousels;
+        return [el("div", { class: "toolbar" }, newSetBtn(arr, "+ New carousel", () => ({ brand: "", slides: [] }))),
+          ...arr.map((_, i) => setCard(arr, i, (c) => gallery(c.slides || (c.slides = []), { addLabel: "Add slides" })))];
+      },
+    },
+    stories: { label: "Stories", count: () => D.content.social.filter((s) => s.format === "story").length, lead: "Vertical 9:16 stories.", draw: () => postsEditor(true) },
+  };
+  let newClient = "";
+  const postsEditor = (story) => {
+    const all = D.content.social, idx = all.map((s, i) => [s, i]).filter(([s]) => (s.format === "story") === story).map(([, i]) => i);
+    const swap = (a, b) => { [all[a], all[b]] = [all[b], all[a]]; markDirty(); render(); };
+    const cl = input(newClient, (x) => (newClient = x)); cl.placeholder = "Client name for the new uploads";
+    const bar = el("div", { class: "toolbar" }, el("div", { class: "grow" }, cl),
+      el("button", { class: "btn primary", type: "button", onclick: async () => {
+        const files = await pickFiles({ multiple: true }); if (!files.length) return;
+        const paths = await uploadMany(files);
+        const items = paths.map((p) => ({ src: p, format: story ? "story" : "post", brand: newClient }));
+        const firstPos = idx.length ? idx[0] : all.length; all.splice(firstPos, 0, ...items); markDirty(); render();
+      } }, story ? "+ Add stories" : "+ Add posts"));
+    const grid = el("div", { class: "postcards" });
+    idx.forEach((ai, j) => {
+      const s = all[ai];
+      grid.append(el("div", { class: `postcard${story ? " story" : ""}` }, thumb(s),
+        el("div", { class: "pb" },
+          clientInput(s),
+          story ? null : (() => { const sel = el("select", { onchange: () => { s.format = sel.value; markDirty(); } }, ["post", "square"].map((o) => el("option", { value: o, selected: s.format === o }, o === "post" ? "Post 4:5" : "Square 1:1"))); return sel; })(),
+          el("div", { class: "row" },
+            el("button", { class: "btn icon", type: "button", title: "Move earlier", disabled: j === 0, onclick: () => swap(ai, idx[j - 1]) }, "‹"),
+            el("button", { class: "btn icon", type: "button", title: "Move later", disabled: j === idx.length - 1, onclick: () => swap(ai, idx[j + 1]) }, "›"),
+            el("button", { class: "btn small", type: "button", onclick: async () => { const [f] = await pickFiles(); if (!f) return; try { const p = await upload(f); delete s.art; s.src = p; markDirty(); render(); } catch (e) { toast(`Upload failed: ${e.msg || e.message}`, "bad"); } } }, "Replace"),
+            el("button", { class: "btn icon danger", type: "button", title: "Delete", onclick: () => { if (confirm("Delete this design?")) { all.splice(ai, 1); markDirty(); render(); } } }, "✕")))));
+    });
+    return [bar, grid];
+  };
+
+  /* ---------------------------------------------------------- views */
+  const VIEWS = [
+    { h: "Work" },
+    { k: "social", ic: "▦", label: "Social media" },
+    { k: "branding", ic: "◈", label: "Branding" },
+    { k: "print", ic: "▤", label: "Print" },
+    { k: "campaigns", ic: "◉", label: "Campaigns" },
+    { h: "Site" },
+    { k: "clients", ic: "✦", label: "Previous clients" },
+    { k: "home", ic: "⌂", label: "Home screen" },
+    { k: "about", ic: "☺", label: "About & contact" },
+    { k: "texts", ic: "Aa", label: "Texts (EN / AR)" },
+  ];
+  const head = (t, lead) => [el("h2", {}, t), lead ? el("p", { class: "lead" }, lead) : null];
+  const DRAW = {
+    social: () => [
+      ...head("Social media", SOCIAL[sub].lead),
+      el("div", { class: "tabs" }, Object.entries(SOCIAL).map(([k2, s]) => el("button", { class: k2 === sub ? "on" : "", type: "button", onclick: () => { sub = k2; render(true); } }, s.label, el("b", {}, s.count())))),
+      ...SOCIAL[sub].draw(),
+    ],
+    branding: () => [...head("Branding", "Each brand is a card on the page; clicking it opens the whole identity. Change any picture, text or colour."),
+      listEditor(D.content.branding, "branding", "Brands")],
+    print: () => [...head("Print", "Posters and other printed work."), listEditor(D.content.print.posters, "posters", "Posters"), listEditor(D.content.print.more, "more", "More print work")],
+    campaigns: () => [...head("Campaigns", "One block per campaign: a main visual and supporting images."), listEditor(D.content.campaigns, "campaigns", "Campaigns")],
+    clients: () => [...head("Previous clients", "The names that fall into the frame. Pick a text style and a small icon for each."), listEditor(D.content.clients, "clients", "Clients")],
+    home: () => [...head("Home screen", "The small work cards that float on the first screen."), listEditor(D.content.heroCards, "heroCards", "Cards", { open: true })],
+    about: () => {
+      const s = D.site;
+      s.links = s.links || {}; s.experience = s.experience || []; s.tools = s.tools || [];
+      ["cv", "portrait", "email", "phone", "sticker"].forEach((k2) => { if (s[k2] == null) s[k2] = ""; });
+      const card = (title, keys) => el("div", { class: "card" }, el("div", { class: "card-head" }, el("b", {}, title)), keys.map((k2) => edit(s, k2)));
+      return [...head("About & contact", "Your details, photo, CV, links, experience and tools."),
+        card("You", ["name", "location", "portrait", "cv"]),
+        card("Contact", ["phone", "email", "links"]),
+        listEditor(s.experience, "experience", "Experience"),
+        listEditor(s.tools, "tools", "Tools"),
+        card("Look", ["titleFont", "logo", "sticker"])];
+    },
+    texts: () => {
+      let q = "";
+      const keys = Object.keys(STR.en).filter((k2) => typeof STR.en[k2] === "string");
+      const box = el("div", {});
+      const draw = () => {
+        box.replaceChildren(...keys.filter((k2) => !q || k2.toLowerCase().includes(q) || (STR.en[k2] || "").toLowerCase().includes(q) || (STR.ar[k2] || "").includes(q) || (D.text.en[k2] || "").toLowerCase().includes(q)).map((k2) => {
+          const changed = k2 in D.text.en || k2 in D.text.ar;
+          const row = el("div", { class: `txt${changed ? " changed" : ""}` }, el("code", {}, k2),
+            input(D.text.en[k2] ?? STR.en[k2] ?? "", (x) => { D.text.en[k2] = x; row.classList.add("changed"); }, { long: true }),
+            el("div", { class: "ar" }, input(D.text.ar[k2] ?? STR.ar[k2] ?? "", (x) => { D.text.ar[k2] = x; row.classList.add("changed"); }, { long: true, dir: "rtl" })),
+            el("button", { class: "btn small", type: "button", title: "Back to the original text", onclick: () => { delete D.text.en[k2]; delete D.text.ar[k2]; markDirty(); draw(); } }, "Reset"));
+          return row;
+        }));
+      };
+      const s = el("input", { type: "search", placeholder: "Search a text… (e.g. contact, about, thank)" });
+      s.addEventListener("input", () => { q = s.value.trim().toLowerCase(); draw(); });
+      draw();
+      return [...head("Texts", "Every sentence on the site, in English and Arabic. Words like <em>this</em> show in the accent style — keep the <em></em> around them."), el("div", { class: "toolbar" }, el("div", { class: "grow" }, s)), box];
+    },
+  };
+
+  /* ---------------------------------------------------------- render */
+  const render = (toTop = false) => {
+    const main = $(".main"); if (!main) return;
+    const y = scrollY;
+    main.replaceChildren(...DRAW[view]().flat().filter(Boolean));
+    $$(".side button[data-v]").forEach((b) => b.classList.toggle("on", b.dataset.v === view));
+    scrollTo(0, toTop ? 0 : y);
+  };
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const shell = () => {
+    $("#app").replaceChildren(
+      el("header", { class: "top" },
+        el("div", { class: "logo" }, el("img", { src: "../assets/img/logo.svg", alt: "" }), "Dashboard", el("small", {}, cfg.repo)),
+        el("span", { id: "pill", class: "pill" }),
+        el("a", { class: "btn", href: "../", target: "_blank", rel: "noopener" }, "View site ↗"),
+        el("button", { id: "save", class: "btn primary", type: "button", onclick: save }, "Save & publish"),
+        DEMO ? null : el("button", { class: "btn", type: "button", onclick: () => { if (dirty && !confirm("You have unsaved changes. Sign out anyway?")) return; localStorage.removeItem(LS); location.reload(); } }, "Sign out")),
+      el("div", { class: "shell" },
+        el("nav", { class: "side" }, VIEWS.map((v) => v.h ? el("h6", {}, v.h) : el("button", { type: "button", "data-v": v.k, onclick: () => { view = v.k; render(true); } }, el("span", { class: "ic" }, v.ic), v.label))),
+        el("main", { class: "main" })));
+    updatePill(); render(true);
+  };
+
+  /* ---------------------------------------------------------- start */
+  const loginScreen = (err = "") => {
+    const tok = el("input", { type: "password", placeholder: "github_pat_…", autocomplete: "off" });
+    const repo = el("input", { type: "text", value: cfg.repo });
+    const msg = el("p", { class: "err" }, err);
+    const go = async () => {
+      cfg.token = tok.value.trim(); cfg.repo = repo.value.trim() || cfg.repo;
+      if (!cfg.token) { msg.textContent = "Paste your access key first."; return; }
+      msg.textContent = "Checking…";
+      try { await boot(); localStorage.setItem(LS, JSON.stringify({ token: cfg.token, repo: cfg.repo })); }
+      catch (e) { msg.textContent = e.status === 401 ? "That key is not valid." : e.status === 404 ? "Repository not found — check the key has access to it." : `Could not sign in (${e.msg || e.message}).`; }
+    };
+    tok.addEventListener("keydown", (e) => e.key === "Enter" && go());
+    $("#app").replaceChildren(el("div", { class: "login" }, el("div", { class: "login-card" },
+      el("h1", {}, "Portfolio dashboard"),
+      el("p", {}, "Sign in with your GitHub access key. It is saved only in this browser."),
+      el("ol", { html: "<li>Open <b>github.com/settings/personal-access-tokens/new</b></li><li>Name it <b>Portfolio admin</b>, choose an expiry</li><li>Repository access: <b>Only select repositories → Portfolio</b></li><li>Permissions → <b>Contents: Read and write</b></li><li><b>Generate token</b>, copy it and paste it below</li>" }),
+      el("div", { class: "f" }, el("label", {}, "Access key"), tok),
+      el("button", { class: "btn primary", type: "button", style: "width:100%", onclick: go }, "Sign in"), msg,
+      el("details", {}, el("summary", {}, "Advanced"), el("div", { class: "f", style: "margin-top:10px" }, el("label", {}, "Repository"), repo)))));
+    tok.focus();
+  };
+  const boot = async () => {
+    if (!DEMO) { const r = await gh(""); cfg.branch = r.default_branch || "main"; if (r.permissions && !r.permissions.push) { const e = new Error("no write"); e.msg = "This key can only read — give it Contents: Read and write"; throw e; } }
+    else cfg.branch = "main";
+    let remote = null;
+    try { const f = await getFile("data/site.json"); if (f && f.text.trim()) remote = JSON.parse(f.text); }
+    catch (e) { if (e instanceof SyntaxError) toast("data/site.json could not be read — starting from the site defaults", "bad", 8000); else throw e; }
+    if (!remote && DEMO) { try { const r = await fetch("../data/site.json", { cache: "no-store" }); if (r.ok) remote = await r.json(); } catch (_) {} }
+    D = {
+      site: { ...clone(DEF.site), ...(remote && remote.site) },
+      content: { ...clone(DEF.content), ...(remote && remote.content) },
+      text: { en: { ...(remote && remote.text && remote.text.en) }, ar: { ...(remote && remote.text && remote.text.ar) } },
+    };
+    ["social", "socialGrids", "socialRows", "socialCarousels", "branding", "campaigns", "clients", "heroCards"].forEach((k2) => { if (!Array.isArray(D.content[k2])) D.content[k2] = []; });
+    D.content.print = D.content.print || {}; ["posters", "more"].forEach((k2) => { if (!Array.isArray(D.content.print[k2])) D.content.print[k2] = []; });
+    shell();
+  };
+  addEventListener("keydown", (e) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s" && D) { e.preventDefault(); save(); } });
+
+  if (DEMO) { window.__admin = { get D() { return D; }, files: demoFiles }; boot().catch((e) => toast(e.message, "bad")); }
+  else if (cfg.token) boot().catch((e) => loginScreen(e.status === 401 ? "Your access key expired — paste a new one." : `Could not connect (${e.msg || e.message}).`));
+  else loginScreen();
+})();
