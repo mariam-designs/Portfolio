@@ -158,21 +158,51 @@
     sBody.innerHTML = render(list[sheetIdx], sheetIdx);
     sBody.scrollTop = 0;
     sBody.classList.remove("swap");
-    if (!wasOpen) { doc.classList.add("locked"); openModal(sheet, sClose); }
+    if (!wasOpen) { doc.classList.add("locked"); openModal(sheet, sClose); try { history.pushState({ mmSheet: 1 }, ""); } catch (e) {} }
     splitTitles(sBody);
     observe(sBody, sBody);
     requestAnimationFrame(() => $$(".board", sBody).forEach((b) => b.classList.add("in")));
   };
   sPrev.addEventListener("click", () => showSheet(sheetList, sheetIdx - 1, sheetRender, sKind.textContent));
   sNext.addEventListener("click", () => showSheet(sheetList, sheetIdx + 1, sheetRender, sKind.textContent));
-  sClose.addEventListener("click", () => closeModal(sheet));
-  $("[data-sheet-back]").addEventListener("click", () => closeModal(sheet));
+  const closeSheet = () => { if (!sheet.classList.contains("open")) return; if (history.state && history.state.mmSheet) history.back(); else closeModal(sheet); };
+  addEventListener("popstate", () => {
+    if (viewer.classList.contains("open")) closeModal(viewer);
+    if (sheet.classList.contains("open")) closeModal(sheet);
+  });
+  sClose.addEventListener("click", closeSheet);
+  $("[data-sheet-back]").addEventListener("click", closeSheet);
+  // phone: swipe the detail view from left to right to go back
+  {
+    let sx = 0, sy = 0, dx = 0, on = false, locked = null;
+    const scroller = (el) => { for (let n = el; n && n !== sheet; n = n.parentElement) { if (n.scrollWidth > n.clientWidth + 4 && /auto|scroll/.test(getComputedStyle(n).overflowX)) return true; } return false; };
+    sheet.addEventListener("touchstart", (e) => {
+      if (e.touches.length !== 1 || viewer.classList.contains("open") || scroller(e.target)) { on = false; return; }
+      sx = e.touches[0].clientX; sy = e.touches[0].clientY; dx = 0; on = true; locked = null;
+    }, { passive: true });
+    sheet.addEventListener("touchmove", (e) => {
+      if (!on) return;
+      const x = e.touches[0].clientX - sx, y = e.touches[0].clientY - sy;
+      if (locked === null && Math.hypot(x, y) > 10) locked = Math.abs(x) > Math.abs(y) * 1.4 && x > 0 ? "x" : "y";
+      if (locked !== "x") return;
+      dx = Math.max(0, x); sheet.style.transition = "none"; sheet.style.transform = `translateX(${dx}px)`;
+    }, { passive: true });
+    const end = () => {
+      if (!on || locked !== "x") { on = false; return; }
+      on = false; sheet.style.transition = "transform .28s cubic-bezier(.2,.7,.3,1), opacity .5s";
+      if (dx > Math.min(110, innerWidth * 0.28)) {
+        sheet.style.transform = "translateX(100%)";
+        setTimeout(() => { closeSheet(); setTimeout(() => { sheet.style.transition = ""; sheet.style.transform = ""; }, 520); }, 200);
+      } else sheet.style.transform = "";
+    };
+    sheet.addEventListener("touchend", end); sheet.addEventListener("touchcancel", end);
+  }
   $("[data-sheet-back]").setAttribute("aria-label", isAr ? "رجوع" : "Back");
   document.addEventListener("keydown", (e) => {
     if (e.key !== "Escape") return;
     if (viewer.classList.contains("open")) return closeModal(viewer);
     if (cvModal.classList.contains("open")) return closeModal(cvModal);
-    if (sheet.classList.contains("open")) return closeModal(sheet);
+    if (sheet.classList.contains("open")) return closeSheet();
     setMenu(false);
   });
 
@@ -609,9 +639,18 @@
 
   /* ======================= PRINT ======================= */
   const pr = C.print || {};
+  const posterHtml = (p, i) => `<figure class="poster" data-reveal style="--i:${i}"><span class="pin" aria-hidden="true"></span>${media(p, { ar: "600/850" })}<figcaption><b>${esc(tv(p.label))}</b><span>${esc(p.name)}</span></figcaption></figure>`;
+  const wideHtml = (p) => `<figure data-reveal>${media(p, { ar: "16/10" })}<figcaption><b>${esc(tv(p.label))}</b><span>${esc(p.name)}</span></figcaption></figure>`;
+  const prTotal = (pr.posters || []).length + (pr.more || []).length;
   $("[data-print]").innerHTML = `
-    <div class="posters">${(pr.posters || []).map((p, i) => `<figure class="poster" data-reveal style="--i:${i}"><span class="pin" aria-hidden="true"></span>${media(p, { ar: "600/850" })}<figcaption><b>${esc(tv(p.label))}</b><span>${esc(p.name)}</span></figcaption></figure>`).join("")}</div>
-    ${pr.more?.length ? `<div class="print-more">${pr.more.map((p) => `<figure data-reveal>${media(p, { ar: "16/10" })}<figcaption><b>${esc(tv(p.label))}</b><span>${esc(p.name)}</span></figcaption></figure>`).join("")}</div>` : ""}`;
+    <div class="posters">${(pr.posters || []).map(posterHtml).join("")}</div>
+    ${prTotal > (pr.posters || []).length ? `<div class="so-gmore pr-gmore" data-reveal><button class="so-view" type="button" data-print-all><span>${t("print.all")}</span><b>${pad2(prTotal)}</b><i>${ICON.arrow}</i></button></div>` : ""}`;
+  $("[data-print-all]")?.addEventListener("click", () => showSheet([0], 0, () => `
+    <article class="sh sh-print">
+      <header class="sh-head"><p class="label sh-kicker">${pad2(prTotal)} ${t("sheet.items")}</p><h2 class="sh-title" id="sheet-t" data-split>${t("print.allT")}</h2></header>
+      <div class="posters is-full">${(pr.posters || []).map(posterHtml).join("")}</div>
+      ${pr.more?.length ? `<div class="print-more">${pr.more.map(wideHtml).join("")}</div>` : ""}
+    </article>`, t("sec.print")));
   const posters = $$("[data-par]");
 
   /* ======================= CAMPAIGNS ======================= */

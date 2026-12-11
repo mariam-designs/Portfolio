@@ -41,7 +41,7 @@
       "sec.packaging": "Packaging", "sec.packagingT": "Packaging <em>design</em>",
       "sec.packagingA": "Objects people hold — structure, labels, finish and the first unboxing moment.",
 
-      "sec.print": "Print & Advertising", "sec.printT": "Posters & <em>campaigns</em>",
+      "print.all": "View all print designs", "print.allT": "All print designs", "sec.print": "Print & Advertising", "sec.printT": "Posters & <em>campaigns</em>",
       "sec.printA": "One idea, many surfaces — from a poster series to the billboard.",
 
       "sec.motion": "Motion", "sec.motionT": "Things that <em>move</em>",
@@ -116,7 +116,7 @@
       "sec.packaging": "التغليف", "sec.packagingT": "تصميم <em>التغليف</em>",
       "sec.packagingA": "أشياء يحملها الناس بأيديهم — الشكل والملصقات والتشطيب ولحظة الفتح الأولى.",
 
-      "sec.print": "المطبوعات والإعلانات", "sec.printT": "بوسترات <em>وحملات</em>",
+      "print.all": "عرض كل تصاميم الطباعة", "print.allT": "كل تصاميم الطباعة", "sec.print": "المطبوعات والإعلانات", "sec.printT": "بوسترات <em>وحملات</em>",
       "sec.printA": "فكرة واحدة بأشكال كثيرة — من سلسلة بوسترات إلى اللوحة الإعلانية.",
 
       "sec.motion": "الموشن", "sec.motionT": "أشياء <em>تتحرك</em>",

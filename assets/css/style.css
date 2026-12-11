@@ -2012,3 +2012,54 @@ body > .site-footer{padding-bottom:84px}
 .so.igp:hover .ig-post{transform:translateY(-6px);box-shadow:0 40px 80px -34px rgba(147,51,234,.55);border-color:rgba(196,181,253,.3)}
 .so.igp .ig-actions{grid-template-columns:auto 1fr auto}
 #social .so-posts,.sh-social .so-posts{align-items:start}
+/* ===== v50: phone polish + "View all print designs" ===== */
+/* gallery pages: every design keeps its real width (was stuck at 420px and ran off the phone) */
+.sheet-body .so-group > .so-grids > *,.sheet-body .so-posts > *,.sheet-body .so-stories > *,.sheet-body .so-cars > *{contain-intrinsic-size:none auto 420px;min-width:0}
+/* print: the "view all" button and its page */
+.pr-gmore{margin-top:clamp(30px,4vw,56px)}
+.sh-print .posters.is-full{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(18px,2.6vw,40px);padding:20px 0 0}
+.sh-print .posters.is-full .poster{margin-top:0}
+.sh-print .print-more{margin-top:clamp(40px,5vw,70px)}
+@media (max-width:760px){
+  /* about: experience a little smaller and further in */
+  .xp2{max-width:320px;margin-inline:auto;padding-inline:6px}
+  .xp2-list li{font-size:13px;gap:8px;padding-block:5px;padding-inline-start:16px}
+  .xp2-h{font-size:10.5px}
+  /* social rails start at the first design, then swipe on */
+  #social .so-grids,#social .so-cars,#social .so-posts{justify-content:flex-start!important;scroll-padding-inline:20px}
+  #social .so-grids > *,#social .so-cars > *,#social .so-posts > *{scroll-snap-align:start}
+  /* single posts: like · comment · share on the left, save on the right */
+  .so.igp .ig-actions{display:flex;align-items:center;justify-content:space-between;padding:10px 12px 12px}
+  .so.igp .ig-actions > span:empty{display:none}
+  .so.igp .ig-acts{gap:12px}
+  .so.igp .ig-acts svg,.so.igp .ig-save{width:19px;height:19px}
+  /* "View all social media designs": one line, slimmer */
+  .so-all-btn{gap:10px;padding:6px 6px 6px 16px;font-size:14px;white-space:nowrap}
+  [dir=rtl] .so-all-btn{padding:6px 16px 6px 6px}
+  .so-all-btn .so-all-ic{display:none}
+  .so-all-btn b{font-size:11px;padding:3px 8px}
+  .so-all-btn i{width:34px;height:34px}
+  .so-all-btn i svg{width:15px;height:15px}
+  /* print: posters side by side, swipe sideways */
+  #print .posters{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:14px;margin-inline:calc(-1 * var(--pad));padding:24px var(--pad) 40px;scroll-padding-inline:var(--pad);scrollbar-width:none}
+  #print .posters::-webkit-scrollbar{display:none}
+  #print .poster{flex:0 0 66%;max-width:none!important;margin-top:0!important;scroll-snap-align:start}
+  .sh-print .posters.is-full{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+  .sh-print .poster figcaption{flex-direction:column;gap:2px;font-size:12px}
+  /* campaigns: the picture stays inside its frame */
+  .camp,.camp.flip{grid-template-columns:minmax(0,1fr)!important}
+  .camp-main,.camp-side{min-width:0;max-width:100%}
+  .camp-main .media{width:100%;min-height:0!important;aspect-ratio:16/10}
+  /* contact: each line on one line, smaller */
+  .ct5-title{font-size:min(6.2vw,30px)!important;white-space:nowrap}
+  .ct5-sub{font-size:min(3.75vw,16px);white-space:nowrap;margin-top:12px}
+  /* gallery pages: smaller, tidy columns */
+  .sh-social .so-grids,.sh-socat .so-grids.is-full,.sh-social .so-rowsl,.sh-socat .so-rowsl.is-full,.sh-social .so-cars,.sh-socat .so-cars.is-full{display:grid!important;grid-template-columns:minmax(0,320px)!important;justify-content:center;gap:22px;margin-inline:0;padding:0;overflow:visible}
+  .sh-social .so-posts,.sh-socat .so-posts.is-full{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px;margin-inline:0;padding:0;overflow:visible}
+  .sh-social .so-posts .ig-head,.sh-socat .so-posts .ig-head{padding:8px 10px}
+  .sh-social .so-posts .ig-more,.sh-socat .so-posts .ig-more{top:15px;inset-inline-end:10px}
+  .sh-social .so-posts .ig-actions,.sh-socat .so-posts .ig-actions{padding:8px 10px 10px}
+  .sh-social .so-posts .ig-acts,.sh-socat .so-posts .ig-acts{gap:8px}
+  .sh-social .so-posts .ig-acts svg,.sh-social .so-posts .ig-save,.sh-socat .so-posts .ig-acts svg,.sh-socat .so-posts .ig-save{width:16px;height:16px}
+  .sh-social .so figcaption,.sh-socat .so figcaption{font-size:11px}
+}
