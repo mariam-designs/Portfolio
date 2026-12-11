@@ -22,7 +22,40 @@
       "linkedin": "",
       "whatsapp": "https://wa.me/962799753865"
     },
-    "experience": [],
+    "education": [
+      {
+        "years": { "en": "2021 — 2025", "ar": "٢٠٢١ — ٢٠٢٥" },
+        "school": { "en": "University of Jordan — Amman", "ar": "الجامعة الأردنية — عمّان" },
+        "degree": { "en": "Bachelor’s Degree in Visual Arts — Multimedia Design", "ar": "بكالوريوس فنون بصرية — تصميم الوسائط المتعددة" }
+      }
+    ],
+    "experience": [
+      {
+        "years": { "en": "Oct 2025 — Sep 2026", "ar": "تشرين الأول ٢٠٢٥ — أيلول ٢٠٢٦" },
+        "place": { "en": "Tm Creative House", "ar": "Tm Creative House" },
+        "role": { "en": "Graphic Designer · Full time", "ar": "مصممة جرافيك · دوام كامل" }
+      },
+      {
+        "years": { "en": "2023 — Present", "ar": "٢٠٢٣ — الآن" },
+        "place": { "en": "Freelance", "ar": "عمل حر" },
+        "role": { "en": "", "ar": "" }
+      },
+      {
+        "years": { "en": "Jan 2025 — May 2025", "ar": "كانون الثاني ٢٠٢٥ — أيار ٢٠٢٥" },
+        "place": { "en": "Reverb Production", "ar": "Reverb Production" },
+        "role": { "en": "Video Editor & Director (Intern + Work)", "ar": "مونتاج وإخراج فيديو (تدريب + عمل)" }
+      },
+      {
+        "years": { "en": "Sep 2024 — Oct 2024", "ar": "أيلول ٢٠٢٤ — تشرين الأول ٢٠٢٤" },
+        "place": { "en": "Skafe Arabia", "ar": "Skafe Arabia" },
+        "role": { "en": "Graphic Designer · Full time", "ar": "مصممة جرافيك · دوام كامل" }
+      },
+      {
+        "years": { "en": "Mar 2024 — Sep 2024", "ar": "آذار ٢٠٢٤ — أيلول ٢٠٢٤" },
+        "place": { "en": "Patrons Consulting", "ar": "Patrons Consulting" },
+        "role": { "en": "Graphic Designer (Intern)", "ar": "مصممة جرافيك (تدريب)" }
+      }
+    ],
     "tools": [
       {
         "short": "Ps",

@@ -691,12 +691,16 @@
           <div class="glass"><dt>${t("about.based")}</dt><dd>${t("about.basedV")}</dd></div>
           <div class="glass"><dt>${t("about.now")}</dt><dd>${t("about.nowV")}</dd></div>
         </dl>
+        ${(S.education || []).length ? `<div class="xp2 edu" data-reveal>
+            <p class="label xp2-h">${t("about.edu")}</p>
+            <ol class="xp2-list">${S.education.map((x, i) => `<li style="--d:${i}"><span class="xp2-y">${esc(tv(x.years))}</span><span class="xp2-r"><b>${esc(tv(x.school))}</b>${tv(x.degree) ? `<small>${esc(tv(x.degree))}</small>` : ""}</span></li>`).join("")}</ol>
+          </div>` : ""}
         ${(() => {
           const real = (S.experience || []).length > 0;
           const rows = real ? S.experience : [0, 1, 2, 3, 4].map(() => ({ years: "20XX — 20XX", role: t("xp.role"), place: t("xp.place") }));
           return `<div class="xp2${real ? "" : " is-ph"}" data-reveal>
             <p class="label xp2-h">${t("about.exp")}${real ? "" : ` <span class="xp2-tag">${t("xp.sample")}</span>`}</p>
-            <ol class="xp2-list">${rows.map((x, i) => `<li style="--d:${i}"><span class="xp2-y">${esc(tv(x.years))}</span><span class="xp2-r"><b>${esc(tv(x.role))}</b> · ${esc(tv(x.place))}</span></li>`).join("")}</ol>
+            <ol class="xp2-list">${rows.map((x, i) => { const pl = tv(x.place) || "", ro = tv(x.role) || ""; return `<li style="--d:${i}"><span class="xp2-y">${esc(tv(x.years))}</span><span class="xp2-r"><b>${esc(pl || ro)}</b>${pl && ro ? `<small>${esc(ro)}</small>` : ""}</span></li>`; }).join("")}</ol>
           </div>`;
         })()}
         <div data-reveal><p class="label" style="color:var(--faint);margin-bottom:12px">${t("about.tools")}</p>

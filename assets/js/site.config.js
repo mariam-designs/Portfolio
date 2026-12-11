@@ -37,6 +37,8 @@ window.SITE = {
   // { years: "2024 — Now", role: { en: "Graphic Designer", ar: "مصممة جرافيك" },
   //   place: { en: "Studio name", ar: "اسم الشركة" }, note: { en: "What you did", ar: "شو عملتي" } },
   experience: [],
+  // Education shown in About: { years, school: { en, ar }, degree: { en, ar } }
+  education: [],
 
   // Tools shown in About
   tools: [

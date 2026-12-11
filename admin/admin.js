@@ -213,7 +213,7 @@
     style: "Text style", glyph: "Small icon", brand: "Client", format: "Size", years: "Years", place: "Company / studio", note: "What you did",
     short: "Short (2 letters)", location: "Location", titleFont: "Font for section titles", cv: "CV (PDF file)", portrait: "Your photo",
     email: "Email", phone: "Phone", sticker: "Sticker on “Portfolio”", links: "Links", behance: "Behance", instagram: "Instagram",
-    linkedin: "LinkedIn", whatsapp: "WhatsApp link", experience: "Experience", tools: "Tools", id: "ID (no spaces)",
+    linkedin: "LinkedIn", whatsapp: "WhatsApp link", experience: "Experience", education: "Education", school: "University / school", degree: "Degree", tools: "Tools", id: "ID (no spaces)",
   };
   const HINT = {
     email: "Leave empty to hide it from the site.", phone: "Leave empty to hide it.", whatsapp: "Format: https://wa.me/9627XXXXXXXX",
@@ -230,7 +230,7 @@
   const isBi = (v) => v && typeof v === "object" && !Array.isArray(v) && ("en" in v || "ar" in v) && Object.keys(v).every((k) => k === "en" || k === "ar");
   const isImgObj = (v) => v && typeof v === "object" && !Array.isArray(v) && ("art" in v || "src" in v || "video" in v);
   const titleOf = (v, i) => {
-    if (v && typeof v === "object") { const n = v.name || v.brand || v.client || v.family || v.hex || v.years || v.short; if (n) return typeof n === "object" ? n.en || n.ar : n; if (v.label) return typeof v.label === "object" ? v.label.en || v.label.ar : v.label; }
+    if (v && typeof v === "object") { const n = v.name || v.brand || v.client || v.family || v.hex || v.place || v.school || v.years || v.short; if (n) return (typeof n === "object" ? n.en || n.ar : n) || `Item ${i + 1}`; if (v.label) return typeof v.label === "object" ? v.label.en || v.label.ar : v.label; }
     return typeof v === "string" ? v : `Item ${i + 1}`;
   };
   const blankLike = (v) => {
@@ -243,7 +243,8 @@
     return "";
   };
   const TEMPLATE = {
-    experience: () => ({ years: "", role: { en: "", ar: "" }, place: { en: "", ar: "" }, note: { en: "", ar: "" } }),
+    experience: () => ({ years: { en: "", ar: "" }, place: { en: "", ar: "" }, role: { en: "", ar: "" } }),
+    education: () => ({ years: { en: "", ar: "" }, school: { en: "", ar: "" }, degree: { en: "", ar: "" } }),
     tools: () => ({ short: "", name: "" }),
     clients: () => ({ name: "", style: "serif", glyph: "none" }),
     heroCards: () => ({ src: "" }),
@@ -483,12 +484,13 @@
     home: () => [...head("Home screen", "The small work cards that float on the first screen."), listEditor(D.content.heroCards, "heroCards", "Cards", { open: true })],
     about: () => {
       const s = D.site;
-      s.links = s.links || {}; s.experience = s.experience || []; s.tools = s.tools || [];
+      s.links = s.links || {}; s.experience = s.experience || []; s.education = s.education || []; s.tools = s.tools || [];
       ["cv", "portrait", "email", "phone", "sticker"].forEach((k2) => { if (s[k2] == null) s[k2] = ""; });
       const card = (title, keys) => el("div", { class: "card" }, el("div", { class: "card-head" }, el("b", {}, title)), keys.map((k2) => edit(s, k2)));
       return [...head("About & contact", "Your details, photo, CV, links, experience and tools."),
         card("You", ["name", "location", "portrait", "cv"]),
         card("Contact", ["phone", "email", "links"]),
+        listEditor(s.education, "education", "Education"),
         listEditor(s.experience, "experience", "Experience"),
         listEditor(s.tools, "tools", "Tools"),
         card("Look", ["titleFont", "logo", "sticker"])];

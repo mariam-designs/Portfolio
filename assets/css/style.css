@@ -2063,3 +2063,9 @@ body > .site-footer{padding-bottom:84px}
   .sh-social .so-posts .ig-acts svg,.sh-social .so-posts .ig-save,.sh-socat .so-posts .ig-acts svg,.sh-socat .so-posts .ig-save{width:16px;height:16px}
   .sh-social .so figcaption,.sh-socat .so figcaption{font-size:11px}
 }
+
+/* ===== v51: about: company in bold, role under it; education block ===== */
+.xp2-r small{display:block;margin-top:2px;font-size:.9em;color:rgba(235,225,250,.62)}
+.xp2-list li{align-items:flex-start}
+.xp2-list li::before{top:14px;translate:0 0}
+.xp2.edu + .xp2{margin-top:18px}

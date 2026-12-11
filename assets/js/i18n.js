@@ -49,7 +49,7 @@
 
       "sec.about": "About", "about.title": "Hello, I’m <em>Mariam.</em>",
       "about.lead": "I turn ideas into visual stories.",
-      "about.p": "~2 years in branding, social media &amp; campaigns.",
+      "about.p": "Creative graphic designer with nearly two years of experience in branding, social media, and advertising campaigns. I focus on creating eye-catching designs that blend creativity with attention to detail, while reflecting each brand’s identity in a unique and engaging way.", "about.edu": "Education",
       "about.exp": "Experience", "about.expV": "~2 years",
       "about.based": "Based in", "about.basedV": "Amman, Jordan",
       "about.now": "Exploring", "about.nowV": "Motion & After Effects",
@@ -124,7 +124,7 @@
 
       "sec.about": "عنّي", "about.title": "أهلاً، أنا <em>مريم.</em>",
       "about.lead": "أحوّل الأفكار إلى قصص بصرية.",
-      "about.p": "حوالي سنتين خبرة في الهوية البصرية والسوشال ميديا والحملات.",
+      "about.p": "مصممة جرافيك مبدعة بخبرة قرابة سنتين في الهوية البصرية والسوشال ميديا والحملات الإعلانية. أركّز على تصاميم لافتة تجمع بين الإبداع والاهتمام بالتفاصيل، وتعكس هوية كل علامة تجارية بطريقة فريدة وجذّابة.", "about.edu": "التعليم",
       "about.exp": "الخبرة", "about.expV": "حوالي سنتين",
       "about.based": "المكان", "about.basedV": "عمّان، الأردن",
       "about.now": "أستكشف", "about.nowV": "الموشن و After Effects",
