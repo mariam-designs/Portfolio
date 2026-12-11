@@ -644,7 +644,7 @@
   const prTotal = (pr.posters || []).length + (pr.more || []).length;
   $("[data-print]").innerHTML = `
     <div class="posters">${(pr.posters || []).map(posterHtml).join("")}</div>
-    ${prTotal > (pr.posters || []).length ? `<div class="so-gmore pr-gmore" data-reveal><button class="so-view" type="button" data-print-all><span>${t("print.all")}</span><b>${pad2(prTotal)}</b><i>${ICON.arrow}</i></button></div>` : ""}`;
+    ${prTotal > (pr.posters || []).length ? `<div class="so-more pr-more" data-reveal><button class="so-all-btn" type="button" data-print-all><span class="so-all-ic">${ICON.grid}</span><span>${t("print.all")}</span><b>${pad2(prTotal)}</b><i>${ICON.arrow}</i></button></div>` : ""}`;
   $("[data-print-all]")?.addEventListener("click", () => showSheet([0], 0, () => `
     <article class="sh sh-print">
       <header class="sh-head"><p class="label sh-kicker">${pad2(prTotal)} ${t("sheet.items")}</p><h2 class="sh-title" id="sheet-t" data-split>${t("print.allT")}</h2></header>

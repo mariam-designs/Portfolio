@@ -2016,7 +2016,7 @@ body > .site-footer{padding-bottom:84px}
 /* gallery pages: every design keeps its real width (was stuck at 420px and ran off the phone) */
 .sheet-body .so-group > .so-grids > *,.sheet-body .so-posts > *,.sheet-body .so-stories > *,.sheet-body .so-cars > *{contain-intrinsic-size:none auto 420px;min-width:0}
 /* print: the "view all" button and its page */
-.pr-gmore{margin-top:clamp(30px,4vw,56px)}
+.pr-more{margin-top:clamp(40px,5vw,70px)}
 .sh-print .posters.is-full{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(18px,2.6vw,40px);padding:20px 0 0}
 .sh-print .posters.is-full .poster{margin-top:0}
 .sh-print .print-more{margin-top:clamp(40px,5vw,70px)}
