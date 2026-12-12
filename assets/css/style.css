@@ -2184,15 +2184,3 @@ body > .site-footer{padding-bottom:84px}
   .cf-tile.is-logo{width:84px;height:52px;border-radius:15px}
   .cf-tile .cl-lg{max-width:62px;max-height:36px}
 }
-/* v60: room for the spaced-out, randomly tilted logo pile */
-.cf-box{height:480px}
-@media (max-width:1000px){.cf-box{height:560px}}
-@media (max-width:760px){.cf-box{height:640px}}
-/* v61: phone = smaller logo tiles; laptop = logos sit closer */
-.cf-box{height:440px}
-@media (max-width:1000px){.cf-box{height:520px}}
-@media (max-width:760px){
-  .cf-box{height:500px}
-  .cf-tile.is-logo{width:68px;height:42px;border-radius:12px}
-  .cf-tile .cl-lg{max-width:50px;max-height:28px}
-}

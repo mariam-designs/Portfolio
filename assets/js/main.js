@@ -347,8 +347,8 @@
     const layout = () => {
       W = box.clientWidth; H = box.clientHeight;
       B = els.map((el, i) => {
-        // logo tiles: random drop spot and tilt on every visit, with a little invisible margin so they land spaced apart
-        const lg = el.classList.contains("is-logo"), ins = lg ? -Math.round(el.offsetHeight * (innerWidth > 760 ? 0.04 : 0.1)) : 0, R = lg ? Math.random : null;
+        // logo tiles: random drop spot and tilt on every visit, and a slightly smaller hit box so they overlap into a messy pile
+        const lg = el.classList.contains("is-logo"), ins = lg ? Math.round(el.offsetHeight * 0.09) : 0, R = lg ? Math.random : null;
         const w = el.offsetWidth - ins * 2, h = el.offsetHeight - ins * 2;
         const slot = R ? R() : ((i * 7) % els.length) / els.length; return { el, ins, w, h, x: Math.max(0, Math.min(W - w, slot * W - w / 2 + ((R ? R() : rnd(i, 1)) - 0.5) * 40)), y: -h - (R ? R() * els.length : i) * 34 - (R ? R() : rnd(i, 2)) * 50, vx: ((R ? R() : rnd(i, 3)) - 0.5) * (R ? 5 : 2), vy: 0, r: ((R ? R() : rnd(i, 4)) - 0.5) * (R ? 40 : 16), vr: 0, tilt: ((R ? R() : rnd(i, 5)) - 0.5) * (R ? 30 : 7) };
       });
