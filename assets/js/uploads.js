@@ -12,7 +12,7 @@
   const start = () => {
     if (started) return; started = true;
     const s = document.createElement("script");
-    s.src = "assets/js/main.js?v=20261212b";
+    s.src = "assets/js/main.js?v=20261212c";
     document.body.appendChild(s);
   };
   setTimeout(start, 3000);   // never keep the site waiting

@@ -329,12 +329,13 @@
   const clLogo = (c) => c.logo || c.src || "";
   const clientHtml = (c) => { const lg = clLogo(c); if (lg) return `<span class="client c-logo"><img class="cl-lg" src="${esc(lg)}" alt="${esc(c.name || "Client logo")}" draggable="false"></span>`; const ar = /[\u0600-\u06FF]/.test(c.name || ""); return `<span class="client c-plain"${ar ? ' lang="ar"' : ""}><span class="cl-nm">${esc(c.name || "")}</span></span>`; };
   const clEl = $("[data-clients]");
+  const allLogos = cl.length > 0 && cl.every((c) => clLogo(c));
   clEl.innerHTML = `
     <div class="wrap">
       <div class="cf" data-cf>
-        <p class="cf-plate"><span class="label" id="clients-t">${t("clients.title2")}</span><span class="cl-note">${t("clients.note")}</span></p>
+        <p class="cf-plate"><span class="label" id="clients-t">${t("clients.title2")}</span>${allLogos ? "" : `<span class="cl-note">${t("clients.note")}</span>`}</p>
         <div class="cf-box" role="list">${cl.map((c, i) => `<span class="cf-tile ${i % 3 === 1 ? "v1" : "v0"}${clLogo(c) ? " is-logo" : ""}" role="listitem">${clientHtml(c)}</span>`).join("")}</div>
-        <p class="cf-hint" aria-hidden="true">${isAr ? "✦ اسحب الأسماء وارمِها ✦" : "✦ Grab a name and toss it ✦"}</p>
+        <p class="cf-hint" aria-hidden="true">${isAr ? (allLogos ? "✦ اسحب الشعارات وارمِها ✦" : "✦ اسحب الأسماء وارمِها ✦") : (allLogos ? "✦ Grab a logo and toss it ✦" : "✦ Grab a name and toss it ✦")}</p>
       </div>
     </div>`;
   {
