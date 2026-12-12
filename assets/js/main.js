@@ -325,16 +325,15 @@
 
   /* ======================= PREVIOUS CLIENTS — a curved frame; the names fall in and pile up like real objects ======================= */
   const cl = C.clients || [];
-  const clientHtml = (c) => `<span class="client c-${c.style || "serif"}" ${c.style === "arabic" ? 'lang="ar"' : ""}>${c.src ? `<img src="${esc(c.src)}" alt="${esc(c.name)}">` : `${c.glyph && GLYPH[c.glyph] ? `<svg viewBox="0 0 24 24" aria-hidden="true">${GLYPH[c.glyph]}</svg>` : ""}${esc(c.name)}`}</span>`;
+  // each client: an optional small logo beside the name
+  const clientHtml = (c) => { const lg = c.logo || c.src || ""; const ar = /[\u0600-\u06FF]/.test(c.name || ""); return `<span class="client c-plain"${ar ? ' lang="ar"' : ""}>${lg ? `<img class="cl-ic" src="${esc(lg)}" alt="${c.name ? "" : "Client logo"}" draggable="false">` : ""}${c.name ? `<span class="cl-nm">${esc(c.name)}</span>` : ""}</span>`; };
   const clEl = $("[data-clients]");
-  // real logos ride in the same falling tiles as written names
-  const clLogos = cl.length > 0 && cl.every((c) => c.src);
   clEl.innerHTML = `
     <div class="wrap">
-      <div class="cf${clLogos ? " cf--logo" : ""}" data-cf>
-        <p class="cf-plate"><span class="label" id="clients-t">${t("clients.title2")}</span>${clLogos ? "" : `<span class="cl-note">${t("clients.note")}</span>`}</p>
+      <div class="cf" data-cf>
+        <p class="cf-plate"><span class="label" id="clients-t">${t("clients.title2")}</span><span class="cl-note">${t("clients.note")}</span></p>
         <div class="cf-box" role="list">${cl.map((c, i) => `<span class="cf-tile ${i % 3 === 1 ? "v1" : "v0"}" role="listitem">${clientHtml(c)}</span>`).join("")}</div>
-        <p class="cf-hint" aria-hidden="true">${isAr ? (clLogos ? "✦ اسحب الشعارات وارمِها ✦" : "✦ اسحب الأسماء وارمِها ✦") : (clLogos ? "✦ Grab a logo and toss it ✦" : "✦ Grab a name and toss it ✦")}</p>
+        <p class="cf-hint" aria-hidden="true">${isAr ? "✦ اسحب الأسماء وارمِها ✦" : "✦ Grab a name and toss it ✦"}</p>
       </div>
     </div>`;
   {

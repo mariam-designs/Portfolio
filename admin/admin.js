@@ -246,7 +246,7 @@
     experience: () => ({ years: { en: "", ar: "" }, place: { en: "", ar: "" }, role: { en: "", ar: "" } }),
     education: () => ({ years: { en: "", ar: "" }, school: { en: "", ar: "" }, degree: { en: "", ar: "" } }),
     tools: () => ({ short: "", name: "" }),
-    clients: () => ({ name: "", style: "serif", glyph: "none" }),
+    clients: () => ({ name: "", logo: "" }),
     heroCards: () => ({ src: "" }),
     palette: () => ({ hex: "#7c3aed", name: { en: "", ar: "" } }),
     applications: () => ({ src: "", label: { en: "", ar: "" } }),
@@ -480,7 +480,7 @@
       listEditor(D.content.branding, "branding", "Brands")],
     print: () => [...head("Print", "Posters and other printed work."), listEditor(D.content.print.posters, "posters", "Posters"), listEditor(D.content.print.more, "more", "More print work")],
     campaigns: () => [...head("Campaigns", "One block per campaign: a main visual and supporting images."), listEditor(D.content.campaigns, "campaigns", "Campaigns")],
-    clients: () => [...head("Previous clients", "The names that fall into the frame. Pick a text style and a small icon for each."), listEditor(D.content.clients, "clients", "Clients")],
+    clients: () => [...head("Previous clients", "The names that fall into the frame. Write the client name and, if you have it, upload their logo — it shows small beside the name."), listEditor(D.content.clients, "clients", "Clients")],
     home: () => [...head("Home screen", "The small work cards that float on the first screen."), listEditor(D.content.heroCards, "heroCards", "Cards", { open: true })],
     about: () => {
       const s = D.site;
@@ -574,6 +574,8 @@
       text: { en: { ...(remote && remote.text && remote.text.en) }, ar: { ...(remote && remote.text && remote.text.ar) } },
     };
     ["social", "socialGrids", "socialRows", "socialCarousels", "branding", "campaigns", "clients", "heroCards"].forEach((k2) => { if (!Array.isArray(D.content[k2])) D.content[k2] = []; });
+    // clients: just a name and an optional small logo
+    D.content.clients = D.content.clients.map((c) => (typeof c === "string" ? { name: c, logo: "" } : { name: c.name || "", logo: c.logo || c.src || "" }));
     D.content.print = D.content.print || {}; ["posters", "more"].forEach((k2) => { if (!Array.isArray(D.content.print[k2])) D.content.print[k2] = []; });
     shell();
   };

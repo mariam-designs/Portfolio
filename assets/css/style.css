@@ -2145,3 +2145,17 @@ body > .site-footer{padding-bottom:84px}
   .cf--logo .cf-tile{width:66px;height:44px;border-radius:12px}
   .cf--logo .cf-tile .client img{max-width:48px;max-height:28px}
 }
+
+/* ===== v57: clients = small logo + name; smaller tiles; a bigger frame ===== */
+.clients .cf{max-width:1200px}
+.cf-box{height:380px}
+.cf-tile{padding:7px 14px}
+.cf-tile .client{gap:7px;font-size:clamp(12.5px,1vw,14px);font-family:inherit;font-weight:600;letter-spacing:.01em}
+.cf-tile .client[lang="ar"]{font-family:"Reem Kufi",sans-serif}
+.cf-tile .cl-ic{width:20px;height:20px;flex:none;object-fit:contain;filter:none;border-radius:4px}
+@media (max-width:760px){
+  .cf-box{height:470px}
+  .cf-tile{padding:6px 11px}
+  .cf-tile .client{gap:6px;font-size:12px}
+  .cf-tile .cl-ic{width:16px;height:16px}
+}
