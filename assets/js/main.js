@@ -347,11 +347,13 @@
     const layout = () => {
       W = box.clientWidth; H = box.clientHeight;
       B = els.map((el, i) => {
-        const w = el.offsetWidth, h = el.offsetHeight;
-        const slot = ((i * 7) % els.length) / els.length; return { el, w, h, x: Math.max(0, Math.min(W - w, slot * W - w / 2 + (rnd(i, 1) - 0.5) * 40)), y: -h - i * 34 - rnd(i, 2) * 50, vx: (rnd(i, 3) - 0.5) * 2, vy: 0, r: (rnd(i, 4) - 0.5) * 16, vr: 0, tilt: (rnd(i, 5) - 0.5) * 7 };
+        // logo tiles: random drop spot and tilt on every visit, with a little invisible margin so they land spaced apart
+        const lg = el.classList.contains("is-logo"), ins = lg ? -Math.round(el.offsetHeight * (innerWidth > 760 ? 0.04 : 0.1)) : 0, R = lg ? Math.random : null;
+        const w = el.offsetWidth - ins * 2, h = el.offsetHeight - ins * 2;
+        const slot = R ? R() : ((i * 7) % els.length) / els.length; return { el, ins, w, h, x: Math.max(0, Math.min(W - w, slot * W - w / 2 + ((R ? R() : rnd(i, 1)) - 0.5) * 40)), y: -h - (R ? R() * els.length : i) * 34 - (R ? R() : rnd(i, 2)) * 50, vx: ((R ? R() : rnd(i, 3)) - 0.5) * (R ? 5 : 2), vy: 0, r: ((R ? R() : rnd(i, 4)) - 0.5) * (R ? 40 : 16), vr: 0, tilt: ((R ? R() : rnd(i, 5)) - 0.5) * (R ? 30 : 7) };
       });
     };
-    const draw = () => B.forEach((b) => { b.el.style.transform = `translate(${b.x.toFixed(1)}px, ${b.y.toFixed(1)}px) rotate(${b.r.toFixed(1)}deg)`; });
+    const draw = () => B.forEach((b) => { b.el.style.transform = `translate(${(b.x - b.ins).toFixed(1)}px, ${(b.y - b.ins).toFixed(1)}px) rotate(${b.r.toFixed(1)}deg)`; });
     const sim = () => {
       B.forEach((b) => {
         if (b === held) return;
@@ -422,7 +424,7 @@
       el.classList.add("held"); box.append(el);
       addEventListener("pointermove", move); addEventListener("pointerup", up); addEventListener("pointercancel", up); kick();
     });
-    addEventListener("resize", () => { if (!started) return; const oW = W; W = box.clientWidth; H = box.clientHeight; B.forEach((b) => { b.w = b.el.offsetWidth; b.h = b.el.offsetHeight; b.x = b.x * W / (oW || W); }); kick(); });
+    addEventListener("resize", () => { if (!started) return; const oW = W; W = box.clientWidth; H = box.clientHeight; B.forEach((b) => { b.w = b.el.offsetWidth - b.ins * 2; b.h = b.el.offsetHeight - b.ins * 2; b.x = b.x * W / (oW || W); }); kick(); });
     // start falling once the frame is well on screen
     const chk = () => { const r = cf.getBoundingClientRect(); if (r.top < innerHeight * 0.55 && r.bottom > 0) { start(); removeEventListener("scroll", chk); } };
     new IntersectionObserver((en, ob) => { if (en.some((x) => x.isIntersecting)) { ob.disconnect(); addEventListener("scroll", chk, { passive: true }); chk(); setTimeout(start, 2500); } }, { threshold: 0.1 }).observe(cf);
