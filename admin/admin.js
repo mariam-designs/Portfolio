@@ -480,7 +480,7 @@
       listEditor(D.content.branding, "branding", "Brands")],
     print: () => [...head("Print", "Posters and other printed work."), listEditor(D.content.print.posters, "posters", "Posters"), listEditor(D.content.print.more, "more", "More print work")],
     campaigns: () => [...head("Campaigns", "One block per campaign: a main visual and supporting images."), listEditor(D.content.campaigns, "campaigns", "Campaigns")],
-    clients: () => [...head("Previous clients", "The names that fall into the frame. Write the client name and, if you have it, upload their logo — it shows small beside the name."), listEditor(D.content.clients, "clients", "Clients")],
+    clients: () => [...head("Previous clients", "The names that fall into the frame. Upload the client logo — the site shows the logo only. The name is used when there is no logo (and for Google / screen readers)."), listEditor(D.content.clients, "clients", "Clients")],
     home: () => [...head("Home screen", "The small work cards that float on the first screen."), listEditor(D.content.heroCards, "heroCards", "Cards", { open: true })],
     about: () => {
       const s = D.site;

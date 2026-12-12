@@ -2159,3 +2159,18 @@ body > .site-footer{padding-bottom:84px}
   .cf-tile .client{gap:6px;font-size:12px}
   .cf-tile .cl-ic{width:16px;height:16px}
 }
+
+/* ===== v58: clients with a logo show the logo alone, in a small fixed tile ===== */
+.cf-tile.is-logo{width:76px;height:44px;padding:0;justify-content:center}
+.cf-tile.is-logo .client{display:flex;align-items:center;justify-content:center;width:100%;height:100%}
+.cf-tile .cl-lg{max-width:54px;max-height:28px;width:auto;height:auto;object-fit:contain;filter:none;-webkit-user-drag:none}
+@media (max-width:760px){
+  .cf-tile.is-logo{width:62px;height:38px}
+  .cf-tile .cl-lg{max-width:44px;max-height:24px}
+}
+.cf-tile.is-logo{width:96px;height:56px;border-radius:18px}
+.cf-tile .cl-lg{max-width:70px;max-height:38px}
+@media (max-width:760px){
+  .cf-tile.is-logo{width:76px;height:46px;border-radius:14px}
+  .cf-tile .cl-lg{max-width:56px;max-height:30px}
+}
