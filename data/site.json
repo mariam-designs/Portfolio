@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-12T19:26:26.627Z",
+  "updated": "2026-12-14T19:35:05.365Z",
   "site": {
     "name": {
       "en": "Mariam Mustafa",
@@ -163,30 +163,102 @@
       }
     ],
     "clients": [
-      { "name": "Challenge Burger", "logo": "assets/clients/challenge-burger.png" },
-      { "name": "Fatty Dab’s Burger Shack", "logo": "assets/clients/fatty-dabs.png" },
-      { "name": "الوجبة الذهبية", "logo": "assets/clients/al-wajba-al-thahabia.png" },
-      { "name": "Meat Me", "logo": "assets/clients/meat-me.png" },
-      { "name": "كباب الذيب", "logo": "assets/clients/kabab-al-deeb.png" },
-      { "name": "Hamada", "logo": "assets/clients/hamada.png" },
-      { "name": "Pollo", "logo": "assets/clients/pollo.png" },
-      { "name": "Mr. Crunch", "logo": "assets/clients/mr-crunch.png" },
-      { "name": "Route 65", "logo": "assets/clients/route-65.png" },
-      { "name": "Tataki", "logo": "assets/clients/tataki.png" },
-      { "name": "Wilys", "logo": "assets/clients/wilys.png" },
-      { "name": "الموصلي", "logo": "assets/clients/al-mosuli.png" },
-      { "name": "Grounded Coffee House", "logo": "assets/clients/grounded.png" },
-      { "name": "Embers", "logo": "assets/clients/embers.png" },
-      { "name": "Hungery", "logo": "assets/clients/hungery.png" },
-      { "name": "Don Pollo", "logo": "assets/clients/don-pollo.png" },
-      { "name": "Jarwan", "logo": "assets/clients/jarwan.png" },
-      { "name": "Jarwan Specialty Coffee", "logo": "assets/clients/jarwan-specialty.png" },
-      { "name": "VRTY", "logo": "assets/clients/vrty.png" },
-      { "name": "KOW CO.", "logo": "assets/clients/kow-co.png" },
-      { "name": "Client", "logo": "assets/clients/client-robot.png" },
-      { "name": "Trip", "logo": "assets/clients/trip.png" },
-      { "name": "DentHouse", "logo": "assets/clients/denthouse.png" },
-      { "name": "Tortilla", "logo": "assets/clients/tortilla.png" }
+      {
+        "name": "Challenge Burger",
+        "logo": "assets/clients/challenge-burger.png"
+      },
+      {
+        "name": "Fatty Dab’s Burger Shack",
+        "logo": "assets/clients/fatty-dabs.png"
+      },
+      {
+        "name": "الوجبة الذهبية",
+        "logo": "assets/clients/al-wajba-al-thahabia.png"
+      },
+      {
+        "name": "Meat Me",
+        "logo": "assets/clients/meat-me.png"
+      },
+      {
+        "name": "كباب الذيب",
+        "logo": "assets/clients/kabab-al-deeb.png"
+      },
+      {
+        "name": "Hamada",
+        "logo": "assets/clients/hamada.png"
+      },
+      {
+        "name": "Pollo",
+        "logo": "assets/clients/pollo.png"
+      },
+      {
+        "name": "Mr. Crunch",
+        "logo": "assets/clients/mr-crunch.png"
+      },
+      {
+        "name": "Route 65",
+        "logo": "assets/clients/route-65.png"
+      },
+      {
+        "name": "Tataki",
+        "logo": "assets/clients/tataki.png"
+      },
+      {
+        "name": "Wilys",
+        "logo": "assets/clients/wilys.png"
+      },
+      {
+        "name": "الموصلي",
+        "logo": "assets/clients/al-mosuli.png"
+      },
+      {
+        "name": "Grounded Coffee House",
+        "logo": "assets/clients/grounded.png"
+      },
+      {
+        "name": "Embers",
+        "logo": "assets/clients/embers.png"
+      },
+      {
+        "name": "Hungery",
+        "logo": "assets/clients/hungery.png"
+      },
+      {
+        "name": "Don Pollo",
+        "logo": "assets/clients/don-pollo.png"
+      },
+      {
+        "name": "Jarwan",
+        "logo": "assets/clients/jarwan.png"
+      },
+      {
+        "name": "Jarwan Specialty Coffee",
+        "logo": "assets/clients/jarwan-specialty.png"
+      },
+      {
+        "name": "VRTY",
+        "logo": "assets/clients/vrty.png"
+      },
+      {
+        "name": "KOW CO.",
+        "logo": "assets/clients/kow-co.png"
+      },
+      {
+        "name": "Client",
+        "logo": "assets/clients/client-robot.png"
+      },
+      {
+        "name": "Trip",
+        "logo": "assets/clients/trip.png"
+      },
+      {
+        "name": "DentHouse",
+        "logo": "assets/clients/denthouse.png"
+      },
+      {
+        "name": "Tortilla",
+        "logo": "assets/clients/tortilla.png"
+      }
     ],
     "branding": [
       {
@@ -985,13 +1057,13 @@
             "src": "images/2026-12/artboard-1-copy-2-k8yk5.png"
           },
           {
-            "src": "images/2026-12/artboard-1-copy-3-hl6qp.png"
+            "src": "images/2026-12/artboard-1-copy-6-zeut3.jpg"
           },
           {
             "src": "images/2026-12/artboard-1-copy-4-7ivmy.png"
           },
           {
-            "src": "images/2026-12/artboard-1-copy-5-bms0y.png"
+            "src": "images/2026-12/artboard-1-copy-8-eoraz.jpg"
           },
           {
             "src": "images/2026-12/artboard-2-hngbb.png"
@@ -1021,12 +1093,24 @@
       {
         "brand": "Lune Skin",
         "tiles": [
-          "lune.tile0",
-          "lune.tile3",
-          "lune.tile1",
-          "lune.tile5",
-          "lune.tile2",
-          "lune.tile4"
+          {
+            "src": "images/2026-12/artboard-1-copy-10-1w0gj.webp"
+          },
+          {
+            "src": "images/2026-12/artboard-1-copy-9-67fz3.webp"
+          },
+          {
+            "src": "images/2026-12/artboard-1-copy-8-gn6ro.webp"
+          },
+          {
+            "src": "images/2026-12/artboard-1-copy-7-952ht.webp"
+          },
+          {
+            "src": "images/2026-12/artboard-1-copy-6-w2n79.webp"
+          },
+          {
+            "src": "images/2026-12/artboard-1-copy-5-1n3zr.webp"
+          }
         ]
       },
       {
