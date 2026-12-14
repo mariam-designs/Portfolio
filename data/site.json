@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-14T19:39:56.987Z",
+  "updated": "2026-12-14T19:47:34.952Z",
   "site": {
     "name": {
       "en": "Mariam Mustafa",
@@ -889,13 +889,13 @@
       },
       {
         "art": "hayl.post",
-        "format": "square",
+        "format": "post",
         "brand": "Hayl Coffee"
       },
       {
-        "art": "nabd.story",
         "format": "story",
-        "brand": "Nabd Festival"
+        "brand": "Nabd Festival",
+        "src": "images/2026-12/route-story-30-y1vrg.jpg"
       },
       {
         "art": "samra.box",
@@ -918,9 +918,9 @@
         "brand": "Atlas Travel"
       },
       {
-        "art": "lune.story1",
         "format": "story",
-        "brand": "Lune Skin"
+        "brand": "Lune Skin",
+        "src": "images/2026-12/porrtt258-nume8.jpg"
       },
       {
         "art": "nabd.count",
