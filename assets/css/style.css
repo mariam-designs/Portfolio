@@ -2204,6 +2204,7 @@ body > .site-footer{padding-bottom:84px}
   #about .about{
     grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);
     grid-template-areas:"badge lead" "badge facts" "text text" "edu exp" "tools exp";
+    grid-template-rows:auto auto auto auto 1fr;
     column-gap:14px;row-gap:16px;align-items:start}
   #about .ab-text{display:contents}
   #about .ab-photo{grid-area:badge;max-width:none;margin:0;padding:0;align-self:start}
@@ -2245,6 +2246,6 @@ body > .site-footer{padding-bottom:84px}
   #about .tools-row .app-ic b{width:36px;height:36px;border-radius:10px;font-size:.85rem}
 }
 @media (max-width:340px){
-  #about .about{grid-template-columns:1fr;grid-template-areas:"badge" "lead" "facts" "text" "edu" "exp" "tools"}
+  #about .about{grid-template-columns:1fr;grid-template-rows:none;grid-template-areas:"badge" "lead" "facts" "text" "edu" "exp" "tools"}
   #about .id-wrap .id-badge,#about .id-wrap.in .id-badge{max-width:240px}
 }
