@@ -478,7 +478,8 @@
   });
 
   /* ======================= SOCIAL — tabs: posts (single · feed grids · rows) · carousels · stories ======================= */
-  const soc = C.social || [];
+  // every single post is Instagram's 4:5 portrait (1080 × 1350); old "square" posts show in the same frame
+  const soc = (C.social || []).map((s) => (s && s.format === "square" ? { ...s, format: "post" } : s));
   const grids = C.socialGrids || [];
   const rows = C.socialRows || [];
   const cars = C.socialCarousels || [];
@@ -502,7 +503,7 @@
       </div>
       <figcaption><span>${esc(s.brand || "")}</span><span>${t("social." + s.format)}</span></figcaption>
     </figure>`;
-  const tileHtml = (a, z = true) => z ? `<div class="ig-t" data-zoom='${zoomData(pic(a), "1/1")}' data-cursor="view">${imgHtml(pic(a))}</div>` : `<div class="ig-t">${imgHtml(pic(a))}</div>`;
+  const tileHtml = (a, z = true) => z ? `<div class="ig-t" data-zoom='${zoomData(pic(a), "4/5")}' data-cursor="view">${imgHtml(pic(a))}</div>` : `<div class="ig-t">${imgHtml(pic(a))}</div>`;
   const igGrid = (g, open) => `
     <figure class="ig${open != null ? " ig--open" : ""}"${open != null ? ` data-grid-open="${open}" data-cursor="view" role="button" tabindex="0" aria-label="${esc(g.brand || "")}"` : ""}>
       <div class="ig-card">${igHead(g.brand, g.tiles.length)}<div class="ig-tiles">${g.tiles.map((a) => tileHtml(a, open == null)).join("")}</div></div>
@@ -512,7 +513,7 @@
     <figure class="ig ig--row">
       <div class="ig-card">${igHead(g.brand)}
         ${g.art || g.src
-          ? `<div class="ig-pano" data-zoom='${zoomData({ art: g.art, src: g.src }, "3/1")}' data-cursor="view">${imgHtml({ art: g.art, src: g.src })}<i class="cut c1"></i><i class="cut c2"></i></div>`
+          ? `<div class="ig-pano" data-zoom='${zoomData({ art: g.art, src: g.src }, "12/5")}' data-cursor="view">${imgHtml({ art: g.art, src: g.src })}<i class="cut c1"></i><i class="cut c2"></i></div>`
           : `<div class="ig-tiles">${(g.tiles || []).slice(0, 3).map(tileHtml).join("")}</div>`}
       </div>
       <figcaption><span>${esc(g.brand || "")}</span><span>${t("social.row")}</span></figcaption>

@@ -392,7 +392,7 @@
   const SOCIAL = {
     grids: {
       label: "Grids", count: () => D.content.socialGrids.length,
-      lead: "A whole Instagram feed planned as one picture. Upload 6 or 9 images — they line up by file name (1, 2, 3…) — then drag to fine-tune.",
+      lead: "A whole Instagram feed planned as one picture. Upload 6 or 9 posts at 1080 × 1350 (4:5) — they line up by file name (1, 2, 3…) — then drag to fine-tune.",
       draw: () => {
         const arr = D.content.socialGrids;
         return [el("div", { class: "toolbar" }, newSetBtn(arr, "+ New grid", () => ({ brand: "", tiles: [] }))), dragTip.cloneNode(true),
@@ -401,7 +401,7 @@
     },
     rows: {
       label: "Rows", count: () => D.content.socialRows.length,
-      lead: "Three posts that read as one picture. Upload the 3 images left to right — or one wide image that gets split in 3.",
+      lead: "Three posts that read as one picture. Upload the 3 posts left to right at 1080 × 1350 (4:5) each — or one wide 3240 × 1350 image that gets split in 3.",
       draw: () => {
         const arr = D.content.socialRows;
         return [el("div", { class: "toolbar" }, newSetBtn(arr, "+ New row", () => ({ brand: "", tiles: [] }))), dragTip.cloneNode(true),
@@ -414,7 +414,7 @@
           })];
       },
     },
-    posts: { label: "Single posts", count: () => D.content.social.filter((s) => s.format !== "story").length, lead: "Single posts. Each one shows in an Instagram frame on the site.", draw: () => postsEditor(false) },
+    posts: { label: "Single posts", count: () => D.content.social.filter((s) => s.format !== "story").length, lead: "Single posts in Instagram’s portrait size, 1080 × 1350 (4:5). The whole design shows, edges included.", draw: () => postsEditor(false) },
     carousels: {
       label: "Carousels", count: () => D.content.socialCarousels.length,
       lead: "Swipeable posts. Upload the slides — they line up by file name — the first slide is the cover.",
@@ -445,7 +445,7 @@
         el("div", { class: "pb" },
           clientInput(s),
           el("div", { class: "row" },
-            story ? el("span", { class: "grow" }) : (() => { const sel = el("select", { class: "grow", onchange: () => { s.format = sel.value; markDirty(); } }, ["post", "square"].map((o) => el("option", { value: o, selected: s.format === o }, o === "post" ? "Post 4:5" : "Square 1:1"))); return sel; })(),
+            el("span", { class: "grow fmt" }, story ? "Story · 1080 × 1920" : "Post 4:5 · 1080 × 1350"),
             el("button", { class: "btn icon danger", type: "button", title: "Delete", onclick: () => { if (confirm("Delete this design?")) { all.splice(ai, 1); markDirty(); render(); } } }, "✕"))));
       fileDrop(card, (files) => replaceIn(all, ai, files));
       grid.append(card);
@@ -454,6 +454,148 @@
     sortable(grid, ".postcard", (a, b) => { const sub = idx.map((i) => all[i]); moveItem(sub, a, b); idx.forEach((i, j) => (all[i] = sub[j])); });
     fileDrop(grid, addFiles);
     return [bar, el("p", { class: "tip" }, "Tip: hold a design and drag it to its place · ↺ swaps the picture · drop files here to add them."), grid];
+  };
+
+  /* ---------------------------------------------------------- branding */
+  // The brand list is a board of cards (cover, logo, name, colours). Open a card to edit
+  // that one brand on its own page, grouped as: details · images · colours · fonts · mockups.
+  let brandOpen = -1;
+  const pad2 = (n) => String(n).padStart(2, "0");
+  const biText = (v) => (v && typeof v === "object" ? v.en || v.ar || "" : v || "");
+  const okHex = (h) => /^#[0-9a-f]{6}$/i.test(h || "");
+  const accentOf = (b) => (okHex(b.accent) ? b.accent : "#7c3aed");
+  const newBrand = () => ({ id: "", sample: false, name: "", industry: { en: "", ar: "" }, year: new Date().getFullYear(), accent: "#7c3aed",
+    tagline: { en: "", ar: "" }, teaser: { src: "" }, cover: { src: "" }, logo: { src: "" }, palette: [], fonts: [], applications: [], pattern: { src: "" } });
+  const hasImg = (v) => { const o = asImg(v); return !!(o.src || o.video || o.art); };
+  const openBrand = (i) => { brandOpen = i; render(true); };
+
+  const brandCard = (arr, i) => {
+    const b = arr[i], pal = Array.isArray(b.palette) ? b.palette : [], apps = Array.isArray(b.applications) ? b.applications.length : 0;
+    const meta = [biText(b.industry), b.year].filter(Boolean).join(" · ");
+    const card = el("article", { class: "bcard", style: `--acc:${accentOf(b)}`, tabindex: "0", title: "Open this brand",
+      onclick: (e) => { if (!e.target.closest(".grip,button")) openBrand(i); },
+      onkeydown: (e) => { if (e.key === "Enter") openBrand(i); } },
+      el("div", { class: "bcover", html: hasImg(b.teaser) ? thumbHTML(b.teaser) : hasImg(b.cover) ? thumbHTML(b.cover) : `<span class="empty">No card image yet</span>` },
+        el("span", { class: "bnum" }, pad2(i + 1)), grip(), b.sample ? el("span", { class: "btag" }, "Sample") : null),
+      el("div", { class: "binfo" },
+        el("div", { class: "blogo", html: hasImg(b.logo) ? thumbHTML(b.logo) : `<span>${esc((b.name || "?").trim().charAt(0) || "?")}</span>` }),
+        el("div", { class: "bt" }, el("b", {}, b.name || "New brand"), el("span", {}, meta || "Add the industry and year"))),
+      el("div", { class: "bfoot" },
+        el("div", { class: "bdots" }, pal.slice(0, 6).map((c) => el("i", { style: `background:${okHex(c.hex) ? c.hex : "#333"}`, title: c.hex || "" }))),
+        el("span", { class: "bcount" }, `${apps} mockup${apps === 1 ? "" : "s"}`),
+        el("span", { class: "bgo" }, "Edit →")));
+    return card;
+  };
+
+  const brandView = () => {
+    const arr = D.content.branding;
+    if (brandOpen >= 0 && arr[brandOpen]) return brandEditor(arr, brandOpen);
+    brandOpen = -1;
+    const grid = el("div", { class: "bgrid" }, arr.map((_, i) => brandCard(arr, i)));
+    sortable(grid, ".bcard", (a, b) => moveItem(arr, a, b), ".grip");
+    return [...head("Branding", "Each brand is a card on the site. Open a brand to change its pictures, texts, colours, fonts and mockups."),
+      el("div", { class: "toolbar" },
+        el("span", { class: "grow bsum" }, `${arr.length} brand${arr.length === 1 ? "" : "s"} · shown on the site in this order`),
+        el("button", { class: "btn primary", type: "button", onclick: () => { arr.unshift(newBrand()); markDirty(); openBrand(0); } }, "+ New brand")),
+      el("p", { class: "tip" }, "Tip: click a brand to edit it · hold ⠿ and drag to change the order."),
+      arr.length ? grid : el("div", { class: "bempty" }, "No brands yet — press “+ New brand”.")];
+  };
+
+  const brandEditor = (arr, i) => {
+    const b = arr[i];
+    ["palette", "fonts", "applications"].forEach((k) => { if (!Array.isArray(b[k])) b[k] = []; });
+    ["teaser", "cover", "logo", "pattern"].forEach((k) => { if (!b[k] || typeof b[k] !== "object") b[k] = { src: typeof b[k] === "string" ? b[k] : "" }; });
+    const acc = accentOf(b);
+    const title = el("h2", {}, b.name || "New brand");
+    const sub = el("p", { class: "bmeta" }, [biText(b.industry), b.year].filter(Boolean).join(" · "));
+    const logoBox = el("div", { class: "blogo lg", html: hasImg(b.logo) ? thumbHTML(b.logo) : `<span>${esc((b.name || "?").trim().charAt(0) || "?")}</span>` });
+    const go = (j) => { brandOpen = j; render(true); };
+    const hero = el("div", { class: "bhero", style: `--acc:${acc}` },
+      el("div", { class: "bhero-bar" },
+        el("button", { class: "btn small", type: "button", onclick: () => go(-1) }, "← All brands"),
+        el("span", { class: "grow" }),
+        el("button", { class: "btn icon", type: "button", title: "Previous brand", disabled: i === 0, onclick: () => go(i - 1) }, "‹"),
+        el("span", { class: "bpos" }, `${pad2(i + 1)} / ${pad2(arr.length)}`),
+        el("button", { class: "btn icon", type: "button", title: "Next brand", disabled: i >= arr.length - 1, onclick: () => go(i + 1) }, "›"),
+        el("button", { class: "btn small danger", type: "button", onclick: () => { if (confirm(`Delete “${b.name || "this brand"}”?`)) { arr.splice(i, 1); markDirty(); go(-1); } } }, "Delete brand")),
+      el("div", { class: "bhero-in" }, logoBox, el("div", { class: "grow" }, el("span", { class: "bkick" }, "Brand identity"), title, sub)));
+
+    const sec = (t, lead, ...kids) => el("section", { class: "bsec" }, el("div", { class: "bsec-h" }, el("h3", {}, t), lead ? el("p", {}, lead) : null), ...kids);
+    const field = (k) => (k in b ? edit(b, k) : null);
+
+    // details
+    const nameIn = input(b.name, (x) => { b.name = x; title.textContent = x || "New brand"; });
+    nameIn.placeholder = "Brand name";
+    const details = el("div", { class: "bform" },
+      el("div", { class: "f" }, el("label", {}, "Name"), nameIn),
+      field("year"), field("industry"), field("accent"),
+      el("div", { class: "span2" }, field("tagline")),
+      el("div", { class: "span2 brow" }, field("sample"), field("id")));
+
+    // images
+    const imgSlot = (k, label, hint) => el("div", { class: `bimg bimg-${k}` },
+      el("div", { class: "bimg-h" }, el("b", {}, label), hint ? el("span", {}, hint) : null),
+      imgPicker(() => b[k], (o) => { const cur = b[k]; delete cur.art; delete cur.src; delete cur.video; if (o) Object.assign(cur, o); else cur.src = "";
+        if (k === "logo") logoBox.innerHTML = hasImg(b.logo) ? thumbHTML(b.logo) : `<span>${esc((b.name || "?").trim().charAt(0) || "?")}</span>`; }));
+    const images = el("div", { class: "bimgs" },
+      imgSlot("teaser", "Card image", "On the Branding section"), imgSlot("cover", "Cover", "Top of the brand page"),
+      imgSlot("logo", "Logo", "PNG or SVG"), imgSlot("pattern", "Pattern", "Wide image"));
+
+    // colours
+    const pal = b.palette, palBox = el("div", { class: "bpal" });
+    pal.forEach((c, j) => {
+      if (c.name == null || typeof c.name !== "object") c.name = { en: typeof c.name === "string" ? c.name : "", ar: "" };
+      const sw = el("div", { class: "bsw" });
+      const setC = (h) => sw.style.setProperty("--c", okHex(h) ? h : "#2a2233");
+      const col = el("input", { type: "color", value: okHex(c.hex) ? c.hex.toLowerCase() : "#7c3aed", title: "Pick a colour" });
+      const hx = input(c.hex, (x) => { c.hex = x; if (okHex(x)) col.value = x.toLowerCase(); setC(x); }); hx.placeholder = "#000000"; hx.className = "hex";
+      col.addEventListener("input", () => { c.hex = col.value.toUpperCase(); hx.value = c.hex; setC(c.hex); markDirty(); });
+      const en = input(c.name.en, (x) => (c.name.en = x)); en.placeholder = "Colour name";
+      const ar = input(c.name.ar, (x) => (c.name.ar = x), { dir: "rtl" }); ar.placeholder = "اسم اللون";
+      setC(c.hex);
+      sw.append(el("label", { class: "bsw-c" }, col), el("div", { class: "bsw-f" }, el("div", { class: "bsw-top" }, grip(), hx, delBtn(pal, j, "colour")), en, ar));
+      palBox.append(sw);
+    });
+    sortable(palBox, ".bsw", (a, c) => moveItem(pal, a, c), ".grip");
+    palBox.append(el("button", { class: "bsw-add", type: "button", onclick: () => { pal.push({ hex: "#7C3AED", name: { en: "", ar: "" } }); markDirty(); render(); } }, el("big", {}, "+"), "Add colour"));
+
+    // mockups — pictures with a caption under each
+    const apps = b.applications, appBox = el("div", { class: "bapps" });
+    const replaceApp = async (j, files) => {
+      const f = files && files[0] ? files[0] : (await pickFiles())[0]; if (!f) return;
+      try { const p = await upload(f); const m = apps[j]; delete m.art; delete m.video; m.src = p; markDirty(); render(); }
+      catch (e) { toast(`Upload failed: ${e.msg || e.message}`, "bad", 6000); }
+    };
+    apps.forEach((m, j) => {
+      if (!m.label || typeof m.label !== "object") m.label = { en: typeof m.label === "string" ? m.label : "", ar: "" };
+      const en = input(m.label.en, (x) => (m.label.en = x)); en.placeholder = "Caption";
+      const ar = input(m.label.ar, (x) => (m.label.ar = x), { dir: "rtl" }); ar.placeholder = "الوصف";
+      const card = el("div", { class: "bapp" },
+        el("div", { class: "bapp-img" }, thumb(m), el("span", { class: "n" }, j + 1), grip(),
+          el("div", { class: "bar" },
+            el("button", { type: "button", class: "rep", title: "Replace this picture", onclick: (e) => { e.stopPropagation(); replaceApp(j); } }, "↺ Replace"),
+            el("button", { type: "button", class: "x", title: "Remove", onclick: (e) => { e.stopPropagation(); if (confirm("Remove this mockup?")) { apps.splice(j, 1); markDirty(); render(); } } }, "✕"))),
+        el("div", { class: "bapp-cap" }, en, ar));
+      fileDrop(card, (files) => replaceApp(j, files));
+      appBox.append(card);
+    });
+    sortable(appBox, ".bapp", (a, c) => moveItem(apps, a, c), ".grip");
+    const addApps = async (files) => { (await uploadMany(files)).forEach((p) => apps.push({ src: p, label: { en: "", ar: "" } })); markDirty(); render(); };
+    appBox.append(el("button", { class: "addtile", type: "button", onclick: async () => { const files = await pickFiles({ multiple: true }); if (files.length) addApps(files); } },
+      el("big", {}, "+"), "Add mockups", el("small", {}, "or drop files here")));
+    fileDrop(appBox, addApps);
+
+    // anything else this brand holds stays editable
+    const known = new Set(["id", "sample", "name", "industry", "year", "accent", "tagline", "teaser", "cover", "logo", "palette", "fonts", "applications", "pattern"]);
+    const extra = Object.keys(b).filter((k) => !known.has(k)).map((k) => edit(b, k)).filter(Boolean);
+
+    return [hero,
+      sec("Details", "Name, industry, year and the short description shown on the brand page.", details),
+      sec("Images", "Click Upload or Replace. The card image is what visitors see first.", images),
+      sec("Colours", "The palette shown on the brand page — pick a colour or type its hex code.", palBox),
+      sec("Fonts", "Typefaces used in this identity.", listEditor(b.fonts, "fonts", "Fonts")),
+      sec("Mockups", "Logo in use — packaging, cups, cards… Drag to reorder.", appBox),
+      extra.length ? sec("More", "", ...extra) : null];
   };
 
   /* ---------------------------------------------------------- views */
@@ -476,8 +618,7 @@
       el("div", { class: "tabs" }, Object.entries(SOCIAL).map(([k2, s]) => el("button", { class: k2 === sub ? "on" : "", type: "button", onclick: () => { sub = k2; render(true); } }, s.label, el("b", {}, s.count())))),
       ...SOCIAL[sub].draw(),
     ],
-    branding: () => [...head("Branding", "Each brand is a card on the page; clicking it opens the whole identity. Change any picture, text or colour."),
-      listEditor(D.content.branding, "branding", "Brands")],
+    branding: () => brandView(),
     print: () => [...head("Print", "Posters and other printed work."), listEditor(D.content.print.posters, "posters", "Posters"), listEditor(D.content.print.more, "more", "More print work")],
     campaigns: () => [...head("Campaigns", "One block per campaign: a main visual and supporting images."), listEditor(D.content.campaigns, "campaigns", "Campaigns")],
     clients: () => [...head("Previous clients", "The names that fall into the frame. Upload the client logo — the site shows the logo only. The name is used when there is no logo (and for Google / screen readers)."), listEditor(D.content.clients, "clients", "Clients")],
@@ -534,7 +675,7 @@
         el("button", { id: "save", class: "btn primary", type: "button", onclick: save }, "Save & publish"),
         DEMO ? null : el("button", { class: "btn", type: "button", onclick: () => { if (dirty && !confirm("You have unsaved changes. Sign out anyway?")) return; localStorage.removeItem(LS); location.reload(); } }, "Sign out")),
       el("div", { class: "shell" },
-        el("nav", { class: "side" }, VIEWS.map((v) => v.h ? el("h6", {}, v.h) : el("button", { type: "button", "data-v": v.k, onclick: () => { view = v.k; render(true); } }, el("span", { class: "ic" }, v.ic), v.label))),
+        el("nav", { class: "side" }, VIEWS.map((v) => v.h ? el("h6", {}, v.h) : el("button", { type: "button", "data-v": v.k, onclick: () => { view = v.k; if (v.k === "branding") brandOpen = -1; render(true); } }, el("span", { class: "ic" }, v.ic), v.label))),
         el("main", { class: "main" })));
     updatePill(); render(true);
   };
@@ -576,6 +717,8 @@
     ["social", "socialGrids", "socialRows", "socialCarousels", "branding", "campaigns", "clients", "heroCards"].forEach((k2) => { if (!Array.isArray(D.content[k2])) D.content[k2] = []; });
     // clients: just a name and an optional small logo
     D.content.clients = D.content.clients.map((c) => (typeof c === "string" ? { name: c, logo: "" } : { name: c.name || "", logo: c.logo || c.src || "" }));
+    // every single post is 4:5 now (1080 × 1350)
+    D.content.social.forEach((x) => { if (x && x.format === "square") x.format = "post"; });
     D.content.print = D.content.print || {}; ["posters", "more"].forEach((k2) => { if (!Array.isArray(D.content.print[k2])) D.content.print[k2] = []; });
     shell();
   };
