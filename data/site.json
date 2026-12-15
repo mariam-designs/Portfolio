@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15T18:34:01.318Z",
+  "updated": "2026-12-15T19:06:00.531Z",
   "site": {
     "name": {
       "en": "Mariam Mustafa",
@@ -1077,20 +1077,6 @@
         ]
       },
       {
-        "brand": "Samra Chocolate",
-        "tiles": [
-          "samra.box",
-          "samra.bars",
-          "samra.pattern",
-          "samra.cover",
-          "samra.box",
-          "samra.bars",
-          "samra.pattern",
-          "samra.cover",
-          "samra.box"
-        ]
-      },
-      {
         "brand": "Lune Skin",
         "tiles": [
           {
@@ -1111,28 +1097,6 @@
           {
             "src": "images/2026-12/artboard-1-copy-5-1n3zr.webp"
           }
-        ]
-      },
-      {
-        "brand": "Hayl Coffee",
-        "tiles": [
-          "hayl.cup",
-          "hayl.logo",
-          "hayl.bag",
-          "hayl.cards",
-          "hayl.post",
-          "hayl.pattern"
-        ]
-      },
-      {
-        "brand": "Samra Chocolate",
-        "tiles": [
-          "samra.cover",
-          "samra.pattern",
-          "samra.bars",
-          "samra.box",
-          "samra.cover",
-          "samra.pattern"
         ]
       }
     ],
