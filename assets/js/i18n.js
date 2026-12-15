@@ -24,7 +24,7 @@
       "sec.branding": "Branding", "sec.brandingT": "Brand <em>identities</em>",
       "sec.brandingA": "Open a brand to see the whole system — logo, construction, colour, typography, mockups and pattern.",
       "brand.sample": "Sample brand",
-      "brand.logo": "Logo", "brand.colour": "Colour palette", "brand.type": "Typography", "brand.apps": "Applications", "brand.pattern": "Pattern & graphics", "brand.story": "Brand story", "brand.guide": "Brand guideline",
+      "brand.logo": "Logo", "brand.colour": "Colour palette", "brand.type": "Typography", "brand.apps": "Applications", "brand.pattern": "Pattern & graphics", "brand.story": "Brand story", "brand.visual": "Visual direction", "brand.mock": "Mockups",
       "brand.industry": "Industry", "brand.year": "Year",
 
       "sec.social": "Social media", "sec.socialT": "Social media <em>design</em>",
@@ -99,7 +99,7 @@
       "sec.branding": "الهوية البصرية", "sec.brandingT": "هويات <em>بصرية</em>",
       "sec.brandingA": "افتحي أي علامة لتري النظام كاملاً — الشعار وبناؤه والألوان والخطوط والموك أب والنقش.",
       "brand.sample": "علامة تجريبية",
-      "brand.logo": "الشعار", "brand.colour": "الألوان", "brand.type": "الخطوط", "brand.apps": "التطبيقات", "brand.pattern": "النقش والعناصر", "brand.story": "قصة الهوية", "brand.guide": "دليل الهوية",
+      "brand.logo": "الشعار", "brand.colour": "الألوان", "brand.type": "الخطوط", "brand.apps": "التطبيقات", "brand.pattern": "النقش والعناصر", "brand.story": "قصة البراند", "brand.visual": "التوجه البصري", "brand.mock": "الموك أب",
       "brand.industry": "المجال", "brand.year": "السنة",
 
       "sec.social": "السوشال ميديا", "sec.socialT": "تصاميم <em>السوشال ميديا</em>",

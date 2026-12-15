@@ -156,6 +156,7 @@
     const wasOpen = sheet.classList.contains("open");
     if (wasOpen && !reduce) { sBody.classList.add("swap"); await wait(320); }
     sBody.innerHTML = render(list[sheetIdx], sheetIdx);
+    const bw = $(".bw", sBody); sheet.classList.toggle("is-world", !!bw); sheet.style.cssText = bw ? bw.style.cssText : "";
     sBody.scrollTop = 0;
     sBody.classList.remove("swap");
     if (!wasOpen) { doc.classList.add("locked"); openModal(sheet, sClose); try { history.pushState({ mmSheet: 1 }, ""); } catch (e) {} }
@@ -445,24 +446,42 @@
       <span class="teaser-go" aria-hidden="true">${ICON.arrow}</span>
     </button>`;
   const brandMeta = (b) => [tv(b.industry), b.year ? num(b.year) : ""].filter(Boolean).join(" · ");
-  // a brand guideline (from a PDF): the story, then each guideline page as a numbered chapter
-  const brandStory = (b) => tv(b.story) ? `
-      <section class="g-story" data-reveal>
-        <p class="label">${t("brand.story")}</p>
-        ${String(tv(b.story)).split(/\n{2,}/).map((p) => `<p>${esc(p)}</p>`).join("")}
-      </section>` : "";
-  const brandGuide = (b) => (b.guide || []).filter((g) => g && (g.src || g.art)).length ? `
-      <section class="g-guide">
-        <p class="label g-guide-h">${t("brand.guide")}</p>
-        ${(b.guide || []).filter((g) => g && (g.src || g.art)).map((g, i) => `
-        <figure class="g-ch${g.wide === false ? " g-ch--tall" : ""}" data-reveal>
-          <figcaption><b>${pad2(i + 1)}</b><span><strong>${esc(tv(g.title))}</strong>${tv(g.note) ? `<small>${esc(tv(g.note))}</small>` : ""}</span></figcaption>
-          ${media(g, { cls: "g-img" })}
-        </figure>`).join("")}
-      </section>` : "";
+  // a brand with a "world": its own page — the brand's colours, paper, pattern and typeface — showing only the essentials, images uncropped
+  const bwImg = (img, cls = "") => (img && (img.src || img.art) ? media(img, { cls: `bw-img ${cls}` }) : "");
+  const bwHead = (n, label) => `<div class="bw-h"><b>${pad2(n)}</b><h3>${esc(label)}</h3></div>`;
+  const brandWorld = (b) => {
+    const w = b.world || {};
+    if (w.fontUrl && !document.querySelector(`link[data-wf="${esc(b.id || b.name)}"]`)) {
+      const l = document.createElement("link"); l.rel = "stylesheet"; l.href = w.fontUrl; l.dataset.wf = b.id || b.name; document.head.appendChild(l);
+    }
+    const ar = doc.lang === "ar";
+    const big = ar ? (b.nameAr || b.name) : b.name, small = ar ? (b.nameAr ? b.name : "") : (b.nameAr || "");
+    const story = String(tv(b.story) || "").split(/\n{2,}/).filter(Boolean);
+    const logos = [b.logo, ...(b.logos || [])].filter((x) => x && (x.src || x.art));
+    let n = 0;
+    const sec = (cls, label, body) => (body ? `<section class="bw-sec ${cls}" data-reveal>${bwHead(++n, label)}${body}</section>` : "");
+    return `
+    <article class="bw" style="--w-bg:${w.bg || "#DDC7AD"};--w-paper:${w.paper || "#E8E0D4"};--w-ink:${w.ink || "#3F291B"};--w-muted:${w.muted || "#6B5442"};--w-acc:${w.accent || b.accent};--w-olive:${w.olive || w.ink || "#494933"};--w-font:${w.font || "inherit"};${w.strip ? `--w-strip:url('${esc(new URL(w.strip, location.href).href)}');` : ""}">
+      <header class="bw-hero">
+        <p class="bw-kick">${esc(tv(b.industry))}</p>
+        <h2 class="bw-title" id="sheet-t"><span class="big">${esc(big)}</span>${small ? `<span class="small">${esc(small)}</span>` : ""}</h2>
+        <p class="bw-lead">${esc(tv(b.tagline))}</p>
+      </header>
+      ${bwImg(b.cover, "bw-cover")}
+      ${w.strip ? `<div class="bw-strip" aria-hidden="true"></div>` : ""}
+      ${story.length ? `<section class="bw-sec bw-story" data-reveal>${bwHead(++n, t("brand.story"))}${story.map((p) => `<p>${esc(p)}</p>`).join("")}</section>` : ""}
+      ${sec("bw-visual", t("brand.visual"), bwImg(b.visual))}
+      ${sec("bw-logo", t("brand.logo"), logos.length ? `<div class="bw-grid${logos.length > 1 ? " two" : ""}">${logos.map((x) => bwImg(x)).join("")}</div>` : "")}
+      ${sec("bw-colour", t("brand.colour"), (b.palette || []).length ? `<div class="bw-pal">${b.palette.map((p, j) => `<div class="bw-sw" style="--c:${p.hex};--j:${j}"><i></i><div><b>${esc(tv(p.name))}</b><span dir="ltr">HEX ${esc(p.hex)}</span>${p.rgb ? `<span dir="ltr">RGB ${esc(p.rgb)}</span>` : ""}${p.cmyk ? `<span dir="ltr">CMYK ${esc(p.cmyk)}</span>` : ""}</div></div>`).join("")}</div>` : "")}
+      ${sec("bw-type", t("brand.type"), (b.fonts || []).length || (b.typeSheets || []).length ? `${(b.fonts || []).length ? `<div class="bw-fonts">${b.fonts.map((f) => `<span><b dir="ltr">${esc(f.family)}</b><small>${esc(tv(f.role))}</small></span>`).join("")}</div>` : ""}<div class="bw-grid two">${(b.typeSheets || []).map((x) => bwImg(x)).join("")}</div>` : "")}
+      ${sec("bw-pattern", t("brand.pattern"), (b.patterns || []).length ? `<div class="bw-grid two">${b.patterns.map((x) => bwImg(x)).join("")}</div>` : "")}
+      ${sec("bw-apps", t("brand.mock"), (b.applications || []).length ? `<div class="bw-mock">${b.applications.map((a) => `<figure>${bwImg(a)}${tv(a.label) ? `<figcaption>${esc(tv(a.label))}</figcaption>` : ""}</figure>`).join("")}</div>` : "")}
+      ${w.strip ? `<div class="bw-strip bw-strip--end" aria-hidden="true"></div>` : ""}
+    </article>`;
+  };
   $("[data-branding]").innerHTML = `<div class="teasers">${brands.slice(0, 3).map((b, i) => teaserCard(b, i, t("brand.kind"), t("brand.view"), brandMeta(b))).join("")}</div>
     ${brands.length > 3 ? `<div class="so-more" data-reveal><button class="so-all-btn" type="button" data-all-brands><span class="so-all-ic">${ICON.grid}</span><span>${t("brand.all")}</span><b>${pad2(brands.length)}</b><i>${ICON.arrow}</i></button></div>` : ""}`;
-  const brandSheet = (b) => `
+  const brandSheet = (b) => b.world ? brandWorld(b) : `
     <article class="sh" style="--brand:${b.accent}">
       <header class="sh-head">
         <p class="label sh-kicker">${esc(brandMeta(b))}</p>
@@ -477,8 +496,6 @@
         <div class="tile t-apps glass${b.appsWide ? " apps-wide" : ""}" style="--k:4">${tag(4, t("brand.apps"))}<div class="apps">${(b.applications || []).map((a) => `<figure class="app">${media(a, { ar: b.appsWide ? "16/9" : "4/5" })}<span>${esc(tv(a.label))}</span></figure>`).join("")}</div></div>
         ${b.pattern ? `<div class="tile t-pattern" style="--k:5">${tag(5, t("brand.pattern"))}${media(b.pattern, { ar: "16/10" })}</div>` : ""}
       </div>
-      ${brandStory(b)}
-      ${brandGuide(b)}
     </article>`;
   const allBrands = () => showSheet([0], 0, () => `
     <article class="sh">
