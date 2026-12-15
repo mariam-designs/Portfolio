@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-14T19:47:46.339Z",
+  "updated": "2026-12-15T18:33:40.083Z",
   "site": {
     "name": {
       "en": "Mariam Mustafa",
@@ -899,7 +899,7 @@
       },
       {
         "art": "samra.box",
-        "format": "square",
+        "format": "post",
         "brand": "Samra Chocolate"
       },
       {
@@ -909,7 +909,7 @@
       },
       {
         "art": "lune.tile1",
-        "format": "square",
+        "format": "post",
         "brand": "Lune Skin"
       },
       {
@@ -924,7 +924,7 @@
       },
       {
         "art": "nabd.count",
-        "format": "square",
+        "format": "post",
         "brand": "Nabd Festival"
       },
       {
@@ -949,7 +949,7 @@
       },
       {
         "art": "lune.tile4",
-        "format": "square",
+        "format": "post",
         "brand": "Lune Skin"
       },
       {
@@ -964,7 +964,7 @@
       },
       {
         "art": "hayl.cards",
-        "format": "square",
+        "format": "post",
         "brand": "Hayl Coffee"
       },
       {
@@ -974,7 +974,7 @@
       },
       {
         "art": "hayl.logo",
-        "format": "square",
+        "format": "post",
         "brand": "Hayl Coffee"
       },
       {
@@ -984,7 +984,7 @@
       },
       {
         "art": "samra.pattern",
-        "format": "square",
+        "format": "post",
         "brand": "Samra Chocolate"
       },
       {
@@ -999,12 +999,12 @@
       },
       {
         "art": "lune.pattern",
-        "format": "square",
+        "format": "post",
         "brand": "Lune Skin"
       },
       {
         "art": "lune.tile2",
-        "format": "square",
+        "format": "post",
         "brand": "Lune Skin"
       },
       {
@@ -1019,7 +1019,7 @@
       },
       {
         "art": "wadi.dunes",
-        "format": "square",
+        "format": "post",
         "brand": "Wadi Water"
       },
       {
@@ -1029,7 +1029,7 @@
       },
       {
         "art": "nabd.eq",
-        "format": "square",
+        "format": "post",
         "brand": "Nabd Festival"
       },
       {
@@ -1048,13 +1048,13 @@
         "brand": "GR TECH",
         "tiles": [
           {
-            "src": "images/2026-12/artboard-1-y5hd4.png"
+            "src": "images/2026-12/artboard-1-b5gqo.jpg"
           },
           {
             "src": "images/2026-12/artboard-1-copy-o5imt.png"
           },
           {
-            "src": "images/2026-12/artboard-1-copy-2-k8yk5.png"
+            "src": "images/2026-12/artboard-1-copy-2-nee3e.jpg"
           },
           {
             "src": "images/2026-12/artboard-1-copy-6-zeut3.jpg"
@@ -1066,13 +1066,13 @@
             "src": "images/2026-12/artboard-1-copy-8-eoraz.jpg"
           },
           {
-            "src": "images/2026-12/artboard-2-hngbb.png"
+            "src": "images/2026-12/artboard-2-kzm1g.jpg"
           },
           {
             "src": "images/2026-12/artboard-3-oo3cj.png"
           },
           {
-            "src": "images/2026-12/artboard-4-dib48.png"
+            "src": "images/2026-12/artboard-4-lwjxh.jpg"
           }
         ]
       },
