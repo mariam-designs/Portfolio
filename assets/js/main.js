@@ -446,49 +446,65 @@
     </button>`;
   const brandMeta = (b) => [tv(b.industry), b.year ? num(b.year) : ""].filter(Boolean).join(" · ");
   // a brand guideline (from a PDF): the story, then each guideline page as a numbered chapter
-  // a full brand case (layout:"case"): logo title → cover → logo & construction → colours → type → mockups → pattern → story → visual direction.
-  // Every picture keeps its own proportions (never cropped).
+  // a full brand case (layout:"case"): logo title → cover → visual direction → story → logo (drawn) → colours → type (sticky notes) → mockups → pattern → closing.
+  // Pictures always keep their own proportions; [data-a] items animate in as they scroll into view.
   const has = (x) => x && (x.src || x.art);
   const bcImg = (img, cls = "", zoom = true) => (has(img) ? media(img, { zoom, cls: `bc-img ${cls}` }) : "");
   const bcPlain = (img, cls = "") => (has(img) ? `<img class="${cls}" src="${esc(img.src)}" alt="${esc(tv(img.alt) || tv(img.label) || "")}" loading="lazy" decoding="async">` : "");
-  const bcHead = (n, label) => `<div class="bc-h"><b>${pad2(n)}</b><h3>${esc(label)}</h3></div>`;
-  const STAR = `<svg class="bc-star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.6 4.2L19 4.9l-1.3 4.5L22 12l-4.3 2.6 1.3 4.5-4.4-1.3L12 22l-2.6-4.2L5 19.1l1.3-4.5L2 12l4.3-2.6L5 4.9l4.4 1.3z"/></svg>`;
+  const bcHead = (n, label) => `<div class="bc-h" data-a="head"><b>${pad2(n)}</b><h3><span>${esc(label)}</span></h3></div>`;
+  // split a traced logo path into its shapes (a hole joins the shape around it), ordered right → left
+  const bcShapes = (d) => {
+    const ps = d.split("M").filter(Boolean).map((s) => {
+      const n = (s.match(/-?\d+(\.\d+)?/g) || []).map(Number), xs = n.filter((_, i) => !(i % 2)), ys = n.filter((_, i) => i % 2);
+      return { s: "M" + s, x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...ys), y1: Math.max(...ys) };
+    });
+    const inside = (a, b) => a !== b && a.x0 > b.x0 && a.x1 < b.x1 && a.y0 > b.y0 && a.y1 < b.y1;
+    const outer = ps.filter((p) => !ps.some((q) => inside(p, q)));
+    ps.filter((p) => !outer.includes(p)).forEach((h) => { const o = outer.find((q) => inside(h, q)); if (o) o.s += h.s; });
+    return outer.sort((a, b) => b.x1 - a.x1);
+  };
+  const bcLogo = (lv, cls, draw, label) => !lv || !lv.d ? "" : `<svg class="${cls}" viewBox="0 0 ${lv.w} ${lv.h}" role="img" aria-label="${esc(label)}" style="--lc:${lv.color || "#494933"}">
+      ${draw ? `<g class="bc-grid" aria-hidden="true">${(lv.gx || []).map((x, i) => `<line x1="${x}" y1="-14" x2="${x}" y2="${lv.h + 14}" pathLength="1" style="--i:${i}"/>`).join("")}${(lv.gy || []).map((y, i) => `<line x1="-14" y1="${y}" x2="${lv.w + 14}" y2="${y}" pathLength="1" style="--i:${i + 3}"/>`).join("")}</g>` : ""}
+      ${draw
+        // one path per shape, written right → left like Arabic, so the logo draws letter by letter (holes stay with their letter)
+        ? bcShapes(lv.d).map((p, k) => `<path class="bc-lv" d="${p.s}" fill-rule="evenodd" pathLength="1" style="--k:${k}"/>`).join("")
+        : `<path class="bc-lv" d="${lv.d}" fill-rule="evenodd"/>`}
+    </svg>`;
+  const bcAnimate = () => {
+    const els = $$("[data-a]", sBody);
+    if (reduce || !("IntersectionObserver" in window)) { els.forEach((e) => e.classList.add("is-in")); return; }
+    const io = new IntersectionObserver((ents) => ents.forEach((en) => { if (en.isIntersecting) { en.target.classList.add("is-in"); io.unobserve(en.target); } }), { root: sBody, threshold: 0.14, rootMargin: "0px 0px -6% 0px" });
+    els.forEach((e) => io.observe(e));
+  };
   const brandCase = (b) => {
     let n = 0;
-    const sec = (cls, label, body) => (body ? `<section class="bc-sec ${cls}" data-reveal>${bcHead(++n, label)}${body}</section>` : "");
-    const pal = b.palette || [], fonts = b.fonts || [], apps = (b.applications || []).filter(has);
-    const ps = b.patternSet || {}, vs = b.visualSet || {};
-    const story = String(tv(b.story) || "").split(/\n{2,}/).filter(Boolean);
-    const fontCard = (f) => `<figure class="bc-font${f.srcSm ? " has-sm" : ""}"><figcaption><b dir="ltr">${esc(f.family)}</b></figcaption>${bcImg(f, "bc-font-img lg")}${f.srcSm ? bcImg({ src: f.srcSm }, "bc-font-img sm") : ""}</figure>`;
-    const arF = fonts.filter((f) => f.script === "ar" && has(f)), enF = fonts.filter((f) => f.script !== "ar" && has(f));
+    const sec = (cls, label, body) => (body ? `<section class="bc-sec ${cls}">${bcHead(++n, label)}${body}</section>` : "");
+    const pal = b.palette || [], fonts = (b.fonts || []).filter(has), apps = (b.applications || []).filter(has);
+    const ps = b.patternSet || {}, lv = b.logoVector;
+    const ROT = [-2.4, 1.8, -1.2];
+    const note = (f, i) => `<figure class="bc-note" data-a="note" style="--d:${i * 130}ms;--r:${ROT[i % 3]}deg"><span class="bc-tape" aria-hidden="true"></span><figcaption dir="ltr">${esc(f.family)}</figcaption>${bcImg(f)}</figure>`;
+    const arF = fonts.filter((f) => f.script === "ar"), enF = fonts.filter((f) => f.script !== "ar");
+    setTimeout(bcAnimate, 40);
     return `
     <article class="sh bc" style="--brand:${b.accent}">
-      <header class="bc-hero">
-        <p class="label bc-kick">${esc(tv(b.industry))}</p>
-        ${has(b.titleLogo) ? `<h2 class="bc-title" id="sheet-t">${bcPlain(b.titleLogo, "bc-title-logo")}<span class="sr-only">${esc(b.name)}</span></h2>` : `<h2 class="sh-title" id="sheet-t">${esc(b.name)}</h2>`}
+      <header class="bc-hero" data-a="rise">
+        <h2 class="bc-title" id="sheet-t">${lv ? bcLogo(lv, "bc-title-logo", false, b.name) : esc(b.name)}</h2>
+        ${has(b.words) ? bcPlain(b.words, "bc-words") : ""}
         <p class="bc-lead">${esc(tv(b.tagline))}</p>
       </header>
-      ${bcImg(b.cover, "bc-cover")}
-      ${sec("bc-logo", t("brand.logo"), has(b.logo) ? `<div class="bc-logo-grid">
-          <div class="bc-logo-main" style="--lbg:${b.logo.bg || b.accent}">${bcPlain(b.logo)}</div>
-          ${(b.construction || []).filter(has).map((c) => `<figure class="bc-con">${bcImg(c)}${tv(c.label) ? `<figcaption>${esc(tv(c.label))}</figcaption>` : ""}</figure>`).join("")}
-        </div>` : "")}
-      ${sec("bc-colour", t("brand.colour"), pal.length ? `<div class="bc-pal">${pal.map((p, j) => `<div class="bc-sw" style="--c:${p.hex};--ink:${ink(p.hex)};--j:${j}"><b>${esc(tv(p.name))}</b><span dir="ltr">${esc(p.hex)}</span>${p.rgb ? `<span dir="ltr">RGB ${esc(p.rgb)}</span>` : ""}${p.cmyk ? `<span dir="ltr">CMYK ${esc(p.cmyk)}</span>` : ""}</div>`).join("")}</div>` : "")}
-      ${sec("bc-type", t("brand.type"), arF.length || enF.length ? `${arF.length ? `<p class="bc-sub">${t("brand.arabic")}</p><div class="bc-fonts ar">${arF.map(fontCard).join("")}</div>` : ""}${enF.length ? `<p class="bc-sub">${t("brand.english")}</p><div class="bc-fonts en">${enF.map(fontCard).join("")}</div>` : ""}` : "")}
-      ${sec("bc-apps", t("brand.mock"), apps.length ? `<div class="bc-mock">${apps.map((a) => `<figure>${bcImg(a)}${tv(a.label) ? `<figcaption>${esc(tv(a.label))}</figcaption>` : ""}</figure>`).join("")}</div>` : "")}
-      ${sec("bc-pattern", t("brand.pattern"), has(ps.band) || (ps.elements || []).length ? `${has(ps.band) ? `<div class="bc-band">${bcPlain(ps.band)}</div>` : ""}<div class="bc-els">${(ps.elements || []).filter(has).map((e) => `<figure>${bcPlain(e)}<figcaption>${esc(tv(e.label))}</figcaption></figure>`).join("")}</div>` : "")}
-      ${story.length ? `<section class="bc-sec" data-reveal>${bcHead(++n, t("brand.story"))}<div class="bc-story">
-          <div class="bc-story-paper">
-            <p class="bc-story-t">${doc.lang === "ar" ? "قصة الهوية" : "Brand Story"}<small>${doc.lang === "ar" ? "Brand Story" : "قصة الهوية"}</small></p>
-            ${story.map((p, i) => `${i ? `<div class="bc-div"><i></i>${STAR}<i></i></div>` : ""}<p>${esc(p)}</p>`).join("")}
-          </div>
-          ${has(b.storyImage) ? bcPlain(b.storyImage, "bc-shelf") : ""}
-        </div></section>` : ""}
-      ${sec("bc-visual", t("brand.visual"), (vs.pieces || []).length ? `<div class="bc-board">
-          ${(vs.pieces || []).filter(has).map((p, i) => `<figure class="bc-pc p${i + 1}">${bcImg(p)}</figure>`).join("")}
-          ${has(vs.words) ? `<div class="bc-words">${bcPlain(vs.words)}</div>` : ""}
-        </div>
-        ${(vs.materials || []).length ? `<p class="bc-sub">${t("brand.materials")}</p><div class="bc-mats">${vs.materials.filter(has).map((m) => `<figure>${bcPlain(m)}<figcaption>${esc(tv(m.label))}</figcaption></figure>`).join("")}</div>` : ""}` : "")}
+      ${has(b.cover) ? `<div class="bc-cover-wrap" data-a="cover">${bcImg(b.cover, "bc-cover")}</div>` : ""}
+      ${sec("bc-visual", t("brand.visual"), has(b.visualPage) ? `<div class="bc-page" data-a="up">${bcImg(b.visualPage)}</div>` : "")}
+      ${sec("bc-story", t("brand.story"), has(b.storyPage) ? `<div class="bc-page bc-page--story" data-a="up">${bcImg({ ...b.storyPage, alt: b.story })}</div>` : "")}
+      ${sec("bc-logo", t("brand.logo"), lv ? `<div class="bc-draw" data-a="draw">${bcLogo(lv, "bc-draw-svg", true, b.name)}</div>` : "")}
+      ${sec("bc-colour", t("brand.colour"), pal.length ? `<div class="bc-pal">${pal.map((p, j) => `<div class="bc-sw" data-a="swatch" style="--c:${p.hex};--ink:${ink(p.hex)};--d:${j * 110}ms"><b>${esc(tv(p.name))}</b><span dir="ltr">${esc(p.hex)}</span>${p.rgb ? `<span dir="ltr">RGB ${esc(p.rgb)}</span>` : ""}${p.cmyk ? `<span dir="ltr">CMYK ${esc(p.cmyk)}</span>` : ""}</div>`).join("")}</div>` : "")}
+      ${sec("bc-type", t("brand.type"), fonts.length ? `${arF.length ? `<p class="bc-sub" data-a="up">${t("brand.arabic")}</p><div class="bc-notes">${arF.map(note).join("")}</div>` : ""}${enF.length ? `<p class="bc-sub" data-a="up">${t("brand.english")}</p><div class="bc-notes">${enF.map(note).join("")}</div>` : ""}` : "")}
+      ${sec("bc-apps", t("brand.mock"), apps.length ? `<div class="bc-mock">${apps.map((a, i) => `<figure data-a="mock" style="--d:${(i % 2) * 140}ms">${bcImg(a)}${tv(a.label) ? `<figcaption>${esc(tv(a.label))}</figcaption>` : ""}</figure>`).join("")}</div>` : "")}
+      ${sec("bc-pattern", t("brand.pattern"), has(ps.band) || (ps.elements || []).length ? `${has(ps.band) ? `<div class="bc-band" data-a="band">${bcPlain(ps.band)}</div>` : ""}<div class="bc-els">${(ps.elements || []).filter(has).map((e, i) => `<figure data-a="pop" style="--d:${200 + i * 150}ms">${bcPlain(e)}<figcaption>${esc(tv(e.label))}</figcaption></figure>`).join("")}</div>` : "")}
+      ${tv(b.closing) ? `<footer class="bc-end" data-a="rise">
+        <div class="bc-end-icons" aria-hidden="true">${(ps.elements || []).filter(has).map((e, i) => `<img src="${esc(e.src)}" alt="" style="--d:${i * 0.6}s">`).join("")}</div>
+        <p class="bc-end-t">${esc(tv(b.closing))}</p>
+        ${lv ? bcLogo(lv, "bc-end-logo", false, b.name) : ""}
+      </footer>` : ""}
     </article>`;
   };
   $("[data-branding]").innerHTML = `<div class="teasers">${brands.slice(0, 3).map((b, i) => teaserCard(b, i, t("brand.kind"), t("brand.view"), brandMeta(b))).join("")}</div>

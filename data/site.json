@@ -269,14 +269,13 @@
         "industry": { "en": "Antique · Coffee · More", "ar": "تحف · قهوة · والمزيد" },
         "accent": "#8A4730",
         "tagline": { "en": "Contemporary heritage — an identity for antiques, coffee and more, born from the memory of a first home.", "ar": "تراث بروح معاصرة — هوية لمكان يجمع التحف والقهوة، وُلدت من ذكرى أول بيت." },
-        "titleLogo": { "src": "assets/branding/awwal-bayt/logo-title.png", "alt": { "en": "Awal Beit logo", "ar": "شعار أول بيت" } },
+        "logoVector": { "w": 1365, "h": 420, "color": "#494933", "d": "M1250,22L1330,22L1330,50L1292,58L1292,68L1348,70L1350,112L1228,112L1228,66L1250,66ZM876,120L976,120L976,198L948,206L950,354L740,356L742,212L832,212L834,280L876,280ZM160,126L196,158L164,194L158,194L126,162ZM232,126L236,126L268,158L268,162L236,194L232,194L212,172L208,172L200,164L200,158ZM1242,130L1336,130L1336,192L1310,200L1312,350L1216,352L1216,270L1240,268ZM1190,146L1192,382L1008,382L1008,352L1086,326L1094,326L1096,322L972,322L974,258L1000,258L1000,184ZM274,186L358,186L360,252L388,250L388,188L540,188L540,250L630,250L632,186L714,186L714,320L610,324L470,324L470,262L444,260L442,334L16,336L16,208L104,208L106,254L274,252ZM1064,236L1060,258L1112,258L1112,236ZM670,336L674,336L702,364L702,368L684,384L684,388L674,398L670,398L648,374L640,370L640,366ZM564,338L596,368L566,400L562,400L536,372L532,372L508,400L504,400L474,372L478,364L502,340L514,346L536,368Z", "gx": [16, 104, 274, 388, 470, 540, 632, 714, 740, 876, 976, 1000, 1112, 1190, 1216, 1350], "gy": [22, 112, 130, 186, 254, 322, 356, 400] },
+        "words": { "src": "assets/branding/awwal-bayt/words.png", "alt": { "en": "Antique • Coffee • More", "ar": "Antique • Coffee • More" } },
         "teaser": { "src": "assets/branding/awwal-bayt/teaser.jpg" },
-        "cover": { "src": "assets/branding/awwal-bayt/p01.jpg" },
-        "logo": { "src": "assets/branding/awwal-bayt/logo-title.png", "bg": "#8A4730" },
-        "construction": [
-          { "src": "assets/branding/awwal-bayt/construction.jpg", "label": { "en": "Proportions", "ar": "النسب" } },
-          { "src": "assets/branding/awwal-bayt/grid.jpg", "label": { "en": "Construction grid", "ar": "الشبكة الهندسية" } }
-        ],
+        "cover": { "src": "assets/branding/awwal-bayt/p01.jpg", "alt": { "en": "Awal Beit brand guideline cover", "ar": "غلاف دليل هوية أول بيت" } },
+        "visualPage": { "src": "assets/branding/awwal-bayt/p03.jpg", "alt": { "en": "Awal Beit visual direction moodboard", "ar": "التوجه البصري لهوية أول بيت" } },
+        "storyPage": { "src": "assets/branding/awwal-bayt/p02.jpg" },
+        "story": { "en": "In 1410 AH, I first came to Al Khobar, arriving in Dhahran as a student — and the first home I lived in was one of these beautiful villas. Since then, that house was never just a passing place to live; it was the beginning of a story whose details stayed in my memory, tied to the most beautiful beginnings. Today I wanted to share with you a little of the feeling of a first home — the place that held my first days and left a memory in the heart that is still present.", "ar": "في عام ١٤١٠ هـ، كان لقائي الأول بمدينة الخبر، حين جئت إلى الظهران طالبًا للعلم، وكان أول بيتٍ سكنتُه واحدًا من هذه الفلل الجميلة. ومنذ ذلك الحين، لم يكن البيت مجرد مسكنٍ عابر، بل كان بداية حكايةٍ بقيت تفاصيلها عالقةً في الذاكرة، وارتبطت بها أجمل البدايات. أحببتُ أن أشارككم اليوم شيئًا من شعور أول بيت، ذلك المكان الذي احتضن أول أيامي، وترك في القلب ذكرى لا تزال حاضرة." },
         "palette": [
           { "hex": "#8A4730", "rgb": "138 · 71 · 48", "cmyk": "31 · 75 · 84 · 28", "name": { "en": "Terracotta", "ar": "تيراكوتا" } },
           { "hex": "#494933", "rgb": "73 · 73 · 51", "cmyk": "61 · 53 · 77 · 46", "name": { "en": "Olive", "ar": "زيتي" } },
@@ -285,9 +284,9 @@
           { "hex": "#E8E0D4", "rgb": "232 · 224 · 212", "cmyk": "8 · 9 · 15 · 0", "name": { "en": "Ivory", "ar": "عاجي" } }
         ],
         "fonts": [
-          { "family": "NT Panorama Naskh Mod", "script": "ar", "src": "assets/branding/awwal-bayt/type-panorama.png", "srcSm": "assets/branding/awwal-bayt/type-panorama-sm.png" },
-          { "family": "AmmanV3 Sans", "script": "ar", "src": "assets/branding/awwal-bayt/type-amman.png", "srcSm": "assets/branding/awwal-bayt/type-amman-sm.png" },
-          { "family": "Tajawal", "script": "ar", "src": "assets/branding/awwal-bayt/type-tajawal.png", "srcSm": "assets/branding/awwal-bayt/type-tajawal-sm.png" },
+          { "family": "NT Panorama Naskh Mod", "script": "ar", "src": "assets/branding/awwal-bayt/type-panorama-sm.png" },
+          { "family": "AmmanV3 Sans", "script": "ar", "src": "assets/branding/awwal-bayt/type-amman-sm.png" },
+          { "family": "Tajawal", "script": "ar", "src": "assets/branding/awwal-bayt/type-tajawal-sm.png" },
           { "family": "Stylus BT", "script": "en", "src": "assets/branding/awwal-bayt/type-stylus.png" },
           { "family": "Britannic Bold", "script": "en", "src": "assets/branding/awwal-bayt/type-britannic.png" },
           { "family": "Get Show", "script": "en", "src": "assets/branding/awwal-bayt/type-getshow.png" }
@@ -307,24 +306,7 @@
             { "src": "assets/branding/awwal-bayt/el-vessel.png", "label": { "en": "Heritage vessel", "ar": "الجرة التراثية" } }
           ]
         },
-        "story": { "en": "In 1410 AH, I first came to Al Khobar, arriving in Dhahran as a student — and the first home I lived in was one of these beautiful villas.\n\nSince then, that house was never just a passing place to live; it was the beginning of a story whose details stayed in my memory, tied to the most beautiful beginnings.\n\nToday I wanted to share with you a little of the feeling of a first home — the place that held my first days and left a memory in the heart that is still present.", "ar": "في عام ١٤١٠ هـ، كان لقائي الأول بمدينة الخبر، حين جئت إلى الظهران طالبًا للعلم، وكان أول بيتٍ سكنتُه واحدًا من هذه الفلل الجميلة.\n\nومنذ ذلك الحين، لم يكن البيت مجرد مسكنٍ عابر، بل كان بداية حكايةٍ بقيت تفاصيلها عالقةً في الذاكرة، وارتبطت بها أجمل البدايات.\n\nأحببتُ أن أشارككم اليوم شيئًا من شعور أول بيت، ذلك المكان الذي احتضن أول أيامي، وترك في القلب ذكرى لا تزال حاضرة." },
-        "storyImage": { "src": "assets/branding/awwal-bayt/story-shelf.jpg" },
-        "visualSet": {
-          "pieces": [
-            { "src": "assets/branding/awwal-bayt/vd-cafe.jpg" },
-            { "src": "assets/branding/awwal-bayt/vd-front.jpg" },
-            { "src": "assets/branding/awwal-bayt/vd-lattice.jpg" }
-          ],
-          "words": { "src": "assets/branding/awwal-bayt/words.png", "alt": { "en": "Antique • Coffee • More", "ar": "Antique • Coffee • More" } },
-          "materials": [
-            { "src": "assets/branding/awwal-bayt/vd-mat1.jpg", "label": { "en": "Smooth paper", "ar": "ورق ناعم" } },
-            { "src": "assets/branding/awwal-bayt/vd-mat2.jpg", "label": { "en": "Herringbone wood", "ar": "خشب باركيه" } },
-            { "src": "assets/branding/awwal-bayt/vd-mat3.jpg", "label": { "en": "Antique paper", "ar": "ورق عتيق" } },
-            { "src": "assets/branding/awwal-bayt/vd-mat4.jpg", "label": { "en": "Craft paper", "ar": "ورق كرافت" } },
-            { "src": "assets/branding/awwal-bayt/vd-mat5.jpg", "label": { "en": "Olive paper", "ar": "ورق زيتي" } },
-            { "src": "assets/branding/awwal-bayt/vd-mat6.jpg", "label": { "en": "Terracotta paper", "ar": "ورق تيراكوتا" } }
-          ]
-        }
+        "closing": { "en": "A little of the feeling of a first home.", "ar": "شيءٌ من شعور أول بيت" }
       },
       {
         "id": "أول بيت",
