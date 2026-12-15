@@ -446,23 +446,54 @@
     </button>`;
   const brandMeta = (b) => [tv(b.industry), b.year ? num(b.year) : ""].filter(Boolean).join(" · ");
   // a brand guideline (from a PDF): the story, then each guideline page as a numbered chapter
-  const brandStory = (b) => tv(b.story) ? `
-      <section class="g-story" data-reveal>
-        <p class="label">${t("brand.story")}</p>
-        ${String(tv(b.story)).split(/\n{2,}/).map((p) => `<p>${esc(p)}</p>`).join("")}
-      </section>` : "";
-  const brandGuide = (b) => (b.guide || []).filter((g) => g && (g.src || g.art)).length ? `
-      <section class="g-guide">
-        <p class="label g-guide-h">${t("brand.guide")}</p>
-        ${(b.guide || []).filter((g) => g && (g.src || g.art)).map((g, i) => `
-        <figure class="g-ch${g.wide === false ? " g-ch--tall" : ""}" data-reveal>
-          <figcaption><b>${pad2(i + 1)}</b><span><strong>${esc(tv(g.title))}</strong>${tv(g.note) ? `<small>${esc(tv(g.note))}</small>` : ""}</span></figcaption>
-          ${media(g, { cls: "g-img" })}
-        </figure>`).join("")}
-      </section>` : "";
+  // a full brand case (layout:"case"): logo title → cover → logo & construction → colours → type → mockups → pattern → story → visual direction.
+  // Every picture keeps its own proportions (never cropped).
+  const has = (x) => x && (x.src || x.art);
+  const bcImg = (img, cls = "", zoom = true) => (has(img) ? media(img, { zoom, cls: `bc-img ${cls}` }) : "");
+  const bcPlain = (img, cls = "") => (has(img) ? `<img class="${cls}" src="${esc(img.src)}" alt="${esc(tv(img.alt) || tv(img.label) || "")}" loading="lazy" decoding="async">` : "");
+  const bcHead = (n, label) => `<div class="bc-h"><b>${pad2(n)}</b><h3>${esc(label)}</h3></div>`;
+  const STAR = `<svg class="bc-star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.6 4.2L19 4.9l-1.3 4.5L22 12l-4.3 2.6 1.3 4.5-4.4-1.3L12 22l-2.6-4.2L5 19.1l1.3-4.5L2 12l4.3-2.6L5 4.9l4.4 1.3z"/></svg>`;
+  const brandCase = (b) => {
+    let n = 0;
+    const sec = (cls, label, body) => (body ? `<section class="bc-sec ${cls}" data-reveal>${bcHead(++n, label)}${body}</section>` : "");
+    const pal = b.palette || [], fonts = b.fonts || [], apps = (b.applications || []).filter(has);
+    const ps = b.patternSet || {}, vs = b.visualSet || {};
+    const story = String(tv(b.story) || "").split(/\n{2,}/).filter(Boolean);
+    const fontCard = (f) => `<figure class="bc-font${f.srcSm ? " has-sm" : ""}"><figcaption><b dir="ltr">${esc(f.family)}</b></figcaption>${bcImg(f, "bc-font-img lg")}${f.srcSm ? bcImg({ src: f.srcSm }, "bc-font-img sm") : ""}</figure>`;
+    const arF = fonts.filter((f) => f.script === "ar" && has(f)), enF = fonts.filter((f) => f.script !== "ar" && has(f));
+    return `
+    <article class="sh bc" style="--brand:${b.accent}">
+      <header class="bc-hero">
+        <p class="label bc-kick">${esc(tv(b.industry))}</p>
+        ${has(b.titleLogo) ? `<h2 class="bc-title" id="sheet-t">${bcPlain(b.titleLogo, "bc-title-logo")}<span class="sr-only">${esc(b.name)}</span></h2>` : `<h2 class="sh-title" id="sheet-t">${esc(b.name)}</h2>`}
+        <p class="bc-lead">${esc(tv(b.tagline))}</p>
+      </header>
+      ${bcImg(b.cover, "bc-cover")}
+      ${sec("bc-logo", t("brand.logo"), has(b.logo) ? `<div class="bc-logo-grid">
+          <div class="bc-logo-main" style="--lbg:${b.logo.bg || b.accent}">${bcPlain(b.logo)}</div>
+          ${(b.construction || []).filter(has).map((c) => `<figure class="bc-con">${bcImg(c)}${tv(c.label) ? `<figcaption>${esc(tv(c.label))}</figcaption>` : ""}</figure>`).join("")}
+        </div>` : "")}
+      ${sec("bc-colour", t("brand.colour"), pal.length ? `<div class="bc-pal">${pal.map((p, j) => `<div class="bc-sw" style="--c:${p.hex};--ink:${ink(p.hex)};--j:${j}"><b>${esc(tv(p.name))}</b><span dir="ltr">${esc(p.hex)}</span>${p.rgb ? `<span dir="ltr">RGB ${esc(p.rgb)}</span>` : ""}${p.cmyk ? `<span dir="ltr">CMYK ${esc(p.cmyk)}</span>` : ""}</div>`).join("")}</div>` : "")}
+      ${sec("bc-type", t("brand.type"), arF.length || enF.length ? `${arF.length ? `<p class="bc-sub">${t("brand.arabic")}</p><div class="bc-fonts ar">${arF.map(fontCard).join("")}</div>` : ""}${enF.length ? `<p class="bc-sub">${t("brand.english")}</p><div class="bc-fonts en">${enF.map(fontCard).join("")}</div>` : ""}` : "")}
+      ${sec("bc-apps", t("brand.mock"), apps.length ? `<div class="bc-mock">${apps.map((a) => `<figure>${bcImg(a)}${tv(a.label) ? `<figcaption>${esc(tv(a.label))}</figcaption>` : ""}</figure>`).join("")}</div>` : "")}
+      ${sec("bc-pattern", t("brand.pattern"), has(ps.band) || (ps.elements || []).length ? `${has(ps.band) ? `<div class="bc-band">${bcPlain(ps.band)}</div>` : ""}<div class="bc-els">${(ps.elements || []).filter(has).map((e) => `<figure>${bcPlain(e)}<figcaption>${esc(tv(e.label))}</figcaption></figure>`).join("")}</div>` : "")}
+      ${story.length ? `<section class="bc-sec" data-reveal>${bcHead(++n, t("brand.story"))}<div class="bc-story">
+          <div class="bc-story-paper">
+            <p class="bc-story-t">${doc.lang === "ar" ? "قصة الهوية" : "Brand Story"}<small>${doc.lang === "ar" ? "Brand Story" : "قصة الهوية"}</small></p>
+            ${story.map((p, i) => `${i ? `<div class="bc-div"><i></i>${STAR}<i></i></div>` : ""}<p>${esc(p)}</p>`).join("")}
+          </div>
+          ${has(b.storyImage) ? bcPlain(b.storyImage, "bc-shelf") : ""}
+        </div></section>` : ""}
+      ${sec("bc-visual", t("brand.visual"), (vs.pieces || []).length ? `<div class="bc-board">
+          ${(vs.pieces || []).filter(has).map((p, i) => `<figure class="bc-pc p${i + 1}">${bcImg(p)}</figure>`).join("")}
+          ${has(vs.words) ? `<div class="bc-words">${bcPlain(vs.words)}</div>` : ""}
+        </div>
+        ${(vs.materials || []).length ? `<p class="bc-sub">${t("brand.materials")}</p><div class="bc-mats">${vs.materials.filter(has).map((m) => `<figure>${bcPlain(m)}<figcaption>${esc(tv(m.label))}</figcaption></figure>`).join("")}</div>` : ""}` : "")}
+    </article>`;
+  };
   $("[data-branding]").innerHTML = `<div class="teasers">${brands.slice(0, 3).map((b, i) => teaserCard(b, i, t("brand.kind"), t("brand.view"), brandMeta(b))).join("")}</div>
     ${brands.length > 3 ? `<div class="so-more" data-reveal><button class="so-all-btn" type="button" data-all-brands><span class="so-all-ic">${ICON.grid}</span><span>${t("brand.all")}</span><b>${pad2(brands.length)}</b><i>${ICON.arrow}</i></button></div>` : ""}`;
-  const brandSheet = (b) => `
+  const brandSheet = (b) => b.layout === "case" ? brandCase(b) : `
     <article class="sh" style="--brand:${b.accent}">
       <header class="sh-head">
         <p class="label sh-kicker">${esc(brandMeta(b))}</p>
@@ -477,8 +508,6 @@
         <div class="tile t-apps glass${b.appsWide ? " apps-wide" : ""}" style="--k:4">${tag(4, t("brand.apps"))}<div class="apps">${(b.applications || []).map((a) => `<figure class="app">${media(a, { ar: b.appsWide ? "16/9" : "4/5" })}<span>${esc(tv(a.label))}</span></figure>`).join("")}</div></div>
         ${b.pattern ? `<div class="tile t-pattern" style="--k:5">${tag(5, t("brand.pattern"))}${media(b.pattern, { ar: "16/10" })}</div>` : ""}
       </div>
-      ${brandStory(b)}
-      ${brandGuide(b)}
     </article>`;
   const allBrands = () => showSheet([0], 0, () => `
     <article class="sh">
