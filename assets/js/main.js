@@ -476,13 +476,35 @@
     const io = new IntersectionObserver((ents) => ents.forEach((en) => { if (en.isIntersecting) { en.target.classList.add("is-in"); io.unobserve(en.target); } }), { root: sBody, threshold: 0.14, rootMargin: "0px 0px -6% 0px" });
     els.forEach((e) => io.observe(e));
   };
+  // vision board: photos (ivory border + tape) and cut-outs placed by "x,y,w,rotate,z" (desktop: p, phone: m) in percent of the board
+  const bcBoard = (items) => `<div class="bc-board">${items.filter(has).map((it, i) => {
+      const [x, y, w, r, z] = String(it.p || "0,0,30,0,1").split(",").map(Number), [mx, my, mw, mr, mz] = String(it.m || it.p || "0,0,40,0,1").split(",").map(Number);
+      return `<figure class="bc-bi bc-bi--${it.t === "photo" ? "photo" : "cut"}" data-a="pin" style="--x:${x}%;--y:${y}%;--w:${w}%;--r:${r}deg;--z:${z};--mx:${mx}%;--my:${my}%;--mw:${mw}%;--mr:${mr}deg;--mz:${mz};--d:${i * 120}ms">${it.t === "photo" ? '<span class="bc-tape" aria-hidden="true"></span>' : ""}${bcPlain(it)}</figure>`;
+    }).join("")}</div>`;
+  // the story written out word by word (each word fades in on its own when the note scrolls into view)
+  const bcStory = (b) => {
+    const paras = tv(b.storyParas) || [], title = tv(b.storyTitle);
+    let w = 0;
+    const words = (p) => p.split(/\s+/).filter(Boolean).map((x) => `<span class="bc-w" style="--w:${w++}">${esc(x)}</span>`).join(" ");
+    return `<div class="bc-story-wrap">
+        <div class="bc-paper" data-a="story">
+          <span class="bc-tape" aria-hidden="true"></span>
+          ${title && title.src ? `<img class="bc-story-t" src="${esc(title.src)}" alt="${esc(title.alt || "")}" loading="lazy" decoding="async">` : ""}
+          ${paras.map((p, i) => `${i ? '<i class="bc-orn" aria-hidden="true"></i>' : ""}<p>${words(p)}</p>`).join("")}
+        </div>
+        <div class="bc-props" data-a="props" aria-hidden="true">
+          ${(b.storyProps || []).filter(has).map((p) => `<span class="bc-prop bc-prop--${esc(p.cls || "")}"><img src="${esc(p.src)}" alt="" loading="lazy" decoding="async">${p.cls === "gramo" ? '<i class="bc-note-m">♪</i><i class="bc-note-m">♫</i><i class="bc-note-m">♪</i>' : ""}</span>`).join("")}
+          <span class="bc-shelf"></span>
+        </div>
+      </div>`;
+  };
   const brandCase = (b) => {
     let n = 0;
     const sec = (cls, label, body) => (body ? `<section class="bc-sec ${cls}">${bcHead(++n, label)}${body}</section>` : "");
     const pal = b.palette || [], fonts = (b.fonts || []).filter(has), apps = (b.applications || []).filter(has);
     const ps = b.patternSet || {}, lv = b.logoVector;
     const ROT = [-2.4, 1.8, -1.2];
-    const note = (f, i) => `<figure class="bc-note" data-a="note" style="--d:${i * 130}ms;--r:${ROT[i % 3]}deg"><span class="bc-tape" aria-hidden="true"></span><figcaption dir="ltr">${esc(f.family)}</figcaption>${bcImg(f)}</figure>`;
+    const note = (f, i) => `<figure class="bc-note" data-a="note" style="--d:${i * 130}ms;--r:${ROT[i % 3]}deg"><span class="bc-tape" aria-hidden="true"></span><figcaption dir="ltr">${esc(f.family)}</figcaption>${bcImg(f, "", false)}</figure>`;
     const arF = fonts.filter((f) => f.script === "ar"), enF = fonts.filter((f) => f.script !== "ar");
     setTimeout(bcAnimate, 40);
     return `
@@ -490,12 +512,11 @@
       <header class="bc-hero" data-a="rise">
         <h2 class="bc-title" id="sheet-t">${lv ? bcLogo(lv, "bc-title-logo", false, b.name) : esc(b.name)}</h2>
         ${has(b.words) ? bcPlain(b.words, "bc-words") : ""}
-        <p class="bc-lead">${esc(tv(b.tagline))}</p>
       </header>
-      ${has(b.cover) ? `<div class="bc-cover-wrap" data-a="cover">${bcImg(b.cover, "bc-cover")}</div>` : ""}
-      ${sec("bc-visual", t("brand.visual"), has(b.visualPage) ? `<div class="bc-page" data-a="up">${bcImg(b.visualPage)}</div>` : "")}
-      ${sec("bc-story", t("brand.story"), has(b.storyPage) ? `<div class="bc-page bc-page--story" data-a="up">${bcImg({ ...b.storyPage, alt: b.story })}</div>` : "")}
-      ${sec("bc-logo", t("brand.logo"), lv ? `<div class="bc-draw" data-a="draw">${bcLogo(lv, "bc-draw-svg", true, b.name)}</div>` : "")}
+      ${has(b.frame) ? `<div class="bc-frame" data-a="hang">${bcPlain(b.frame)}</div>` : ""}
+      ${sec("bc-story", t("brand.story"), tv(b.storyParas) ? bcStory(b) : "")}
+      ${sec("bc-visual", t("brand.visual"), (b.board || []).length ? bcBoard(b.board) : "")}
+      ${sec("bc-logo", t("brand.logo"), lv ? `<div class="bc-draw" data-a="draw">${bcLogo({ ...lv, color: b.accent }, "bc-draw-svg", true, b.name)}</div>` : "")}
       ${sec("bc-colour", t("brand.colour"), pal.length ? `<div class="bc-pal">${pal.map((p, j) => `<div class="bc-sw" data-a="swatch" style="--c:${p.hex};--ink:${ink(p.hex)};--d:${j * 110}ms"><b>${esc(tv(p.name))}</b><span dir="ltr">${esc(p.hex)}</span>${p.rgb ? `<span dir="ltr">RGB ${esc(p.rgb)}</span>` : ""}${p.cmyk ? `<span dir="ltr">CMYK ${esc(p.cmyk)}</span>` : ""}</div>`).join("")}</div>` : "")}
       ${sec("bc-type", t("brand.type"), fonts.length ? `${arF.length ? `<p class="bc-sub" data-a="up">${t("brand.arabic")}</p><div class="bc-notes">${arF.map(note).join("")}</div>` : ""}${enF.length ? `<p class="bc-sub" data-a="up">${t("brand.english")}</p><div class="bc-notes">${enF.map(note).join("")}</div>` : ""}` : "")}
       ${sec("bc-apps", t("brand.mock"), apps.length ? `<div class="bc-mock">${apps.map((a, i) => `<figure data-a="mock" style="--d:${(i % 2) * 140}ms">${bcImg(a)}${tv(a.label) ? `<figcaption>${esc(tv(a.label))}</figcaption>` : ""}</figure>`).join("")}</div>` : "")}
