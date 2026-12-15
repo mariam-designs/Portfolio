@@ -262,6 +262,58 @@
     ],
     "branding": [
       {
+        "id": "awal-beit",
+        "name": "Awal Beit",
+        "industry": { "en": "Antiques & coffee", "ar": "تحف وقهوة" },
+        "accent": "#8A4730",
+        "tagline": { "en": "Contemporary heritage — an identity for antiques, coffee and more, born from the memory of a first home.", "ar": "تراث بروح معاصرة — هوية لمكان يجمع التحف والقهوة، وُلدت من ذكرى أول بيت." },
+        "story": { "en": "In 1410 AH, I first came to Al Khobar, arriving in Dhahran as a student — and the first home I lived in was one of these beautiful villas.\n\nSince then, that house was never just a passing place to live; it was the beginning of a story whose details stayed in my memory, tied to the most beautiful beginnings.\n\nToday I wanted to share with you a little of the feeling of a first home — the place that held my first days and left a memory in the heart that is still present.", "ar": "في عام ١٤١٠ هـ، كان لقائي الأول بمدينة الخبر، حين جئت إلى الظهران طالبًا للعلم، وكان أول بيتٍ سكنتُه واحدًا من هذه الفلل الجميلة.\n\nومنذ ذلك الحين، لم يكن البيت مجرد مسكنٍ عابر، بل كان بداية حكايةٍ بقيت تفاصيلها عالقةً في الذاكرة، وارتبطت بها أجمل البدايات.\n\nأحببتُ أن أشارككم اليوم شيئًا من شعور أول بيت، ذلك المكان الذي احتضن أول أيامي، وترك في القلب ذكرى لا تزال حاضرة." },
+        "teaser": { "src": "assets/branding/awwal-bayt/teaser.jpg" },
+        "cover": { "src": "assets/branding/awwal-bayt/p01.jpg", "focus": "71% 50%" },
+        "logo": { "src": "assets/branding/awwal-bayt/logo.jpg" },
+        "palette": [
+          { "hex": "#8A4730", "name": { "en": "Terracotta", "ar": "تيراكوتا" } },
+          { "hex": "#494933", "name": { "en": "Olive", "ar": "زيتي" } },
+          { "hex": "#3F291B", "name": { "en": "Coffee", "ar": "بنّي القهوة" } },
+          { "hex": "#D5BA9C", "name": { "en": "Sand", "ar": "رملي" } },
+          { "hex": "#E8E0D4", "name": { "en": "Ivory", "ar": "عاجي" } }
+        ],
+        "fonts": [
+          { "family": "NT Panorama Naskh Mod", "role": { "en": "Arabic", "ar": "عربي" } },
+          { "family": "AmmanV3 Sans", "role": { "en": "Arabic", "ar": "عربي" } },
+          { "family": "Tajawal", "role": { "en": "Arabic", "ar": "عربي" } },
+          { "family": "Stylus BT", "role": { "en": "English", "ar": "إنجليزي" } },
+          { "family": "Britannic Bold", "role": { "en": "English", "ar": "إنجليزي" } },
+          { "family": "Get Show", "role": { "en": "English", "ar": "إنجليزي" } }
+        ],
+        "appsWide": true,
+        "applications": [
+          { "src": "assets/branding/awwal-bayt/p18.jpg", "label": { "en": "Shopping bag", "ar": "حقيبة التسوق" } },
+          { "src": "assets/branding/awwal-bayt/p19.jpg", "label": { "en": "Billboard", "ar": "لوحة إعلانية" } },
+          { "src": "assets/branding/awwal-bayt/p20.jpg", "label": { "en": "Coffee cup", "ar": "كوب القهوة" } },
+          { "src": "assets/branding/awwal-bayt/p21.jpg", "label": { "en": "Wrapping & sticker", "ar": "تغليف وملصق" } },
+          { "src": "assets/branding/awwal-bayt/p22.jpg", "label": { "en": "Business card", "ar": "بطاقة العمل" } }
+        ],
+        "pattern": { "src": "assets/branding/awwal-bayt/p16.jpg" },
+        "guide": [
+          { "src": "assets/branding/awwal-bayt/p03.jpg", "title": { "en": "Visual direction", "ar": "التوجه البصري" }, "note": { "en": "Antique · Coffee · More", "ar": "تحف · قهوة · والمزيد" } },
+          { "src": "assets/branding/awwal-bayt/p04.jpg", "title": { "en": "Logo sketches", "ar": "سكتشات الشعار" }, "note": { "en": "", "ar": "" } },
+          { "src": "assets/branding/awwal-bayt/p05.jpg", "title": { "en": "Primary logo", "ar": "الشعار الأساسي" }, "note": { "en": "The primary logo of the brand, used across all official applications.", "ar": "الشعار الرئيسي للهوية، ويُستخدم في جميع التطبيقات الرسمية." } },
+          { "src": "assets/branding/awwal-bayt/p06.jpg", "title": { "en": "Construction grid", "ar": "الشبكة الهندسية" }, "note": { "en": "A geometric grid defining the logo’s proportions, accuracy, and balance.", "ar": "شبكة هندسية تحدد نسب الشعار وتضمن دقته وتوازنه." } },
+          { "src": "assets/branding/awwal-bayt/p07.jpg", "title": { "en": "Clear space", "ar": "المساحة الآمنة" }, "note": { "en": "A clear area around the logo to ensure visibility and prevent visual interference.", "ar": "مساحة فارغة تحيط بالشعار لضمان وضوحه وعدم تداخل العناصر معه." } },
+          { "src": "assets/branding/awwal-bayt/p08.jpg", "title": { "en": "Minimum size", "ar": "الحد الأدنى للحجم" }, "note": { "en": "The logo should not be reproduced below 30 mm in print or 85 px on screen, to keep it clear.", "ar": "يجب عدم استخدام الشعار بأصغر من ٣٠ مم للطباعة أو ٨٥ بكسل للشاشات، للحفاظ على وضوحه." } },
+          { "src": "assets/branding/awwal-bayt/p09.jpg", "title": { "en": "Logo on backgrounds", "ar": "الشعار في الخلفية" }, "note": { "en": "The logo should maintain clear contrast and visibility across different backgrounds.", "ar": "يجب الحفاظ على وضوح الشعار وتباينه بشكل مناسب مع مختلف الخلفيات." } },
+          { "src": "assets/branding/awwal-bayt/p10.jpg", "title": { "en": "Logo with imagery", "ar": "الشعار مع الصور" }, "note": { "en": "", "ar": "" } },
+          { "src": "assets/branding/awwal-bayt/p11.jpg", "wide": false, "title": { "en": "Colour palette & brand voice", "ar": "لوحة الألوان وصوت العلامة" }, "note": { "en": "Awal Beit’s voice reflects a deep appreciation for heritage, craftsmanship, and the beauty of meaningful objects. It is authentic, warm, and refined, connecting traditional values with contemporary living.", "ar": "يعكس صوت «أول بيت» تقديرًا عميقًا للتراث والحرفية وجمال القطع التي تحمل معنى وقيمة. يتميز بالأصالة والدفء والرقي، ويربط بين أصالة الماضي وروح الحياة المعاصرة." } },
+          { "src": "assets/branding/awwal-bayt/p12.jpg", "title": { "en": "Textures & materials", "ar": "الخامات والملامس" }, "note": { "en": "Smooth paper · parquet wood · antique paper · craft paper · olive and terracotta coloured paper", "ar": "ورق ناعم · خشب باركيه · ورق عتيق · ورق كرافت · ورق ملوّن زيتي وتيراكوتا" } },
+          { "src": "assets/branding/awwal-bayt/p13.jpg", "title": { "en": "Arabic typefaces", "ar": "الخطوط العربية" }, "note": { "en": "NT Panorama Naskh Mod · AmmanV3 Sans · Tajawal", "ar": "NT Panorama Naskh Mod · AmmanV3 Sans · Tajawal" } },
+          { "src": "assets/branding/awwal-bayt/p14.jpg", "title": { "en": "English typefaces", "ar": "الخطوط الإنجليزية" }, "note": { "en": "Stylus BT · Britannic Bold · Get Show", "ar": "Stylus BT · Britannic Bold · Get Show" } },
+          { "src": "assets/branding/awwal-bayt/p15.jpg", "title": { "en": "Social media visual direction", "ar": "التوجه البصري لمنصات التواصل" }, "note": { "en": "Contemporary heritage: calm compositions, warm natural light and richly detailed materials that bring out the beauty of heritage pieces, with Saudi-inspired elements in a modern, elegant style.", "ar": "تراث بروح معاصرة: إبراز جمال القطع التراثية من خلال تكوينات هادئة، وإضاءة طبيعية دافئة، وخامات غنية بالتفاصيل، مع دمج عناصر مستوحاة من البيئة السعودية بأسلوب معاصر وأنيق." } },
+          { "src": "assets/branding/awwal-bayt/p16.jpg", "title": { "en": "Pattern", "ar": "النمط الزخرفي" }, "note": { "en": "A pattern inspired by Saudi heritage, combining palm trees, geometric ornaments and traditional pottery, in the brand colours — blending authenticity with modernity.", "ar": "نمط مستوحى من التراث السعودي، يجمع بين النخيل والزخارف الهندسية والفخاريات التقليدية، بألوان الهوية ليعكس مزيجًا من الأصالة والحداثة." } },
+          { "src": "assets/branding/awwal-bayt/p17.jpg", "title": { "en": "Pattern elements", "ar": "عناصر النمط" }, "note": { "en": "Palm tree · Geometric star · Heritage vessel", "ar": "النخلة · النجمة الهندسية · الجرة التراثية" } }
+        ]
+      },
+      {
         "id": "أول بيت",
         "sample": true,
         "name": "Hayl Coffee Roasters",

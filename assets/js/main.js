@@ -26,7 +26,7 @@
   const imgHtml = (img) => {
     if (!img) return "";
     if (img.video) return `<video src="${esc(img.video)}" muted loop playsinline autoplay preload="metadata"></video>`;
-    if (img.src) return `<img src="${esc(img.src)}" alt="${esc(tv(img.alt))}" loading="lazy" decoding="async">`;
+    if (img.src) return `<img src="${esc(img.src)}" alt="${esc(tv(img.alt))}" loading="lazy" decoding="async"${img.focus ? ` style="object-position:${esc(img.focus)}"` : ""}>`;
     return img.art && window.ART ? window.ART.render(img.art) : "";
   };
   const pic = (a) => (typeof a === "string" ? { art: a } : a || {});   // sample art name, or an uploaded picture
@@ -444,13 +444,28 @@
       </span>
       <span class="teaser-go" aria-hidden="true">${ICON.arrow}</span>
     </button>`;
-  const brandMeta = (b) => `${tv(b.industry)} · ${num(b.year || "")}`;
+  const brandMeta = (b) => [tv(b.industry), b.year ? num(b.year) : ""].filter(Boolean).join(" · ");
+  // a brand guideline (from a PDF): the story, then each guideline page as a numbered chapter
+  const brandStory = (b) => tv(b.story) ? `
+      <section class="g-story" data-reveal>
+        <p class="label">${t("brand.story")}</p>
+        ${String(tv(b.story)).split(/\n{2,}/).map((p) => `<p>${esc(p)}</p>`).join("")}
+      </section>` : "";
+  const brandGuide = (b) => (b.guide || []).filter((g) => g && (g.src || g.art)).length ? `
+      <section class="g-guide">
+        <p class="label g-guide-h">${t("brand.guide")}</p>
+        ${(b.guide || []).filter((g) => g && (g.src || g.art)).map((g, i) => `
+        <figure class="g-ch${g.wide === false ? " g-ch--tall" : ""}" data-reveal>
+          <figcaption><b>${pad2(i + 1)}</b><span><strong>${esc(tv(g.title))}</strong>${tv(g.note) ? `<small>${esc(tv(g.note))}</small>` : ""}</span></figcaption>
+          ${media(g, { cls: "g-img" })}
+        </figure>`).join("")}
+      </section>` : "";
   $("[data-branding]").innerHTML = `<div class="teasers">${brands.slice(0, 3).map((b, i) => teaserCard(b, i, t("brand.kind"), t("brand.view"), brandMeta(b))).join("")}</div>
     ${brands.length > 3 ? `<div class="so-more" data-reveal><button class="so-all-btn" type="button" data-all-brands><span class="so-all-ic">${ICON.grid}</span><span>${t("brand.all")}</span><b>${pad2(brands.length)}</b><i>${ICON.arrow}</i></button></div>` : ""}`;
   const brandSheet = (b) => `
     <article class="sh" style="--brand:${b.accent}">
       <header class="sh-head">
-        <p class="label sh-kicker">${esc(tv(b.industry))} · ${num(b.year || "")}</p>
+        <p class="label sh-kicker">${esc(brandMeta(b))}</p>
         <h2 class="sh-title" id="sheet-t" data-split>${esc(b.name)}</h2>
         <p class="sh-lead">${esc(tv(b.tagline))}</p>
       </header>
@@ -458,10 +473,12 @@
         <article class="tile t-cover" style="--k:0">${media(b.cover, { ar: "16/10" })}${sampleTag(b.sample)}</article>
         <div class="tile t-logo" style="--k:1">${tag(1, t("brand.logo"))}${media(b.logo, { ar: "16/10" })}</div>
         <div class="tile t-colour" style="--k:2">${tag(2, t("brand.colour"))}${(b.palette || []).map((p, j) => `<div class="swatch" style="--c:${p.hex};--ink:${ink(p.hex)};--j:${j}"><b>${esc(tv(p.name))}</b><span>${esc(p.hex)}</span></div>`).join("")}</div>
-        <div class="tile t-type glass" style="--k:3">${tag(3, t("brand.type"))}${(b.fonts || []).map((f) => `<div class="spec"><span class="s" style="font-family:${f.css};font-weight:${f.weight || 400};letter-spacing:${f.spacing || 0};${f.italic ? "font-style:italic;" : ""}">${esc(f.sample)}</span><span class="n"><span>${esc(f.family)}</span><span>${esc(tv(f.role))}</span></span></div>`).join("")}</div>
-        <div class="tile t-apps glass" style="--k:4">${tag(4, t("brand.apps"))}<div class="apps">${(b.applications || []).map((a) => `<figure class="app">${media(a, { ar: "4/5" })}<span>${esc(tv(a.label))}</span></figure>`).join("")}</div></div>
+        <div class="tile t-type glass" style="--k:3">${tag(3, t("brand.type"))}${(b.fonts || []).map((f) => f.sample ? `<div class="spec"><span class="s" style="font-family:${f.css};font-weight:${f.weight || 400};letter-spacing:${f.spacing || 0};${f.italic ? "font-style:italic;" : ""}">${esc(f.sample)}</span><span class="n"><span>${esc(f.family)}</span><span>${esc(tv(f.role))}</span></span></div>` : `<div class="spec spec--name"><span class="n"><span>${esc(f.family)}</span><span>${esc(tv(f.role))}</span></span></div>`).join("")}</div>
+        <div class="tile t-apps glass${b.appsWide ? " apps-wide" : ""}" style="--k:4">${tag(4, t("brand.apps"))}<div class="apps">${(b.applications || []).map((a) => `<figure class="app">${media(a, { ar: b.appsWide ? "16/9" : "4/5" })}<span>${esc(tv(a.label))}</span></figure>`).join("")}</div></div>
         ${b.pattern ? `<div class="tile t-pattern" style="--k:5">${tag(5, t("brand.pattern"))}${media(b.pattern, { ar: "16/10" })}</div>` : ""}
       </div>
+      ${brandStory(b)}
+      ${brandGuide(b)}
     </article>`;
   const allBrands = () => showSheet([0], 0, () => `
     <article class="sh">
