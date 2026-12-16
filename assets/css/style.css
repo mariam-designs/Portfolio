@@ -2410,3 +2410,23 @@ html:not([lang=ar]) .bc-end-t{font-family:"Cormorant Garamond",var(--serif),seri
   .bc-els figcaption{font-size:11.5px}
 }
 @media (prefers-reduced-motion:reduce){.bc-frame.is-in,.bc-props.is-in .bc-note-m,.bc-props.is-in .bc-prop--gramo img{animation:none}}
+
+/* ===== v59: roomy single-post frames on phone ===== */
+@media (max-width:760px){
+  /* home rail: bigger cards, more space between them */
+  #social .so-posts{gap:18px;padding:6px 20px 16px}
+  #social .so-posts > *{flex:0 0 80%;min-width:0}
+  /* "view all" pages: one post per row, centred, with breathing room */
+  .sh-social .so-posts,.sh-socat .so-posts.is-full{grid-template-columns:minmax(0,380px)!important;justify-content:center;gap:30px}
+  /* the Instagram frame itself */
+  .so.igp{gap:10px}
+  .so.igp .ig-post,.sh-social .so-posts .ig-post,.sh-socat .so-posts .ig-post{border-radius:16px}
+  .so.igp .ig-head,.sh-social .so-posts .ig-head,.sh-socat .so-posts .ig-head{gap:10px;padding:12px 14px;padding-inline-end:44px}
+  .so.igp .ig-av{width:34px;height:34px;font-size:13px;flex:none;box-shadow:0 0 0 2px #0d0812,0 0 0 3.5px #a855f7}
+  .so.igp .ig-head b{font-size:13.5px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .so.igp .ig-more,.sh-social .so-posts .ig-more,.sh-socat .so-posts .ig-more{top:27px;inset-inline-end:16px}
+  .so.igp .ig-actions,.sh-social .so-posts .ig-actions,.sh-socat .so-posts .ig-actions{padding:12px 14px 14px}
+  .so.igp .ig-acts,.sh-social .so-posts .ig-acts,.sh-socat .so-posts .ig-acts{gap:14px}
+  .so.igp .ig-acts svg,.so.igp .ig-save,.sh-social .so-posts .ig-acts svg,.sh-social .so-posts .ig-save,.sh-socat .so-posts .ig-acts svg,.sh-socat .so-posts .ig-save{width:20px;height:20px}
+  .so.igp figcaption{padding-inline:4px;font-size:12px}
+}
