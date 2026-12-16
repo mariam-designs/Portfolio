@@ -618,8 +618,8 @@
       </div>
       <figcaption><span>${esc(c.brand || "")}</span><span>${t("social.carousel")} · ${num(c.slides.length)} ${t("so.slides")}</span></figcaption>
     </figure>`;
-  const brandOrder = [...new Set(soc.map((s) => s.brand))];
-  const singles = soc.filter((s) => s.format !== "story").sort((a, b) => brandOrder.indexOf(a.brand) - brandOrder.indexOf(b.brand));
+  // single posts show in the exact order they were arranged in the dashboard (no regrouping by brand)
+  const singles = soc.filter((s) => s.format !== "story");
   const stories = soc.filter((s) => s.format === "story");
   const soCount = { posts: singles.length + grids.length + rows.length, carousels: cars.length, stories: stories.length };
   const soTotal = soCount.posts + soCount.carousels + soCount.stories;
