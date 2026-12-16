@@ -628,10 +628,10 @@
   const group = (title, n, html, more = "") => html ? `<section class="so-group"><h3 class="so-gh"><span>${title}</span><b>${pad2(n)}</b></h3>${html}${more}</section>` : "";
   const SO_N = { grids: () => grids.length, rows: () => rows.length, posts: () => singles.length, carousels: () => cars.length, stories: () => stories.length };
   const catMore = (k, full) => full ? "" : `<div class="so-gmore"><button class="so-view" type="button" data-so-cat="${k}"><span>${t("so.all." + k)}</span><b>${pad2(SO_N[k]())}</b><i>${ICON.arrow}</i></button></div>`;
-  const g9 = grids.filter((g) => g.tiles.length > 6), g6 = grids.filter((g) => g.tiles.length <= 6);
+  // feed grids show in the exact order they were arranged in the dashboard
   const gridsBlock = (full) => full
-    ? `<div class="so-grids">${[...g9, ...g6].map((g) => igGrid(g)).join("")}</div>`
-    : `<div class="so-grids">${[...g9, ...g6].slice(0, 3).map((g) => igGrid(g, grids.indexOf(g))).join("")}</div>`;
+    ? `<div class="so-grids">${grids.map((g) => igGrid(g)).join("")}</div>`
+    : `<div class="so-grids">${grids.slice(0, 3).map((g, i) => igGrid(g, i)).join("")}</div>`;
   const soPanel = (k, full) => {
     const cut = (list, n) => (full ? list : list.slice(0, n));
     if (k === "carousels") return `<div class="so-cars">${cut(cars, 3).map(carousel).join("")}</div>${catMore("carousels", full)}`;
