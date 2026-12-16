@@ -2416,8 +2416,8 @@ html:not([lang=ar]) .bc-end-t{font-family:"Cormorant Garamond",var(--serif),seri
   /* home rail: bigger cards, more space between them */
   #social .so-posts{gap:18px;padding:6px 20px 16px}
   #social .so-posts > *{flex:0 0 80%;min-width:0}
-  /* "view all" pages: one post per row, centred, with breathing room */
-  .sh-social .so-posts,.sh-socat .so-posts.is-full{grid-template-columns:minmax(0,380px)!important;justify-content:center;gap:30px}
+  /* "view all" pages: two per row with breathing room (compact frame set below) */
+  .sh-social .so-posts,.sh-socat .so-posts.is-full{grid-template-columns:repeat(2,minmax(0,1fr))!important;column-gap:14px;row-gap:24px}
   /* the Instagram frame itself */
   .so.igp{gap:10px}
   .so.igp .ig-post,.sh-social .so-posts .ig-post,.sh-socat .so-posts .ig-post{border-radius:16px}
@@ -2429,4 +2429,16 @@ html:not([lang=ar]) .bc-end-t{font-family:"Cormorant Garamond",var(--serif),seri
   .so.igp .ig-acts,.sh-social .so-posts .ig-acts,.sh-socat .so-posts .ig-acts{gap:14px}
   .so.igp .ig-acts svg,.so.igp .ig-save,.sh-social .so-posts .ig-acts svg,.sh-social .so-posts .ig-save,.sh-socat .so-posts .ig-acts svg,.sh-socat .so-posts .ig-save{width:20px;height:20px}
   .so.igp figcaption{padding-inline:4px;font-size:12px}
+  /* two-per-row frames: same look, scaled to fit, nothing crushed */
+  .sh-social .so-posts .ig-card,.sh-socat .so-posts .ig-card{padding:8px;border-radius:14px}
+  .sh-social .so-posts .ig-head,.sh-socat .so-posts .ig-head{gap:7px;padding:4px 2px 8px;padding-inline-end:24px}
+  .sh-social .so-posts .ig-av,.sh-socat .so-posts .ig-av{width:24px;height:24px;font-size:10px;box-shadow:0 0 0 1.5px #0d0812,0 0 0 2.5px #a855f7}
+  .sh-social .so-posts .ig-head b,.sh-socat .so-posts .ig-head b{font-size:11.5px}
+  .sh-social .so-posts .ig-more,.sh-socat .so-posts .ig-more{top:22px;inset-inline-end:12px;gap:2px}
+  .sh-social .so-posts .ig-more i,.sh-socat .so-posts .ig-more i{width:3px;height:3px}
+  .sh-social .so-posts .so-frame,.sh-socat .so-posts .so-frame{border-radius:8px!important}
+  .sh-social .so-posts .ig-actions,.sh-socat .so-posts .ig-actions{padding:9px 2px 2px}
+  .sh-social .so-posts .ig-acts,.sh-socat .so-posts .ig-acts{gap:9px}
+  .sh-social .so-posts .ig-acts svg,.sh-social .so-posts .ig-save,.sh-socat .so-posts .ig-acts svg,.sh-socat .so-posts .ig-save{width:15px;height:15px}
+  .sh-social .so-posts .so.igp figcaption,.sh-socat .so-posts .so.igp figcaption{font-size:11px;padding-inline:2px}
 }
