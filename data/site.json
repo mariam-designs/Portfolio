@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-16T19:51:48.372Z",
+  "updated": "2026-12-16T20:01:45.547Z",
   "site": {
     "name": {
       "en": "Mariam Mustafa",
@@ -1233,14 +1233,14 @@
     ],
     "social": [
       {
-        "art": "lune.post",
         "format": "post",
-        "brand": "Lune Skin"
+        "brand": "Lune Skin",
+        "src": "images/2026-12/analog-post-05-1-owti4.jpg"
       },
       {
-        "art": "hayl.post",
         "format": "post",
-        "brand": "Hayl Coffee"
+        "brand": "Hayl Coffee",
+        "src": "images/2026-12/analoge-11-6t9xn.jpg"
       },
       {
         "format": "story",
@@ -1248,24 +1248,24 @@
         "src": "images/2026-12/route-story-30-y1vrg.jpg"
       },
       {
-        "art": "samra.box",
         "format": "post",
-        "brand": "Samra Chocolate"
+        "brand": "Samra Chocolate",
+        "src": "images/2026-12/artboard-4-copy-3-1-ytv69.webp"
       },
       {
-        "art": "wadi.poster",
         "format": "post",
-        "brand": "Wadi Water"
+        "brand": "Wadi Water",
+        "src": "images/2026-12/artboard-4-copy-2-8ggjo.webp"
       },
       {
-        "art": "lune.tile1",
         "format": "post",
-        "brand": "Lune Skin"
+        "brand": "Atlas Travel",
+        "src": "images/2026-12/artboard-4-copy-8pegb.png"
       },
       {
-        "art": "atlas.phones",
         "format": "post",
-        "brand": "Atlas Travel"
+        "brand": "Samra Chocolate",
+        "src": "images/2026-12/hamasat-55-17-h2dwb.jpg"
       },
       {
         "format": "story",
@@ -1273,14 +1273,14 @@
         "src": "images/2026-12/porrtt258-nume8.jpg"
       },
       {
-        "art": "nabd.count",
         "format": "post",
-        "brand": "Nabd Festival"
+        "brand": "Nabd Festival",
+        "src": "images/2026-12/hamasat-55-16-21sju.jpg"
       },
       {
-        "art": "samra.bars",
         "format": "post",
-        "brand": "Samra Chocolate"
+        "brand": "Wadi Water",
+        "src": "images/2026-12/hamasat-sp-02-ki3d4.jpg"
       },
       {
         "art": "lune.story2",
@@ -1293,14 +1293,14 @@
         "brand": "Lune Skin"
       },
       {
-        "art": "wadi.poster2",
         "format": "post",
-        "brand": "Wadi Water"
+        "brand": "Lune Skin",
+        "src": "images/2026-12/hamasat-post-08-22kei.jpg"
       },
       {
-        "art": "lune.tile4",
         "format": "post",
-        "brand": "Lune Skin"
+        "brand": "Lune Skin",
+        "src": "images/2026-12/hamasat-sp-06-tvprz.jpg"
       },
       {
         "art": "hayl.cup",
