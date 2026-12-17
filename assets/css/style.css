@@ -2544,3 +2544,16 @@ html:not([lang=ar]) .bc-end-t{font-family:"Cormorant Garamond",var(--serif),seri
 @media (max-width:340px){
   #about .about{grid-template-areas:"badge" "lead" "tools" "text" "edu" "exp"}
 }
+
+/* ===== v64: About — tools removed, education takes their place (beside the badge on phones) ===== */
+@media (max-width:760px){
+  #about .about{grid-template-areas:"badge lead" "badge edu" "text text" "exp exp";grid-template-rows:auto auto auto auto}
+  #about .about > .ab-text > .xp2.edu{grid-area:edu;align-self:start;margin:0}
+  #about .xp2.edu .xp2-list li{grid-template-columns:minmax(0,1fr);row-gap:3px;padding-block:3px}
+  #about .xp2.edu .xp2-y{font-size:10.5px}
+  #about .xp2.edu .xp2-r b{font-size:12px;line-height:1.35}
+  #about .xp2.edu .xp2-r small{font-size:11px;line-height:1.4}
+}
+@media (max-width:340px){
+  #about .about{grid-template-areas:"badge" "lead" "edu" "text" "exp"}
+}

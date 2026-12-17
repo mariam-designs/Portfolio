@@ -782,8 +782,6 @@
           <p class="ab-lead">${t("about.lead")}</p>
         </div>
         <p class="ab-p" data-reveal>${t("about.p")}</p>
-        <div class="ab-tools" data-reveal><p class="label">${t("about.tools")}</p>
-          <div class="tools-row">${(S.tools || []).map((x) => `<span class="app-ic"><b>${esc(x.short)}</b>${esc(x.name)}</span>`).join("")}</div></div>
         ${(S.education || []).length ? `<div class="xp2 edu" data-reveal>
             <p class="label xp2-h">${t("about.edu")}</p>
             <div class="edu-box"><ol class="xp2-list">${S.education.map((x, i) => `<li style="--d:${i}"><span class="xp2-y">${yrs(x.years)}</span><span class="xp2-r"><b>${esc(tv(x.school))}</b>${tv(x.degree) ? `<small>${esc(tv(x.degree))}</small>` : ""}</span></li>`).join("")}</ol></div>
