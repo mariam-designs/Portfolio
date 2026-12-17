@@ -2497,6 +2497,7 @@ html:not([lang=ar]) .bc-end-t{font-family:"Cormorant Garamond",var(--serif),seri
 @media (max-width:760px){
   #about .id-wrap .id-card.bd{padding:12.5% 8.4% 7%;border-radius:14px}
   #about .id-card.bd .id-slot{top:11px}
-  .id-wrap.ly-on .bd-back{transform:translate(7%,-.5%) rotate(-9deg)}
+  .id-wrap.ly-on .bd-back{transform:translate(3%,-.5%) rotate(-7deg)}
+  .id-wrap.ly-on .id-badge:hover .bd-back{transform:translate(4%,-1%) rotate(-9deg)}
 }
 @media (prefers-reduced-motion:reduce){html:not(.force-motion) .id-wrap *,html:not(.force-motion) .id-wrap *::after{transition:none!important;animation:none!important}}
