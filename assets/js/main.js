@@ -761,17 +761,21 @@
   /* ======================= ABOUT ======================= */
   // "Oct 2025 — Sep 2026" → start on one line, end under it (like the CV)
   const yrs = (v) => { const p = String(tv(v) || "").split(/\s+[—–-]\s+/); return p.length === 2 ? `<span>${esc(p[0])} —</span> <span>${esc(p[1])}</span>` : `<span>${esc(p[0])}</span>`; };
+  // ID badge: name on two lines, years from the first year in Experience to now
+  const bdLines = (v, wrap) => String(v || "").trim().split(/\s+/).map((w, i) => wrap ? `<span style="--i:${i}"><b>${esc(w)}</b></span>` : esc(w)).join(wrap ? "" : "<br>");
+  const bdFrom = String(Math.min(...(S.experience || []).map((x) => +((String((x.years && x.years.en) || x.years || "").match(/\d{4}/) || [9999])[0])), new Date().getFullYear()));
   $("[data-about]").innerHTML = `
     <div class="about">
       <figure class="ab-photo id-wrap" data-reveal>
         <div class="id-badge">
-          <div class="id-card">
+          <div class="bd-back" aria-hidden="true"></div>
+          <div class="id-card bd">
             <span class="id-slot" aria-hidden="true"></span>
-            <div class="id-photo">${S.portrait ? `<img src="${esc(S.portrait)}" alt="${esc(tv(S.name))}" loading="lazy">` : `<div class="id-ph"><img src="${esc(S.logo)}" alt=""><span>${t("about.photo")}</span></div>`}</div>
-            <dl class="id-fields">
-              <div><dt>${t("badge.name")}</dt><dd>${esc(tv(S.name))}</dd></div>
-              <div><dt>${t("badge.role")}</dt><dd>${t("badge.roleV")}</dd></div>
-            </dl>
+            <div class="bd-top"><span class="bd-mini">${bdLines(isAr ? tv(S.name) : String(tv(S.name)).toLowerCase())}</span><span class="bd-logo" aria-hidden="true"></span></div>
+            <div class="bd-photo">${S.portrait ? `<img src="${esc(S.portrait)}" alt="${esc(tv(S.name))}" loading="lazy">` : ""}</div>
+            <p class="bd-name">${bdLines(tv(S.name), true)}</p>
+            <p class="bd-role">${t("badge.roleV")}</p>
+            <p class="bd-years"><span>${num(bdFrom)}</span><i></i><span>${num(String(new Date().getFullYear()))}</span></p>
           </div>
         </div>
       </figure>
@@ -804,6 +808,7 @@
   {
     const wrap = $(".id-wrap"), badge = $(".id-badge"), card = $(".id-card");
     if (wrap && badge && card) {
+      if (S.logo) wrap.style.setProperty("--bd-logo", `url("${new URL(S.logo, location.href).href.replace(/["\\\n]/g, "")}")`);
       const word = isAr ? tv(S.name) : String(tv(S.name)).toUpperCase();
       const label = `${word}  •  PORTFOLIO ${num("2026")}  •  `.repeat(5);
       wrap.insertAdjacentHTML("afterbegin", `<svg class="ly" aria-hidden="true" overflow="visible">
