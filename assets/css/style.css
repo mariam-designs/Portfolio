@@ -2538,7 +2538,7 @@ html:not([lang=ar]) .bc-end-t{font-family:"Cormorant Garamond",var(--serif),seri
   #about .about > .ab-text > .ab-tools{grid-area:tools;align-self:start;margin:0;padding:12px 10px;border-radius:16px;
     background:linear-gradient(150deg,rgba(168,85,247,.12),rgba(255,255,255,.025));border:1px solid rgba(196,181,253,.2)}
   #about .ab-tools > .label{font-size:10px;margin-bottom:8px}
-  #about .xp2-list li,[lang=ar] #about .xp2-list li{grid-template-columns:minmax(92px,auto) minmax(0,1fr);column-gap:12px;align-items:baseline}
+  #about .xp2-list li,[lang=ar] #about .xp2-list li{grid-template-columns:108px minmax(0,1fr);column-gap:10px;align-items:baseline}
   #about .id-wrap .id-card.bd{padding:17% 8.4% 9%}
 }
 @media (max-width:340px){
