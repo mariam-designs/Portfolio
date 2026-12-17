@@ -2501,3 +2501,46 @@ html:not([lang=ar]) .bc-end-t{font-family:"Cormorant Garamond",var(--serif),seri
   .id-wrap.ly-on .id-badge:hover .bd-back{transform:translate(4%,-1%) rotate(-9deg)}
 }
 @media (prefers-reduced-motion:reduce){html:not(.force-motion) .id-wrap *,html:not(.force-motion) .id-wrap *::after{transition:none!important;animation:none!important}}
+
+/* ===== v63: About — location above the lead, tools where the two facts were; badge without the top row and years; brand case: lighter type notes, mockups and pattern fade in ===== */
+.ab-head{display:grid;gap:10px}
+.ab-loc{display:inline-flex;align-items:center;gap:7px;width:fit-content;margin:0;padding:5px 12px 5px 9px;border-radius:999px;font-size:12.5px;font-weight:600;letter-spacing:.02em;color:var(--accent-3,#c4b5fd);background:rgba(168,85,247,.12);border:1px solid rgba(196,181,253,.24)}
+.ab-loc svg{width:14px;height:14px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
+.ab-tools > .label{color:var(--faint);margin-bottom:12px}
+/* badge: photo sits right under the clip, name and role below it */
+.id-wrap .id-card.bd{padding:17% 8.4% 9%}
+.id-card.bd .bd-name{margin-top:6.5cqw}
+.bd-role::first-letter{text-transform:uppercase}
+/* brand case: typography notes smaller and closer together */
+.bc-notes{grid-template-columns:repeat(3,minmax(0,210px));justify-content:center;gap:clamp(10px,1.3vw,16px);padding:10px 4px 8px}
+.bc-note{padding:clamp(16px,1.6vw,20px) clamp(9px,1vw,12px) clamp(7px,.8vw,10px)}
+.bc-note figcaption{font-size:clamp(.74rem,.7rem + .15vw,.84rem);padding-bottom:6px}
+.bc-note .bc-tape{width:62px;height:20px;top:-9px}
+/* "Antique • Coffee • More" as text only */
+.bc-words{width:min(380px,70vw);margin-top:4px;filter:none}
+/* mockups and pattern: a soft fade up, no curtains */
+.bc-mock figure::before,.bc-band::before,.bc-band::after{display:none}
+.bc-mock figure .bc-img img,.bc-mock figure:not(.is-in) .bc-img img{transform:none!important;transition:none}
+.bc [data-a=mock],.bc [data-a=band],.bc [data-a=pop]{transition:opacity 1.4s cubic-bezier(.22,1,.36,1) var(--d,0ms),transform 1.4s cubic-bezier(.22,1,.36,1) var(--d,0ms)}
+.bc [data-a=mock]:not(.is-in),.bc [data-a=band]:not(.is-in){opacity:0;transform:translateY(26px)}
+.bc-els figure:not(.is-in){opacity:0;transform:translateY(20px)}
+@media (max-width:860px){
+  .bc-notes{gap:12px;padding:16px 6px 18px}
+  .bc-note{flex:0 0 56%}
+}
+@media (max-width:760px){
+  #about .about{grid-template-areas:"badge lead" "badge tools" "text text" "edu edu" "exp exp";grid-template-rows:auto auto auto auto auto}
+  #about .ab-head{grid-area:lead;align-self:end;gap:8px}
+  #about .ab-head .ab-lead{grid-area:auto}
+  #about .ab-loc{font-size:11px;padding:4px 10px 4px 8px}
+  #about .ab-loc svg{width:12px;height:12px}
+  #about .about > .ab-text > .xp2:last-child{grid-area:exp;padding-bottom:6px}
+  #about .about > .ab-text > .ab-tools{grid-area:tools;align-self:start;margin:0;padding:12px 10px;border-radius:16px;
+    background:linear-gradient(150deg,rgba(168,85,247,.12),rgba(255,255,255,.025));border:1px solid rgba(196,181,253,.2)}
+  #about .ab-tools > .label{font-size:10px;margin-bottom:8px}
+  #about .xp2-list li,[lang=ar] #about .xp2-list li{grid-template-columns:minmax(92px,auto) minmax(0,1fr);column-gap:12px;align-items:baseline}
+  #about .id-wrap .id-card.bd{padding:17% 8.4% 9%}
+}
+@media (max-width:340px){
+  #about .about{grid-template-areas:"badge" "lead" "tools" "text" "edu" "exp"}
+}

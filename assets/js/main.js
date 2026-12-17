@@ -510,7 +510,7 @@
     return `
     <article class="sh bc" style="--brand:${b.accent}">
       <header class="bc-hero" data-a="rise">
-        <h2 class="bc-title" id="sheet-t">${lv ? bcLogo(lv, "bc-title-logo", false, b.name) : esc(b.name)}</h2>
+        <h2 class="bc-title" id="sheet-t">${lv ? bcLogo({ ...lv, color: lv.titleColor || b.accent }, "bc-title-logo", false, b.name) : esc(b.name)}</h2>
         ${has(b.words) ? bcPlain(b.words, "bc-words") : ""}
       </header>
       ${has(b.frame) ? `<div class="bc-frame" data-a="hang">${bcPlain(b.frame)}</div>` : ""}
@@ -761,9 +761,8 @@
   /* ======================= ABOUT ======================= */
   // "Oct 2025 — Sep 2026" → start on one line, end under it (like the CV)
   const yrs = (v) => { const p = String(tv(v) || "").split(/\s+[—–-]\s+/); return p.length === 2 ? `<span>${esc(p[0])} —</span> <span>${esc(p[1])}</span>` : `<span>${esc(p[0])}</span>`; };
-  // ID badge: name on two lines, years from the first year in Experience to now
+  // ID badge: the name on two lines
   const bdLines = (v, wrap) => String(v || "").trim().split(/\s+/).map((w, i) => wrap ? `<span style="--i:${i}"><b>${esc(w)}</b></span>` : esc(w)).join(wrap ? "" : "<br>");
-  const bdFrom = String(Math.min(...(S.experience || []).map((x) => +((String((x.years && x.years.en) || x.years || "").match(/\d{4}/) || [9999])[0])), new Date().getFullYear()));
   $("[data-about]").innerHTML = `
     <div class="about">
       <figure class="ab-photo id-wrap" data-reveal>
@@ -771,21 +770,20 @@
           <div class="bd-back" aria-hidden="true"></div>
           <div class="id-card bd">
             <span class="id-slot" aria-hidden="true"></span>
-            <div class="bd-top"><span class="bd-mini">${bdLines(isAr ? tv(S.name) : String(tv(S.name)).toLowerCase())}</span><span class="bd-logo" aria-hidden="true"></span></div>
             <div class="bd-photo">${S.portrait ? `<img src="${esc(S.portrait)}" alt="${esc(tv(S.name))}" loading="lazy">` : ""}</div>
             <p class="bd-name">${bdLines(tv(S.name), true)}</p>
             <p class="bd-role">${t("badge.roleV")}</p>
-            <p class="bd-years"><span>${num(bdFrom)}</span><i></i><span>${num(String(new Date().getFullYear()))}</span></p>
           </div>
         </div>
       </figure>
       <div class="ab-text">
-        <p class="ab-lead" data-reveal>${t("about.lead")}</p>
+        <div class="ab-head" data-reveal>
+          <p class="ab-loc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12Z"/><circle cx="12" cy="10" r="2.6"/></svg>${t("about.basedV")}</p>
+          <p class="ab-lead">${t("about.lead")}</p>
+        </div>
         <p class="ab-p" data-reveal>${t("about.p")}</p>
-        <dl class="facts sm" data-reveal>
-          <div class="glass"><dt>${t("about.based")}</dt><dd>${t("about.basedV")}</dd></div>
-          <div class="glass"><dt>${t("about.now")}</dt><dd>${t("about.nowV")}</dd></div>
-        </dl>
+        <div class="ab-tools" data-reveal><p class="label">${t("about.tools")}</p>
+          <div class="tools-row">${(S.tools || []).map((x) => `<span class="app-ic"><b>${esc(x.short)}</b>${esc(x.name)}</span>`).join("")}</div></div>
         ${(S.education || []).length ? `<div class="xp2 edu" data-reveal>
             <p class="label xp2-h">${t("about.edu")}</p>
             <div class="edu-box"><ol class="xp2-list">${S.education.map((x, i) => `<li style="--d:${i}"><span class="xp2-y">${yrs(x.years)}</span><span class="xp2-r"><b>${esc(tv(x.school))}</b>${tv(x.degree) ? `<small>${esc(tv(x.degree))}</small>` : ""}</span></li>`).join("")}</ol></div>
@@ -798,8 +796,6 @@
             <ol class="xp2-list">${rows.map((x, i) => { const pl = tv(x.place) || "", ro = tv(x.role) || ""; return `<li style="--d:${i}"><span class="xp2-y">${yrs(x.years)}</span><span class="xp2-r"><b>${esc(pl || ro)}</b>${pl && ro ? `<small>${esc(ro)}</small>` : ""}</span></li>`; }).join("")}</ol>
           </div>`;
         })()}
-        <div data-reveal><p class="label" style="color:var(--faint);margin-bottom:12px">${t("about.tools")}</p>
-          <div class="tools-row">${(S.tools || []).map((x) => `<span class="app-ic"><b>${esc(x.short)}</b>${esc(x.name)}</span>`).join("")}</div></div>
       </div>
     </div>`;
 

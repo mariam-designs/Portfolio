@@ -310,7 +310,7 @@
           ]
         },
         "words": {
-          "src": "assets/branding/awwal-bayt/ribbon.png",
+          "src": "assets/branding/awwal-bayt/words-text.png",
           "alt": {
             "en": "Antique • Coffee • More",
             "ar": "Antique • Coffee • More"
@@ -1395,10 +1395,6 @@
     ],
     "socialGrids": [
       {
-        "brand": "",
-        "tiles": []
-      },
-      {
         "brand": "GR TECH",
         "tiles": [
           {
@@ -1484,6 +1480,10 @@
             "src": "images/2026-12/artboard-1-copy-2-1-n63ow.png"
           }
         ]
+      },
+      {
+        "brand": "",
+        "tiles": []
       }
     ],
     "socialRows": [
