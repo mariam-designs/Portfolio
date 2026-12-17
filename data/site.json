@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-16T20:01:45.547Z",
+  "updated": "2026-12-17T19:30:40.892Z",
   "site": {
     "name": {
       "en": "Mariam Mustafa",
@@ -609,6 +609,15 @@
         "closing": {
           "en": "A little of the feeling of a first home.",
           "ar": "شيءٌ من شعور أول بيت"
+        },
+        "cover": {
+          "src": ""
+        },
+        "logo": {
+          "src": ""
+        },
+        "pattern": {
+          "src": ""
         }
       },
       {
@@ -1427,29 +1436,6 @@
         ]
       },
       {
-        "brand": "Lune Skin",
-        "tiles": [
-          {
-            "src": "images/2026-12/artboard-1-copy-10-1w0gj.webp"
-          },
-          {
-            "src": "images/2026-12/artboard-1-copy-9-67fz3.webp"
-          },
-          {
-            "src": "images/2026-12/artboard-1-copy-8-gn6ro.webp"
-          },
-          {
-            "src": "images/2026-12/artboard-1-copy-7-952ht.webp"
-          },
-          {
-            "src": "images/2026-12/artboard-1-copy-6-w2n79.webp"
-          },
-          {
-            "src": "images/2026-12/artboard-1-copy-5-1n3zr.webp"
-          }
-        ]
-      },
-      {
         "brand": "",
         "tiles": [
           {
@@ -1478,6 +1464,29 @@
           },
           {
             "src": "images/2026-12/artboard-1-copy-2-1-n63ow.png"
+          }
+        ]
+      },
+      {
+        "brand": "Lune Skin",
+        "tiles": [
+          {
+            "src": "images/2026-12/artboard-1-copy-10-1w0gj.webp"
+          },
+          {
+            "src": "images/2026-12/artboard-1-copy-9-67fz3.webp"
+          },
+          {
+            "src": "images/2026-12/artboard-1-copy-8-gn6ro.webp"
+          },
+          {
+            "src": "images/2026-12/artboard-1-copy-7-952ht.webp"
+          },
+          {
+            "src": "images/2026-12/artboard-1-copy-6-w2n79.webp"
+          },
+          {
+            "src": "images/2026-12/artboard-1-copy-5-1n3zr.webp"
           }
         ]
       },
