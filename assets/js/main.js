@@ -778,8 +778,8 @@
       </figure>
       <div class="ab-text">
         <div class="ab-head" data-reveal>
-          <p class="ab-loc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12Z"/><circle cx="12" cy="10" r="2.6"/></svg>${t("about.basedV")}</p>
           <p class="ab-lead">${t("about.lead")}</p>
+          <p class="ab-loc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12Z"/><circle cx="12" cy="10" r="2.6"/></svg>${t("about.basedV")}</p>
         </div>
         <p class="ab-p" data-reveal>${t("about.p")}</p>
         ${(S.education || []).length ? `<div class="xp2 edu" data-reveal>
