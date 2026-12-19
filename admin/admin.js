@@ -54,7 +54,7 @@
       el("div", { class: "ask-card" },
         el("span", { class: `ask-ic${danger ? " bad" : ""}`, "aria-hidden": "true" }, danger ? "!" : "?"),
         el("p", { class: "ask-t" }, msg),
-        el("div", { class: "ask-btns" }, el("button", { class: "btn", type: "button", onclick: () => done(false) }, cancel), yes)));
+        el("div", { class: "ask-btns" }, cancel ? el("button", { class: "btn", type: "button", onclick: () => done(false) }, cancel) : null, yes)));
     document.body.append(wrap); addEventListener("keydown", key, true);
     requestAnimationFrame(() => { wrap.classList.add("in"); yes.focus(); });
   });
@@ -231,6 +231,19 @@
     });
     addEventListener("focusout", () => { hideT = setTimeout(() => { if (on) return; b.remove(); target = null; }, 200); });
   })();
+
+  /* ---------------------------------------------------------- the dashboard as an app (PWA) */
+  if ("serviceWorker" in navigator && location.protocol !== "file:") addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+  const standalone = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+  const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  let installEvt = null;
+  const paintInstall = () => { const b = $("#installbtn"); if (b) b.hidden = standalone() || !(installEvt || isIOS); };
+  addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); installEvt = e; paintInstall(); });
+  addEventListener("appinstalled", () => { installEvt = null; paintInstall(); toast("Dashboard installed ✓ — open it from your apps", "ok", 5000); });
+  const installApp = async () => {
+    if (installEvt) { installEvt.prompt(); const { outcome } = await installEvt.userChoice; if (outcome === "accepted") installEvt = null; paintInstall(); return; }
+    if (isIOS) ask("On iPhone / iPad: tap the Share button (□↑) in Safari, then “Add to Home Screen”.", { ok: "OK", cancel: "" });
+  };
 
   /* ---------------------------------------------------------- GitHub */
   const b64enc = (str) => { const b = new TextEncoder().encode(str); let s = ""; for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode(...b.subarray(i, i + 0x8000)); return btoa(s); };
@@ -1150,13 +1163,14 @@
         el("span", { id: "pill", class: "pill" }),
         el("span", { id: "trpill", class: "pill tr", hidden: true }),
         el("button", { id: "trbtn", class: "btn", type: "button", title: "Automatic English ⇄ Arabic translation", onclick: () => aiSettings() }, aiKey() ? "⇄ Translation ✓" : "⇄ Translation"),
+        el("button", { id: "installbtn", class: "btn", type: "button", hidden: true, title: "Install the dashboard as an app", onclick: () => installApp() }, "⬇ Install app"),
         el("a", { class: "btn", href: "../", target: "_blank", rel: "noopener" }, "View site ↗"),
         el("button", { id: "save", class: "btn primary", type: "button", onclick: save }, "Save & publish"),
         DEMO ? null : el("button", { class: "btn", type: "button", onclick: async () => { if (dirty && !(await ask("You have unsaved changes. Sign out anyway?", { ok: "Sign out", danger: true }))) return; localStorage.removeItem(LS); location.reload(); } }, "Sign out")),
       el("div", { class: "shell" },
         el("nav", { class: "side" }, VIEWS.map((v) => v.h ? el("h6", {}, v.h) : el("button", { type: "button", "data-v": v.k, onclick: () => { view = v.k; if (v.k === "branding") brandOpen = -1; render(true); } }, el("span", { class: "ic" }, v.ic), v.label))),
         el("main", { class: "main" })));
-    updatePill(); render(true);
+    updatePill(); paintInstall(); render(true);
   };
 
   /* ---------------------------------------------------------- start */
