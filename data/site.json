@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-19T16:33:54.038Z",
+  "updated": "2026-12-19T18:57:07.974Z",
   "site": {
     "name": {
       "en": "Mariam Mustafa",
@@ -1748,7 +1748,9 @@
     ]
   },
   "text": {
-    "en": {},
+    "en": {
+      "about.p": "Creative graphic designer with nearly two years of experience in visual identity, social media, and advertising campaigns. I focus on striking designs that combine creativity and attention to detail, reflecting each brand's identity in a unique and compelling way."
+    },
     "ar": {}
   }
 }
