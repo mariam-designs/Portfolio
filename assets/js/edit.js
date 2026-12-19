@@ -1,0 +1,130 @@
+/* =====================================================================
+   LIVE EDITING — loaded only inside the dashboard's "Live preview".
+   Puts small edit buttons on the site. Each button tells the dashboard
+   what to edit; the dashboard changes the draft and refreshes this page.
+   Nothing here changes the published site.
+   ===================================================================== */
+(() => {
+  const O = location.origin, AR = document.documentElement.lang === "ar";
+  const L = (en, ar) => (AR ? ar : en);
+  const C = window.CONTENT || {};
+  const send = (act, d = {}) => window.parent.postMessage({ type: "mm-act", act, ...d }, O);
+  document.documentElement.classList.add("mm-edit");
+
+  document.head.append(Object.assign(document.createElement("style"), { textContent: `
+    .mm-bar{position:absolute;z-index:40;top:10px;inset-inline-end:10px;display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end;pointer-events:auto}
+    .mm-b{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:5px;min-width:30px;height:30px;padding:0 10px;border-radius:999px;cursor:pointer;
+      font:700 12px/1 Manrope,"IBM Plex Sans Arabic",system-ui,sans-serif;color:#1a0f24;background:#fff;box-shadow:0 6px 18px -6px rgba(0,0,0,.6),0 0 0 1px rgba(0,0,0,.08);transition:transform .15s,background .15s}
+    .mm-b:hover{transform:scale(1.07);background:#f3e8ff}
+    .mm-b.star.on{background:#facc15}
+    .mm-b.del:hover{background:#fecaca}
+    .mm-b.add{background:linear-gradient(135deg,#a855f7,#7e22ce);color:#fff}
+    .mm-b.add:hover{background:linear-gradient(135deg,#b56cff,#8b2be0)}
+    .mm-edit [data-si],.mm-edit [data-gi],.mm-edit [data-ri],.mm-edit [data-cxi]{position:relative}
+    .mm-edit [data-si]{outline:2px dashed transparent;outline-offset:4px;border-radius:18px;transition:outline-color .2s}
+    .mm-edit [data-si]:hover{outline-color:rgba(192,132,252,.7)}
+    .mm-edit [data-si] > .mm-bar{top:-15px;inset-inline-end:8px}
+    .mm-edit .so-posts,.mm-edit .so-stories{padding-top:16px}
+    .mm-edit [data-ci] .mm-bar{top:-12px;inset-inline-end:-10px}
+    .mm-edit [data-ci] .mm-b{min-width:26px;height:26px;padding:0 7px;font-size:11px}
+    .mm-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:center;margin:0 0 18px}
+    .mm-gh{display:inline-flex;gap:6px;margin-inline-start:6px}
+    .mm-gh .mm-b{height:26px;font-size:11px;letter-spacing:0;text-transform:none}
+    .mm-plate{display:flex;justify-content:center;margin:10px 0 0}
+    .mm-txt{position:fixed;z-index:2147483000;display:none}
+    .mm-hl{outline:2px dashed rgba(250,204,21,.9)!important;outline-offset:4px;border-radius:6px}
+  ` }));
+
+  const btn = (label, title, act, d = {}, cls = "") => {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = `mm-b ${cls}`; b.textContent = label; b.title = title;
+    ["pointerdown", "mousedown", "touchstart"].forEach((ev) => b.addEventListener(ev, (e) => e.stopPropagation(), { passive: true }));
+    b.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); typeof act === "function" ? act() : send(act, d); });
+    return b;
+  };
+  const bar = (host, buttons, cls = "mm-bar") => { if (host.querySelector(`:scope > .${cls.split(" ")[0]}`)) return; const w = document.createElement("div"); w.className = cls; w.append(...buttons); host.append(w); };
+
+  const decorate = () => {
+    // previous clients
+    document.querySelectorAll("[data-ci]").forEach((t) => bar(t, [btn("✎", L("Edit this client", "تعديل الكلاينت"), "client-edit", { i: +t.dataset.ci })]));
+    const plate = document.querySelector("#clients .cf");
+    if (plate && !plate.querySelector(".mm-plate")) { const w = document.createElement("div"); w.className = "mm-plate"; w.append(btn(L("＋ Add client", "＋ أضف كلاينت"), "", "client-add", {}, "add")); plate.prepend(w); }
+    // single posts and stories
+    document.querySelectorAll("[data-si]").forEach((f) => {
+      const si = +f.dataset.si, it = (C.social || [])[si]; if (!it) return;
+      const post = it.format !== "story";
+      bar(f, [
+        post ? btn(it.featured ? `★ ${it.featured}` : "☆", it.featured ? L("Remove from the home page", "إزالة من الصفحة الرئيسية") : L("Feature on the home page", "تمييز على الصفحة الرئيسية"), "post-feat", { si }, `star${it.featured ? " on" : ""}`) : null,
+        btn("↺", L("Replace the picture", "تبديل الصورة"), "post-replace", { si }),
+        btn("✎", L("Client name", "اسم الكلاينت"), "post-edit", { si }),
+        btn("✕", L("Delete", "حذف"), "post-del", { si }, "del"),
+      ].filter(Boolean));
+    });
+    // grids, rows, carousels
+    [["gi", "grids"], ["ri", "rows"], ["cxi", "carousels"]].forEach(([a, list]) => document.querySelectorAll(`[data-${a}]`).forEach((f) => {
+      const i = +f.dataset[a]; if (i < 0) return;
+      bar(f, [btn(L("✎ Edit", "✎ تعديل"), "", "set-edit", { list, i }), btn("✕", L("Delete", "حذف"), "set-del", { list, i }, "del")]);
+    }));
+    // client groups in the full gallery
+    document.querySelectorAll(".so-client[data-kind]").forEach((g) => {
+      const h = g.querySelector(".so-gh"); if (!h || h.querySelector(".mm-gh")) return;
+      const kind = g.dataset.kind, client = g.dataset.client || "";
+      const w = document.createElement("span"); w.className = "mm-gh";
+      w.append(btn(L("＋ Add", "＋ أضف"), L("Add designs for this client", "أضف تصاميم لهذا الكلاينت"), "group-add", { kind, client }, "add"),
+        btn(L("✎ Name", "✎ الاسم"), L("Rename this client", "تغيير اسم الكلاينت"), "group-rename", { kind, client }));
+      h.insertBefore(w, h.querySelector("b") ? h.querySelector("b").nextSibling : null);
+    });
+    // a new client in the open gallery tab
+    const panel = document.querySelector(".sh-social [data-so-panel]");
+    if (panel && !panel.querySelector(".mm-row")) {
+      const kind = panel.dataset.k || "posts", w = document.createElement("div"); w.className = "mm-row";
+      w.append(btn(L("＋ New client", "＋ كلاينت جديد"), "", "group-new", { kind }, "add"));
+      panel.prepend(w);
+    }
+    // featured posts on the home page
+    const fh = document.querySelector("#social .so-feat-h");
+    if (fh && !fh.querySelector(".mm-gh")) { const w = document.createElement("span"); w.className = "mm-gh"; w.append(btn(L("☆ Choose featured", "☆ اختيار المميّز"), L("Open all posts and tap ☆", "افتحي كل البوستات واضغطي ☆"), () => window.__mmOpenAll && window.__mmOpenAll("posts"))); fh.append(w); }
+  };
+
+  // texts: hover any sentence → one floating "edit text" button
+  const tb = btn(L("✎ Edit text", "✎ تعديل النص"), "", () => { if (cur) send("text", { key: cur.dataset.i18n || cur.dataset.tk }); }, {}, "mm-txt");
+  document.body.append(tb);
+  let cur = null, hideT = 0;
+  const showFor = (el) => {
+    clearTimeout(hideT); if (cur && cur !== el) cur.classList.remove("mm-hl");
+    cur = el; el.classList.add("mm-hl");
+    const r = el.getBoundingClientRect();
+    tb.style.display = "inline-flex"; tb.style.top = `${Math.max(6, r.top - 34)}px`;
+    tb.style.left = `${Math.min(innerWidth - 130, Math.max(6, AR ? r.left : r.right - 120))}px`;
+  };
+  document.addEventListener("mouseover", (e) => { const el = e.target.closest && e.target.closest("[data-i18n],[data-tk]"); if (el) showFor(el); else if (!e.target.closest(".mm-txt")) { clearTimeout(hideT); hideT = setTimeout(() => { tb.style.display = "none"; if (cur) cur.classList.remove("mm-hl"); cur = null; }, 400); } });
+  addEventListener("scroll", () => { if (cur) showFor(cur); }, { passive: true, capture: true });
+
+  // messages from the dashboard
+  addEventListener("message", (e) => {
+    if (e.origin !== O || !e.data) return;
+    const m = e.data;
+    if (m.type === "mm-text") document.querySelectorAll(`[data-i18n="${CSS.escape(m.key)}"],[data-tk="${CSS.escape(m.key)}"]`).forEach((el) => (el.innerHTML = AR ? m.ar : m.en));
+    if (m.type === "mm-open-all" && window.__mmOpenAll) window.__mmOpenAll(m.tab || "posts");
+    if (m.type === "mm-reload") {
+      const sheet = document.querySelector("[data-sheet]"), body = document.querySelector("[data-sheet-body]"), p = document.querySelector(".sh-social [data-so-panel]");
+      const open = sheet && sheet.classList.contains("open") && p;
+      try { sessionStorage.setItem("mm-edit-state", JSON.stringify({ y: scrollY, tab: open ? p.dataset.k : "", sy: open ? body.scrollTop : 0 })); } catch (_) {}
+      location.reload();
+    }
+  });
+
+  // after a refresh: back to the same place (and the same gallery tab)
+  let st = null; try { st = JSON.parse(sessionStorage.getItem("mm-edit-state") || "null"); sessionStorage.removeItem("mm-edit-state"); } catch (_) {}
+  const ready = () => document.body.classList.contains("is-ready") && !document.querySelector(".loader");
+  const restore = async () => {
+    if (!st) return;
+    if (st.tab && window.__mmOpenAll) { await window.__mmOpenAll(st.tab); const b = document.querySelector("[data-sheet-body]"); setTimeout(() => { if (b) b.scrollTop = st.sy; }, 80); }
+    else window.scrollTo({ top: st.y, behavior: "instant" });
+  };
+  const wait = setInterval(() => { if (!ready()) return; clearInterval(wait); restore(); decorate(); send("loaded"); }, 120);
+
+  let mt = 0;
+  new MutationObserver(() => { clearTimeout(mt); mt = setTimeout(decorate, 60); }).observe(document.body, { childList: true, subtree: true });
+  decorate();
+})();

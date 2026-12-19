@@ -333,8 +333,8 @@
   clEl.innerHTML = `
     <div class="wrap">
       <div class="cf" data-cf>
-        <p class="cf-plate"><span class="label" id="clients-t">${t("clients.title2")}</span>${allLogos ? "" : `<span class="cl-note">${t("clients.note")}</span>`}</p>
-        <div class="cf-box" role="list">${cl.map((c, i) => `<span class="cf-tile ${i % 3 === 1 ? "v1" : "v0"}${clLogo(c) ? " is-logo" : ""}" role="listitem">${clientHtml(c)}</span>`).join("")}</div>
+        <p class="cf-plate"><span class="label" id="clients-t" data-tk="clients.title2">${t("clients.title2")}</span>${allLogos ? "" : `<span class="cl-note">${t("clients.note")}</span>`}</p>
+        <div class="cf-box" role="list">${cl.map((c, i) => `<span class="cf-tile ${i % 3 === 1 ? "v1" : "v0"}${clLogo(c) ? " is-logo" : ""}" role="listitem" data-ci="${i}">${clientHtml(c)}</span>`).join("")}</div>
         <p class="cf-hint" aria-hidden="true">${isAr ? (allLogos ? "✦ اسحب الشعارات وارمِها ✦" : "✦ اسحب الأسماء وارمِها ✦") : (allLogos ? "✦ Grab a logo and toss it ✦" : "✦ Grab a name and toss it ✦")}</p>
       </div>
     </div>`;
@@ -570,7 +570,7 @@
   const handle = (b) => (b || "").toLowerCase().replace(/\s+/g, ".");
   const igHead = (brand, n) => `<div class="ig-head"><i class="ig-av">${esc((brand || "?").trim()[0])}</i><div><b>${esc(handle(brand))}</b>${n ? `<span>${num(n)} ${t("so.postsN")}</span>` : ""}</div></div>`;
   const socItem = (s, frameAr) => `
-    <figure class="so ${s.format}" style="--ar:${frameAr || FMT[s.format][0]}">
+    <figure class="so ${s.format}" style="--ar:${frameAr || FMT[s.format][0]}" data-si="${soc.indexOf(s)}">
       <div class="so-frame" data-zoom='${zoomData(s, FMT[s.format][0])}' data-cursor="view">
         ${imgHtml(s)}
         ${s.format === "story" && !frameAr ? `<div class="story-ui"><div class="bars"><i></i><i></i><i></i></div><div class="who"><i></i>${esc(handle(s.brand))}</div></div>` : ""}
@@ -579,7 +579,7 @@
     </figure>`;
   const IG_ACTS = `<div class="ig-actions" aria-hidden="true"><span class="ig-acts"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 0 1-11.8 7L4 20l1-4.2A8 8 0 1 1 20 12z"/></svg><svg viewBox="0 0 24 24"><path d="M21 3L10 14M21 3l-7 18-4-7-7-4z"/></svg></span><span></span><svg class="ig-save" viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg></div>`;
   const igPost = (s) => `
-    <figure class="so igp ${s.format}">
+    <figure class="so igp ${s.format}" data-si="${soc.indexOf(s)}">
       <div class="ig-card ig-post">${igHead(s.brand)}<span class="ig-more" aria-hidden="true"><i></i><i></i><i></i></span>
         <div class="so-frame" style="--ar:${FMT[s.format][0]}" data-zoom='${zoomData(s, FMT[s.format][0])}' data-cursor="view">${imgHtml(s)}</div>
         ${IG_ACTS}
@@ -588,12 +588,12 @@
     </figure>`;
   const tileHtml = (a, z = true) => z ? `<div class="ig-t" data-zoom='${zoomData(pic(a), "4/5")}' data-cursor="view">${imgHtml(pic(a))}</div>` : `<div class="ig-t">${imgHtml(pic(a))}</div>`;
   const igGrid = (g, open) => `
-    <figure class="ig${open != null ? " ig--open" : ""}"${open != null ? ` data-grid-open="${open}" data-cursor="view" role="button" tabindex="0" aria-label="${esc(g.brand || "")}"` : ""}>
+    <figure data-gi="${grids.indexOf(g)}" class="ig${open != null ? " ig--open" : ""}"${open != null ? ` data-grid-open="${open}" data-cursor="view" role="button" tabindex="0" aria-label="${esc(g.brand || "")}"` : ""}>
       <div class="ig-card">${igHead(g.brand, g.tiles.length)}<div class="ig-tiles">${g.tiles.map((a) => tileHtml(a, open == null)).join("")}</div></div>
       <figcaption><span>${esc(g.brand || "")}</span><span>${t("social.grid")}</span></figcaption>
     </figure>`;
   const igRow = (g) => `
-    <figure class="ig ig--row">
+    <figure class="ig ig--row" data-ri="${rows.indexOf(g)}">
       <div class="ig-card">${igHead(g.brand)}
         ${g.art || g.src
           ? `<div class="ig-pano" data-zoom='${zoomData({ art: g.art, src: g.src }, "12/5")}' data-cursor="view">${imgHtml({ art: g.art, src: g.src })}<i class="cut c1"></i><i class="cut c2"></i></div>`
@@ -602,7 +602,7 @@
       <figcaption><span>${esc(g.brand || "")}</span><span>${t("social.row")}</span></figcaption>
     </figure>`;
   const carousel = (c, i) => `
-    <figure class="car${typeof i === "number" ? " car--open" : ""}"${typeof i === "number" ? ` data-car-open="${i}" data-cursor="view"` : ""}>
+    <figure data-cxi="${cars.indexOf(c)}" class="car${typeof i === "number" ? " car--open" : ""}"${typeof i === "number" ? ` data-car-open="${i}" data-cursor="view"` : ""}>
       <div class="ig-card ig-post">${igHead(c.brand)}<span class="ig-more" aria-hidden="true"><i></i><i></i><i></i></span>
         <div class="car-view">
           <div class="car-track">${c.slides.map((a) => `<div class="car-s">${imgHtml(pic(a))}</div>`).join("")}</div>
@@ -630,14 +630,14 @@
   const soTabs = (cur) => `<div class="so-tabs so-tabs--5" role="tablist">${SO_TABS.map((k) => `<button type="button" role="tab" class="so-tab${k === cur ? " on" : ""}" aria-selected="${k === cur}" data-so-tab="${k}">${t(SO_LABEL[k])}<b>${pad2(SO_LIST[k].length)}</b></button>`).join("")}</div>`;
   // clients in the order they first appear in the dashboard; each keeps its items' order
   const byClient = (list) => { const m = new Map(); list.forEach((x, i) => { const k = (x.brand || "").trim(); if (!m.has(k)) m.set(k, []); m.get(k).push([x, i]); }); return [...m]; };
-  const clientGroups = (list, cls, item) => byClient(list).map(([name, xs]) =>
-    `<section class="so-group so-client"><h3 class="so-gh"><span>${esc(name || t("so.other"))}</span><b>${pad2(xs.length)}</b></h3><div class="${cls}">${xs.map(([x, i]) => item(x, i)).join("")}</div></section>`).join("");
+  const clientGroups = (list, cls, item, kind = "") => byClient(list).map(([name, xs]) =>
+    `<section class="so-group so-client" data-client="${esc(name)}" data-kind="${kind}"><h3 class="so-gh"><span>${esc(name || t("so.other"))}</span><b>${pad2(xs.length)}</b></h3><div class="${cls}">${xs.map(([x, i]) => item(x, i)).join("")}</div></section>`).join("");
   const soPanel = (k) => {
-    if (k === "grids") return clientGroups(grids, "so-grids", (g) => igGrid(g));
-    if (k === "rows") return clientGroups(rows, "so-grids so-rowsl", (r) => igRow(r));
-    if (k === "carousels") return clientGroups(cars, "so-cars", (c, i) => carousel(c, i));
-    if (k === "stories") return clientGroups(stories, "so-stories", (s) => socItem(s));
-    return clientGroups(singles, "so-posts", (s) => igPost(s));
+    if (k === "grids") return clientGroups(grids, "so-grids", (g) => igGrid(g), "grids");
+    if (k === "rows") return clientGroups(rows, "so-grids so-rowsl", (r) => igRow(r), "rows");
+    if (k === "carousels") return clientGroups(cars, "so-cars", (c, i) => carousel(c, i), "carousels");
+    if (k === "stories") return clientGroups(stories, "so-stories", (s) => socItem(s), "stories");
+    return clientGroups(singles, "so-posts", (s) => igPost(s), "posts");
   };
   // carousels: arrows, dots and counter follow the swipe
   const wireCars = (root) => $$(".car-view", root).forEach((v) => {
@@ -667,9 +667,9 @@
   };
   const soHome = $("[data-social]");
   soHome.innerHTML = `
-    ${featured.length ? `<h3 class="so-gh so-feat-h" data-reveal><span>${t("so.featured")}</span></h3>
+    ${featured.length ? `<h3 class="so-gh so-feat-h" data-reveal><span data-tk="so.featured">${t("so.featured")}</span></h3>
     <div class="so-posts so-feat">${featured.map(igPost).join("")}</div>` : ""}
-    <div class="so-more" data-reveal><button class="so-all-btn" type="button" data-all><span class="so-all-ic">${ICON.grid}</span><span>${t("social.all")}</span><b>${pad2(soTotal)}</b><i>${ICON.arrow}</i></button></div>`;
+    <div class="so-more" data-reveal><button class="so-all-btn" type="button" data-all><span class="so-all-ic">${ICON.grid}</span><span data-tk="social.all">${t("social.all")}</span><b>${pad2(soTotal)}</b><i>${ICON.arrow}</i></button></div>`;
   // the full gallery — opens on Single posts
   const openAll = async (tab = SO_TABS[0] || "posts") => {
     await showSheet([0], 0, () => `
@@ -681,6 +681,7 @@
     wireCars(sBody); sheet.scrollTop = 0; sBody.scrollTop = 0;
   };
   $("[data-all]").addEventListener("click", () => openAll());
+  window.__mmOpenAll = openAll;   // the dashboard live preview reopens the gallery after a refresh
   const openCar = (i) => showSheet(cars, i, (c) => `
     <article class="sh sh-car">
       <header class="sh-head"><p class="label sh-kicker">${t("social.carousel")} · ${num(c.slides.length)} ${t("so.slides")}</p><h2 class="sh-title" id="sheet-t" data-split>${esc(c.brand || "")}</h2></header>
@@ -1047,7 +1048,7 @@
   const countEl = $("[data-count]"), lineEl = $("[data-line]");
   const fonts = document.fonts?.ready ? Promise.race([document.fonts.ready, wait(1000)]) : Promise.resolve();
   // The logo draws itself on every visit (it is short, and it is the signature moment)
-  const quick = false;
+  const quick = /[?&]edit=1/.test(location.search);   // the dashboard live preview skips the long intro
 
   const counter = (dur) => new Promise((res) => {
     const t0 = performance.now();

@@ -32,7 +32,7 @@
   cfg.repo = cfg.repo || "mariam-designs/Portfolio";
   const STR = (window.I18N && window.I18N.strings) || { en: {}, ar: {} };
   const DEF = { site: clone(window.SITE || {}), content: clone(window.CONTENT || {}) };
-  let D = null, dirty = false, view = "social", sub = "posts", saving = false;
+  let D = null, dirty = false, view = "live", sub = "posts", saving = false;
   const previews = new Map();         // uploaded path → local preview url
   const demoFiles = new Map();
 
@@ -180,7 +180,8 @@
   };
 
   /* ---------------------------------------------------------- draft */
-  const markDirty = () => { dirty = true; updatePill(); };
+  let onDirty = null;                 // the live preview listens for changes
+  const markDirty = () => { dirty = true; updatePill(); if (onDirty) onDirty(); };
   const updatePill = () => { const p = $("#pill"); if (!p) return; p.className = `pill${DEMO ? " demo" : dirty ? " dirty" : ""}`; p.textContent = DEMO ? (dirty ? "Demo · not saved" : "Demo mode") : dirty ? "Unsaved changes" : "All saved"; };
   addEventListener("beforeunload", (e) => { if (dirty && !DEMO) { e.preventDefault(); e.returnValue = ""; } });
 
@@ -398,6 +399,14 @@
     return el("section", { class: "client" }, clientHead(name, list.length, what), box);
   });
 
+  // a row: one wide picture split in 3, or 3 separate pictures
+  const rowBody = (r) => {
+    if (r.art || r.src) return el("div", {},
+      el("div", { class: "f" }, el("span", { class: "lbl" }, "Wide image (split in 3 on the site)"),
+        imgPicker(() => ({ art: r.art, src: r.src }), (o) => { delete r.art; delete r.src; if (o && o.src) r.src = o.src; else r.tiles = r.tiles || []; }, { allowVideo: false })),
+      el("button", { class: "btn small", type: "button", onclick: () => { delete r.art; delete r.src; r.tiles = []; markDirty(); render(); } }, "Use 3 separate images instead"));
+    return gallery(r.tiles || (r.tiles = []), { cols3: true });
+  };
   const SOCIAL = {
     posts: { label: "Single posts", count: () => D.content.social.filter((s) => s.format !== "story").length, lead: "Single posts in Instagram’s portrait size, 1080 × 1350 (4:5). The 3 featured posts show on the home page; all posts show under their client in “View all”, 4 in a row.", draw: () => postsEditor(false) },
     grids: {
@@ -415,13 +424,7 @@
       draw: () => {
         const arr = D.content.socialRows;
         return [el("div", { class: "toolbar" }, newSetBtn(arr, "+ New row", () => ({ brand: "", tiles: [] }))), dragTip.cloneNode(true),
-          ...setCardsByClient(arr, (r) => {
-            if (r.art || r.src) return el("div", {},
-              el("div", { class: "f" }, el("span", { class: "lbl" }, "Wide image (split in 3 on the site)"),
-                imgPicker(() => ({ art: r.art, src: r.src }), (o) => { delete r.art; delete r.src; if (o && o.src) r.src = o.src; else r.tiles = r.tiles || []; }, { allowVideo: false })),
-              el("button", { class: "btn small", type: "button", onclick: () => { delete r.art; delete r.src; r.tiles = []; markDirty(); render(); } }, "Use 3 separate images instead"));
-            return gallery(r.tiles || (r.tiles = []), { cols3: true });
-          }, "rows")];
+          ...setCardsByClient(arr, rowBody, "rows")];
       },
     },
     carousels: {
@@ -638,8 +641,153 @@
       extra.length ? sec("More", "", ...extra) : null];
   };
 
+
+  /* ---------------------------------------------------------- live preview */
+  // The real site in a frame, in "edit mode": it shows the unsaved draft and puts edit buttons
+  // on clients, social designs and texts. A button asks this dashboard to edit; the frame then refreshes.
+  const SET_BODY = {
+    grids: (g) => gallery(g.tiles || (g.tiles = []), { cols3: true }),
+    rows: (r) => rowBody(r),
+    carousels: (c) => gallery(c.slides || (c.slides = []), { addLabel: "Add slides" }),
+  };
+  const SET_ARR = () => ({ grids: D.content.socialGrids, rows: D.content.socialRows, carousels: D.content.socialCarousels });
+  const LIVE = (() => {
+    let root = null, frame = null, stage = null, dev = null, side = null, panelFn = null, quiet = false, t = 0;
+    let device = innerWidth < 860 ? "phone" : "laptop", lng = (() => { try { return localStorage.getItem("mm-lang") === "ar" ? "ar" : "en"; } catch (_) { return "en"; } })();
+    const draft = () => ({ site: D.site, content: D.content, text: cleanText() });
+    const post = (m) => { try { frame && frame.contentWindow && frame.contentWindow.postMessage(m, location.origin); } catch (_) {} };
+    const reloadSoon = (ms = 350) => { clearTimeout(t); t = setTimeout(() => post({ type: "mm-reload" }), ms); };
+    const fit = () => {
+      if (!stage || !frame) return;
+      const W = stage.clientWidth - 24, H = stage.clientHeight - 24;
+      const fw = device === "phone" ? 390 : 1280, fh = device === "phone" ? 844 : Math.max(600, H * (1280 / Math.max(320, W)));
+      const k = Math.min(1, W / fw, device === "phone" ? H / fh : 1);
+      Object.assign(frame.style, { width: `${fw}px`, height: `${device === "phone" ? fh : H / k}px`, transform: `scale(${k})` });
+      Object.assign(dev.style, { width: `${fw * k}px`, height: `${(device === "phone" ? fh : H / k) * k}px` });
+    };
+    const load = () => { frame.src = `../index.html?edit=1&lang=${lng}&t=${Date.now()}`; };
+    const seg = (opts, cur, on) => el("div", { class: "seg" }, opts.map(([k2, label]) => el("button", { type: "button", class: k2 === cur ? "on" : "", onclick: () => on(k2) }, label)));
+    const makeBar = () => el("div", { class: "lv-bar" },
+      el("div", { class: "grow" }, el("b", {}, "Live preview"), el("span", {}, "Click the buttons on the site to edit · changes show here at once · nothing goes live until “Save & publish”")),
+      seg([["laptop", "💻 Laptop"], ["phone", "📱 Phone"]], device, (k2) => { device = k2; dev.className = `lv-dev ${device}`; root.replaceChild(makeBar(), root.firstChild); fit(); }),
+      seg([["en", "EN"], ["ar", "عربي"]], lng, (k2) => { lng = k2; root.replaceChild(makeBar(), root.firstChild); load(); }),
+      el("button", { class: "btn small", type: "button", title: "Refresh the preview", onclick: () => post({ type: "mm-reload" }) }, "↻"));
+    const build = () => {
+      frame = el("iframe", { title: "Live preview of your site" });
+      dev = el("div", { class: `lv-dev ${device}` }, frame);
+      stage = el("div", { class: "lv-stage" }, dev);
+      side = el("aside", { class: "lv-side" });
+      root = el("div", { class: "live" }, makeBar(), el("div", { class: "lv-body" }, stage, side));
+      new ResizeObserver(fit).observe(stage);
+      load();
+    };
+    // the side panel
+    const drawPanel = () => {
+      if (!side) return;
+      side.classList.toggle("open", !!panelFn);
+      side.replaceChildren(...(panelFn ? panelFn().flat(9).filter(Boolean) : []));
+    };
+    const open = (title, body, { q = false } = {}) => {
+      quiet = q;
+      panelFn = () => [el("div", { class: "lp-head" }, el("b", {}, title), el("button", { class: "btn small", type: "button", onclick: close }, "Done ✓")), body()];
+      drawPanel();
+    };
+    const close = () => { const wasQuiet = quiet; panelFn = null; quiet = false; drawPanel(); if (wasQuiet) reloadSoon(0); };
+    const note = (s) => el("p", { class: "tip" }, s);
+
+    // ---- what each button on the site does
+    const socialAt = (si) => D.content.social[si];
+    const posts = (story) => D.content.social.map((s, i) => [s, i]).filter(([s]) => (s.format === "story") === story);
+    const addSocial = async (story, brand) => {
+      const files = await pickFiles({ multiple: true }); if (!files.length) return;
+      const paths = await uploadMany(files); if (!paths.length) return;
+      const all = D.content.social, mine = posts(story).filter(([s]) => (s.brand || "").trim() === (brand || "").trim()).map(([, i]) => i);
+      const kind = posts(story).map(([, i]) => i);
+      const pos = mine.length ? mine[mine.length - 1] + 1 : kind.length ? kind[0] : all.length;
+      all.splice(pos, 0, ...paths.map((p) => ({ src: p, format: story ? "story" : "post", brand: brand || "" })));
+      markDirty(); render();
+    };
+    const openSet = (list, i) => open(list === "grids" ? "Grid" : list === "rows" ? "Row" : "Carousel", () => {
+      const arr = SET_ARR()[list], s = arr[i]; if (!s) return [note("This one was deleted.")];
+      return [el("div", { class: "f" }, el("label", {}, "Client name"), clientInput(s)), SET_BODY[list](s),
+        el("button", { class: "btn danger", type: "button", style: "margin-top:14px", onclick: () => { if (confirm("Delete it?")) { arr.splice(i, 1); markDirty(); close(); render(); } } }, "Delete")];
+    });
+    const renameIn = (kind, from) => {
+      const list = kind === "posts" || kind === "stories" ? posts(kind === "stories").map(([s]) => s) : SET_ARR()[kind];
+      let cur = from;
+      open("Client name", () => {
+        const n = input(cur, (x) => { list.forEach((s) => { if ((s.brand || "").trim() === cur.trim()) s.brand = x; }); cur = x; });
+        n.placeholder = "Client name (shows on the website)";
+        return [el("div", { class: "f" }, el("label", {}, "Name"), n), note("It changes for every design of this client. The preview refreshes when you press Done.")];
+      }, { q: true });
+    };
+    const ACT = {
+      "client-add": () => { D.content.clients.push({ name: "", logo: "" }); markDirty(); ACT["client-edit"]({ i: D.content.clients.length - 1 }); },
+      "client-edit": ({ i }) => open("Client", () => {
+        const arr = D.content.clients; if (!arr[i]) return [note("This client was deleted.")];
+        return [itemBody(arr, i), note("Upload the logo — the site shows the logo only. The name is used when there is no logo."),
+          el("button", { class: "btn danger", type: "button", style: "margin-top:14px", onclick: () => { if (confirm("Delete this client?")) { arr.splice(i, 1); markDirty(); close(); render(); } } }, "Delete client")];
+      }, { q: true }),
+      "post-feat": ({ si }) => socialAt(si) && toggleFeat(socialAt(si)),
+      "post-replace": ({ si }) => replaceIn(D.content.social, si),
+      "post-del": ({ si }) => { if (socialAt(si) && confirm("Delete this design?")) { const s = socialAt(si); D.content.social.splice(si, 1); if (s.featured) reRank(featList()); markDirty(); render(); } },
+      "post-edit": ({ si }) => open("Design", () => {
+        const s = socialAt(si); if (!s) return [note("This design was deleted.")];
+        return [thumb(s, "thumb lp-thumb"), el("div", { class: "f" }, el("label", {}, "Client name"), clientInput(s)),
+          s.format === "story" ? null : el("button", { class: "btn", type: "button", onclick: () => toggleFeat(s) }, s.featured ? `★ Featured (${s.featured}) — remove` : "☆ Feature on the home page"),
+          el("button", { class: "btn", type: "button", onclick: () => replaceIn(D.content.social, si) }, "↺ Replace picture")];
+      }, { q: true }),
+      "set-edit": ({ list, i }) => openSet(list, i),
+      "set-del": ({ list, i }) => { const arr = SET_ARR()[list]; if (arr[i] && confirm("Delete it?")) { arr.splice(i, 1); markDirty(); render(); } },
+      "group-add": ({ kind, client }) => {
+        if (kind === "posts" || kind === "stories") return addSocial(kind === "stories", client);
+        const arr = SET_ARR()[kind], mine = arr.map((s, i) => [s, i]).filter(([s]) => (s.brand || "").trim() === (client || "").trim()).map(([, i]) => i);
+        const pos = mine.length ? mine[mine.length - 1] + 1 : arr.length;
+        arr.splice(pos, 0, kind === "carousels" ? { brand: client, slides: [] } : { brand: client, tiles: [] });
+        markDirty(); openSet(kind, pos); render();
+      },
+      "group-rename": ({ kind, client }) => renameIn(kind, client),
+      "group-new": ({ kind }) => {
+        let name = "";
+        open("New client", () => {
+          const n = input(name, (x) => (name = x)); n.placeholder = "Client name";
+          const story = kind === "stories", set = !(kind === "posts" || story);
+          return [el("div", { class: "f" }, el("label", {}, "Client name"), n),
+            el("button", { class: "btn primary", type: "button", onclick: () => { if (!name.trim()) { toast("Write the client name first.", "bad"); return; } close(); ACT["group-add"]({ kind, client: name.trim() }); } },
+              set ? `+ Create a ${kind === "rows" ? "row" : kind === "grids" ? "grid" : "carousel"}` : story ? "+ Upload stories" : "+ Upload posts")];
+        }, { q: true });
+      },
+      text: ({ key }) => {
+        if (!key) return;
+        open("Text", () => {
+          const send = () => post({ type: "mm-text", key, en: D.text.en[key] ?? STR.en[key] ?? "", ar: D.text.ar[key] ?? STR.ar[key] ?? "" });
+          return [el("code", { class: "lp-key" }, key),
+            el("div", { class: "f" }, el("label", {}, "English"), input(D.text.en[key] ?? STR.en[key] ?? "", (x) => { D.text.en[key] = x; send(); }, { long: true })),
+            el("div", { class: "f" }, el("label", {}, "العربي"), input(D.text.ar[key] ?? STR.ar[key] ?? "", (x) => { D.text.ar[key] = x; send(); }, { long: true, dir: "rtl" })),
+            note("Words like <em>this</em> show in the accent style — keep the <em></em> around them."),
+            el("button", { class: "btn small", type: "button", onclick: () => { delete D.text.en[key]; delete D.text.ar[key]; markDirty(); send(); drawPanel(); } }, "Back to the original text")];
+        }, { q: true });
+      },
+      loaded: () => {},
+    };
+    addEventListener("message", (e) => {
+      if (e.origin !== location.origin || !frame || e.source !== frame.contentWindow || !e.data) return;
+      const m = e.data;
+      if (m.type === "mm-ready") post({ type: "mm-draft", data: draft(), previews: Object.fromEntries(previews) });
+      if (m.type === "mm-act" && ACT[m.act]) Promise.resolve(ACT[m.act](m)).catch((err) => toast(err.message || String(err), "bad"));
+    });
+    return {
+      root: () => { if (!root) build(); return root; },
+      refresh: () => { drawPanel(); if (!quiet) reloadSoon(); },
+      changed: () => { if (!quiet) reloadSoon(900); },
+      fit,
+    };
+  })();
+  onDirty = () => { if (view === "live") LIVE.changed(); };
+
   /* ---------------------------------------------------------- views */
   const VIEWS = [
+    { k: "live", ic: "◐", label: "Live preview ✦" },
     { h: "Work" },
     { k: "social", ic: "▦", label: "Social media" },
     { k: "branding", ic: "◈", label: "Branding" },
@@ -658,6 +806,7 @@
       el("div", { class: "tabs" }, Object.entries(SOCIAL).map(([k2, s]) => el("button", { class: k2 === sub ? "on" : "", type: "button", onclick: () => { sub = k2; render(true); } }, s.label, el("b", {}, s.count())))),
       ...SOCIAL[sub].draw(),
     ],
+    live: () => [LIVE.root()],
     branding: () => brandView(),
     print: () => [...head("Print", "Posters and other printed work."), listEditor(D.content.print.posters, "posters", "Posters"), listEditor(D.content.print.more, "more", "More print work")],
     campaigns: () => [...head("Campaigns", "One block per campaign: a main visual and supporting images."), listEditor(D.content.campaigns, "campaigns", "Campaigns")],
@@ -701,6 +850,9 @@
   const render = (toTop = false) => {
     const main = $(".main"); if (!main) return;
     const y = scrollY;
+    document.body.classList.toggle("is-live", view === "live");
+    // the preview frame is kept (moving it would reload the site); only the side panel is redrawn
+    if (view === "live") { const r = LIVE.root(); if (r.parentNode !== main) main.replaceChildren(r); else LIVE.refresh(); $$(".side button[data-v]").forEach((b) => b.classList.toggle("on", b.dataset.v === view)); requestAnimationFrame(LIVE.fit); return; }
     main.replaceChildren(...DRAW[view]().flat().filter(Boolean));
     $$(".side button[data-v]").forEach((b) => b.classList.toggle("on", b.dataset.v === view));
     scrollTo(0, toTop ? 0 : y);
