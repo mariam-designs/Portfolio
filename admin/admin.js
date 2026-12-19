@@ -87,14 +87,59 @@
   };
 
   /* ---------------------------------------------------------- automatic translation (Claude) */
-  // Your Claude API key is kept only in this browser (like the GitHub key) — never in the website or the repository.
+  // Your Claude or OpenAI API key is kept only in this browser (like the GitHub key) — never in the website or the repository.
   const AI_LS = "mm-ai-key";
   const aiKey = () => { try { return localStorage.getItem(AI_LS) || ""; } catch (_) { return ""; } };
   const TR_SYS = {
     ar: "You translate short texts for a graphic designer's bilingual English/Arabic portfolio website. Translate the user's text into Arabic: natural, warm, professional Modern Standard Arabic as used in Jordan. Keep HTML tags such as <em>, <b> and <br> around the matching words. Keep brand, company and software names (e.g. Photoshop, Behance) as they are. Translate month names and words like 'Present' in dates, and write the numbers in Arabic-Indic digits. Reply with the translation only — no quotes, notes or explanations.",
     en: "You translate short texts for a graphic designer's bilingual English/Arabic portfolio website. Translate the user's text into English: natural, warm, professional wording. Keep HTML tags such as <em>, <b> and <br> around the matching words. Keep brand, company and software names as they are. Translate month names and words like 'الآن' in dates and use Western digits. Reply with the translation only — no quotes, notes or explanations.",
   };
+  // Which service the key belongs to: Claude keys start with "sk-ant-", anything else is treated as an OpenAI key.
+  const isOpenAI = () => !/^sk-ant-/.test(aiKey());
+  const OA_MODELS = ["gpt-5-mini", "gpt-4.1-mini", "gpt-4o-mini", "gpt-5", "gpt-4.1", "gpt-4o"];
+  const OA_LS = "mm-ai-model";
+  // OpenAI hides its error replies from the browser on the chat endpoint, but its model list answers clearly:
+  // use it to check the key and to pick a model this account can use.
+  const pickOpenAIModel = async () => {
+    let r;
+    try { r = await fetch("https://api.openai.com/v1/models", { headers: { authorization: `Bearer ${aiKey()}` } }); }
+    catch (_) { throw new Error("could not reach OpenAI — check your internet"); }
+    if (r.status === 401) throw new Error("the OpenAI key is not valid");
+    if (!r.ok) throw new Error(`OpenAI error ${r.status}`);
+    const ids = new Set(((await r.json()).data || []).map((m) => m.id));
+    const model = OA_MODELS.find((m) => ids.has(m)) || [...ids].filter((m) => /^gpt-[\d.]+(-mini)?$/.test(m)).sort().pop();
+    if (!model) throw new Error("this OpenAI key has no chat model available");
+    try { localStorage.setItem(OA_LS, model); } catch (_) {}
+    return model;
+  };
+  const translateOpenAI = async (text, to) => {
+    let model = ""; try { model = localStorage.getItem(OA_LS) || ""; } catch (_) {}
+    if (!model) model = await pickOpenAIModel();
+    let r;
+    try {
+      r = await fetch("https://api.openai.com/v1/chat/completions", {
+        method: "POST",
+        headers: { "content-type": "application/json", authorization: `Bearer ${aiKey()}` },
+        body: JSON.stringify({ model, messages: [{ role: "system", content: TR_SYS[to] }, { role: "user", content: text }] }),
+      });
+    } catch (_) {
+      try { localStorage.removeItem(OA_LS); } catch (_) {}
+      throw new Error("OpenAI did not answer — check that the account has credit (platform.openai.com → Billing)");
+    }
+    let j = null; try { j = await r.json(); } catch (_) {}
+    if (!r.ok) {
+      const e = (j && j.error) || {};
+      if (r.status === 404 || e.code === "model_not_found") { try { localStorage.removeItem(OA_LS); } catch (_) {} }
+      if (r.status === 401) throw new Error("the OpenAI key is not valid");
+      if (r.status === 429) throw new Error(e.code === "insufficient_quota" ? "the OpenAI account has no credit left" : "too many requests — wait a moment");
+      throw new Error(e.message || `OpenAI error ${r.status}`);
+    }
+    const c = j && j.choices && j.choices[0] && j.choices[0].message;
+    if (c && c.refusal) throw new Error("OpenAI declined this text");
+    return String((c && c.content) || "").trim();
+  };
   const translate = async (text, to) => {
+    if (isOpenAI()) return translateOpenAI(text, to);
     const r = await fetch("https://api.anthropic.com/v1/messages", {
       method: "POST",
       headers: { "content-type": "application/json", "x-api-key": aiKey(), "anthropic-version": "2026-10-21", "anthropic-beta": "server-side-fallback-2026-07-01", "anthropic-dangerous-direct-browser-access": "true" },
@@ -138,12 +183,12 @@
   // the box where you paste the key (you paste it yourself; it stays in this browser)
   const trLabel = () => { const b = $("#trbtn"); if (b) b.textContent = aiKey() ? "⇄ Translation ✓" : "⇄ Translation"; };
   const aiSettings = () => {
-    const inp = el("input", { type: "password", placeholder: "sk-ant-…", autocomplete: "off", value: aiKey() });
-    const msg = el("p", { class: "ask-t", style: "margin:6px 0 0;font-size:12.5px;color:var(--muted)" }, aiKey() ? "Automatic translation is on." : "Paste your Claude API key to turn on automatic English ⇄ Arabic translation.");
+    const inp = el("input", { type: "password", placeholder: "sk-…", autocomplete: "off", value: aiKey() });
+    const msg = el("p", { class: "ask-t", style: "margin:6px 0 0;font-size:12.5px;color:var(--muted)" }, aiKey() ? "Automatic translation is on." : "Paste your OpenAI or Claude API key to turn on automatic English ⇄ Arabic translation.");
     const close = () => { wrap.classList.remove("in"); setTimeout(() => wrap.remove(), 200); };
     const save = async () => {
       const k = inp.value.trim();
-      try { if (k) localStorage.setItem(AI_LS, k); else localStorage.removeItem(AI_LS); } catch (_) {}
+      try { localStorage.removeItem("mm-ai-model"); if (k) localStorage.setItem(AI_LS, k); else localStorage.removeItem(AI_LS); } catch (_) {}
       if (!k) { msg.textContent = "Key removed — automatic translation is off."; trLabel(); render(); return; }
       msg.textContent = "Checking the key…";
       try { const out = await translate("Hello, welcome to my portfolio.", "ar"); msg.textContent = `It works ✓  “${out}”`; trLabel(); render(); }
@@ -153,7 +198,7 @@
       el("div", { class: "ask-card", style: "text-align:start" },
         el("p", { class: "ask-t", style: "margin:0 0 4px;font-weight:700" }, "⇄ Automatic translation"),
         el("p", { class: "ask-t", style: "margin:0 0 12px;font-size:12.5px;color:var(--muted)" }, "Write in one language and the other fills itself. Your key is saved only in this browser — it never goes on the website or into GitHub."),
-        el("div", { class: "f" }, el("label", {}, "Claude API key"), inp), msg,
+        el("div", { class: "f" }, el("label", {}, "OpenAI or Claude API key"), inp), msg,
         el("div", { class: "ask-btns", style: "margin-top:14px" }, el("button", { class: "btn", type: "button", onclick: close }, "Close"), el("button", { class: "btn primary", type: "button", onclick: save }, "Save"))));
     document.body.append(wrap); requestAnimationFrame(() => { wrap.classList.add("in"); inp.focus(); });
   };
