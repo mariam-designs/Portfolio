@@ -91,8 +91,8 @@
   const AI_LS = "mm-ai-key";
   const aiKey = () => { try { return localStorage.getItem(AI_LS) || ""; } catch (_) { return ""; } };
   const TR_SYS = {
-    ar: "You translate short texts for a graphic designer's bilingual English/Arabic portfolio website. Translate the user's text into Arabic: natural, warm, professional Modern Standard Arabic as used in Jordan. Keep HTML tags such as <em>, <b> and <br> around the matching words. Keep brand, company and software names (e.g. Photoshop, Behance) as they are. Translate month names and words like 'Present' in dates, and write the numbers in Arabic-Indic digits. Reply with the translation only — no quotes, notes or explanations.",
-    en: "You translate short texts for a graphic designer's bilingual English/Arabic portfolio website. Translate the user's text into English: natural, warm, professional wording. Keep HTML tags such as <em>, <b> and <br> around the matching words. Keep brand, company and software names as they are. Translate month names and words like 'الآن' in dates and use Western digits. Reply with the translation only — no quotes, notes or explanations.",
+    ar: "You translate short texts for a graphic designer's bilingual English/Arabic portfolio website. Translate the user's text into Arabic: natural, warm, professional Modern Standard Arabic as used in Jordan. If (and only if) the text contains HTML tags such as <em>, <b> or <br>, keep them around the matching words; never add tags, markdown or formatting that are not in the original. Keep brand, company and software names (e.g. Photoshop, Behance) as they are. Translate month names and words like 'Present' in dates, and write the numbers in Arabic-Indic digits. Reply with the translation only — no quotes, notes or explanations.",
+    en: "You translate short texts for a graphic designer's bilingual English/Arabic portfolio website. Translate the user's text into English: natural, warm, professional wording. If (and only if) the text contains HTML tags such as <em>, <b> or <br>, keep them around the matching words; never add tags, markdown or formatting that are not in the original. Keep brand, company and software names as they are. Translate month names and words like 'الآن' in dates and use Western digits. Reply with the translation only — no quotes, notes or explanations.",
   };
   // Which service the key belongs to: Claude keys start with "sk-ant-", anything else is treated as an OpenAI key.
   const isOpenAI = () => !/^sk-ant-/.test(aiKey());
@@ -138,7 +138,12 @@
     if (c && c.refusal) throw new Error("OpenAI declined this text");
     return String((c && c.content) || "").trim();
   };
+  // never let the translation add tags the original did not have
   const translate = async (text, to) => {
+    const out = await translateAny(text, to);
+    return /<[a-z\/]/i.test(text) ? out : out.replace(/<\/?[a-z][^>]*>/gi, "").replace(/\*\*|__/g, "").trim();
+  };
+  const translateAny = async (text, to) => {
     if (isOpenAI()) return translateOpenAI(text, to);
     const r = await fetch("https://api.anthropic.com/v1/messages", {
       method: "POST",
