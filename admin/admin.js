@@ -186,7 +186,7 @@
       el("div", { class: "ar" }, el("div", { class: "lang" }, "العربي", tr("ar")), box.ar));
   };
   // the box where you paste the key (you paste it yourself; it stays in this browser)
-  const trLabel = () => { const b = $("#trbtn"); if (b) b.textContent = aiKey() ? "⇄ Translation ✓" : "⇄ Translation"; };
+  const trLabel = () => $$("[data-tr]").forEach((b) => { const lb = b.querySelector(".lb"); if (lb) lb.textContent = aiKey() ? "Translation ✓" : "Translation"; else b.textContent = aiKey() ? "⇄ Translation ✓" : "⇄ Translation"; });
   const aiSettings = () => {
     const inp = el("input", { type: "password", placeholder: "sk-…", autocomplete: "off", value: aiKey() });
     const msg = el("p", { class: "ask-t", style: "margin:6px 0 0;font-size:12.5px;color:var(--muted)" }, aiKey() ? "Automatic translation is on." : "Paste your OpenAI or Claude API key to turn on automatic English ⇄ Arabic translation.");
@@ -237,7 +237,7 @@
   const standalone = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
   const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
   let installEvt = null;
-  const paintInstall = () => { const b = $("#installbtn"); if (b) b.hidden = standalone() || !(installEvt || isIOS); };
+  const paintInstall = () => $$("[data-install]").forEach((b) => (b.hidden = standalone() || !(installEvt || isIOS)));
   addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); installEvt = e; paintInstall(); });
   addEventListener("appinstalled", () => { installEvt = null; paintInstall(); toast("Dashboard installed ✓ — open it from your apps", "ok", 5000); });
   const installApp = async () => {
@@ -404,7 +404,7 @@
       toast(DEMO ? "Demo: this would be published now (nothing was saved)" : "Published ✓ — your site updates in about a minute", "ok", 6000);
     } catch (e) {
       toast(e.status === 401 || e.status === 403 ? "Your access key can’t write to the repository — sign in again" : `Could not publish: ${e.msg || e.message}`, "bad", 8000);
-    } finally { saving = false; if (b) { b.disabled = false; b.textContent = "Save & publish"; } }
+    } finally { saving = false; if (b) { b.disabled = false; b.innerHTML = '<span class="save-l">Save &amp; publish</span><span class="save-s">Save</span>'; } }
   };
 
   /* ---------------------------------------------------------- labels */
@@ -1156,19 +1156,57 @@
     scrollTo(0, toTop ? 0 : y);
   };
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  // side menu icons (line icons, drawn here so they stay sharp at any size)
+  const svgI = (d) => el("span", { class: "ic", html: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>` });
+  const NAV_IC = {
+    live: '<rect x="3" y="4" width="18" height="13" rx="2.5"/><path d="M8 21h8M12 17v4"/><path d="M10.5 8.3v5.4l4.3-2.7z"/>',
+    social: '<rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/>',
+    branding: '<path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/><path d="M2 2l7.6 7.6"/><circle cx="11" cy="11" r="2"/>',
+    print: '<path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/>',
+    campaigns: '<path d="M3 10.5v3a1 1 0 0 0 1 1h2.5l5 4.5v-14l-5 4.5H4a1 1 0 0 0-1 1z"/><path d="M15.5 9a4.5 4.5 0 0 1 0 6"/><path d="M18.5 6a8.5 8.5 0 0 1 0 12"/>',
+    clients: '<path d="M12 3l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.8z"/>',
+    home: '<path d="M3 11l9-7 9 7"/><path d="M5 9.5V20h14V9.5"/><path d="M10 20v-6h4v6"/>',
+    about: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+    texts: '<path d="M4 7V5h11v2"/><path d="M9.5 5v14"/><path d="M7 19h5"/><path d="M14 13v-2h7v2"/><path d="M17.5 11v8"/><path d="M16 19h3"/>',
+  };
+  const FOOT_IC = {
+    tr: '<path d="M4 5h9M8.5 3v2M6 5c0 4 3 7 6 8"/><path d="M11 5c0 3.5-2.5 7-7 9"/><path d="M13 21l4-9 4 9M14.5 18h5"/>',
+    install: '<path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/>',
+    site: '<path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',
+    out: '<path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 17l5-5-5-5"/><path d="M15 12H4"/>',
+  };
+  // phone: the menu slides in from the side
+  const drawer = (open) => {
+    const s = $(".side"); if (!s) return;
+    s.classList.toggle("open", open); document.body.classList.toggle("nav-open", open);
+    const b = $(".menu-btn"); if (b) b.setAttribute("aria-expanded", String(open));
+  };
+  addEventListener("keydown", (e) => { if (e.key === "Escape" && $(".side.open")) drawer(false); });
+  const signOut = async () => { if (dirty && !(await ask("You have unsaved changes. Sign out anyway?", { ok: "Sign out", danger: true }))) return; localStorage.removeItem(LS); location.reload(); };
   const shell = () => {
+    const go = (v) => { drawer(false); view = v.k; if (v.k === "branding") brandOpen = -1; render(true); };
+    const foot = (ic, label, props) => el(props.href ? "a" : "button", { class: "side-x", type: props.href ? null : "button", ...props }, svgI(FOOT_IC[ic]), el("span", { class: "lb" }, label));
     $("#app").replaceChildren(
       el("header", { class: "top" },
-        el("div", { class: "logo" }, el("img", { src: "../assets/img/logo.svg", alt: "" }), "Dashboard", el("small", {}, cfg.repo)),
+        el("button", { class: "menu-btn", type: "button", "aria-label": "Menu", "aria-expanded": "false", onclick: () => drawer(true), html: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg>' }),
+        el("div", { class: "logo" }, el("img", { src: "../assets/img/logo.svg", alt: "" }), el("span", { class: "logo-t" }, "Dashboard"), el("small", {}, cfg.repo)),
         el("span", { id: "pill", class: "pill" }),
         el("span", { id: "trpill", class: "pill tr", hidden: true }),
-        el("button", { id: "trbtn", class: "btn", type: "button", title: "Automatic English ⇄ Arabic translation", onclick: () => aiSettings() }, aiKey() ? "⇄ Translation ✓" : "⇄ Translation"),
-        el("button", { id: "installbtn", class: "btn", type: "button", hidden: true, title: "Install the dashboard as an app", onclick: () => installApp() }, "⬇ Install app"),
-        el("a", { class: "btn", href: "../", target: "_blank", rel: "noopener" }, "View site ↗"),
-        el("button", { id: "save", class: "btn primary", type: "button", onclick: save }, "Save & publish"),
-        DEMO ? null : el("button", { class: "btn", type: "button", onclick: async () => { if (dirty && !(await ask("You have unsaved changes. Sign out anyway?", { ok: "Sign out", danger: true }))) return; localStorage.removeItem(LS); location.reload(); } }, "Sign out")),
+        el("button", { id: "trbtn", class: "btn hide-m", "data-tr": "", type: "button", title: "Automatic English ⇄ Arabic translation", onclick: () => aiSettings() }, aiKey() ? "⇄ Translation ✓" : "⇄ Translation"),
+        el("button", { id: "installbtn", class: "btn hide-m", "data-install": "", type: "button", hidden: true, title: "Install the dashboard as an app", onclick: () => installApp() }, "⬇ Install app"),
+        el("a", { class: "btn hide-m", href: "../", target: "_blank", rel: "noopener" }, "View site ↗"),
+        el("button", { id: "save", class: "btn primary", type: "button", onclick: save }, el("span", { class: "save-l" }, "Save & publish"), el("span", { class: "save-s" }, "Save")),
+        DEMO ? null : el("button", { class: "btn hide-m", type: "button", onclick: signOut }, "Sign out")),
       el("div", { class: "shell" },
-        el("nav", { class: "side" }, VIEWS.map((v) => v.h ? el("h6", {}, v.h) : el("button", { type: "button", "data-v": v.k, onclick: () => { view = v.k; if (v.k === "branding") brandOpen = -1; render(true); } }, el("span", { class: "ic" }, v.ic), v.label))),
+        el("nav", { class: "side", "aria-label": "Sections", onclick: (e) => { if (e.target.classList.contains("side")) drawer(false); } },
+          el("div", { class: "side-in" },
+            el("div", { class: "side-head" }, el("img", { src: "../assets/img/logo.svg", alt: "" }), el("b", {}, "Dashboard"), el("button", { class: "side-close", type: "button", "aria-label": "Close menu", onclick: () => drawer(false) }, "✕")),
+            VIEWS.map((v) => v.h ? el("h6", {}, el("span", { class: "lb" }, v.h)) : el("button", { type: "button", "data-v": v.k, title: v.label, onclick: () => go(v) }, NAV_IC[v.k] ? svgI(NAV_IC[v.k]) : el("span", { class: "ic" }, v.ic), el("span", { class: "lb" }, v.label))),
+            el("div", { class: "side-foot" },
+              foot("tr", aiKey() ? "Translation ✓" : "Translation", { "data-tr": "", onclick: () => { drawer(false); aiSettings(); } }),
+              foot("install", "Install app", { "data-install": "", hidden: true, onclick: () => { drawer(false); installApp(); } }),
+              foot("site", "View site", { href: "../", target: "_blank", rel: "noopener" }),
+              DEMO ? null : foot("out", "Sign out", { onclick: () => { drawer(false); signOut(); } })))),
         el("main", { class: "main" })));
     updatePill(); paintInstall(); render(true);
   };

@@ -42,13 +42,34 @@ a{color:#d8b4fe}
 .pill{font-size:12px;font-weight:600;padding:6px 11px;border-radius:999px;background:rgba(74,222,128,.1);color:var(--ok)}
 .pill.dirty{background:rgba(251,191,36,.12);color:var(--warn)}
 .pill.demo{background:rgba(168,85,247,.15);color:#e9d5ff}
-.shell{display:grid;grid-template-columns:240px minmax(0,1fr);min-height:calc(100vh - 63px)}
-.side{border-inline-end:1px solid var(--line);padding:18px 12px;position:sticky;top:63px;height:calc(100vh - 63px);overflow:auto}
-.side h6{margin:16px 10px 6px;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--faint)}
-.side button{display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;border-radius:10px;border:0;background:none;cursor:pointer;text-align:start;color:var(--muted);font-weight:600;font-size:13.5px}
-.side button:hover{background:rgba(168,85,247,.08);color:var(--text)}
-.side button.on{background:rgba(168,85,247,.16);color:#fff}
-.side button .ic{width:18px;text-align:center}
+/* side menu — laptop: a rail of big icons that opens with the names on hover; phone: a drawer (see the phone rules) */
+.shell{display:grid;grid-template-columns:84px minmax(0,1fr);min-height:calc(100vh - 63px)}
+.side{position:sticky;top:63px;height:calc(100vh - 63px);z-index:25}
+.side-in{position:absolute;inset-block:0;inset-inline-start:0;width:84px;display:flex;flex-direction:column;gap:4px;padding:14px 12px;overflow:hidden auto;scrollbar-width:none;
+  background:linear-gradient(180deg,rgba(18,12,26,.97),rgba(11,7,17,.97));border-inline-end:1px solid var(--line);
+  transition:width .32s cubic-bezier(.2,.8,.2,1),box-shadow .32s}
+.side-in::-webkit-scrollbar{display:none}
+.side:hover .side-in,.side:focus-within .side-in{width:252px;box-shadow:30px 0 70px -24px rgba(0,0,0,.9),inset -1px 0 0 rgba(196,181,253,.18)}
+[dir=rtl] .side:hover .side-in{box-shadow:-30px 0 70px -24px rgba(0,0,0,.9)}
+.side-head,.side-foot{display:none}
+.side h6{position:relative;height:22px;margin:10px 0 2px;padding:0 18px;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--faint);white-space:nowrap;display:flex;align-items:center}
+.side h6::before{content:"";position:absolute;inset-inline-start:21px;width:18px;height:1px;background:var(--line2);transition:opacity .2s}
+.side h6 .lb{opacity:0;transition:opacity .2s}
+.side:hover h6::before,.side:focus-within h6::before{opacity:0}
+.side:hover h6 .lb,.side:focus-within h6 .lb{opacity:1;transition-delay:.08s}
+.side button[data-v],.side-x{position:relative;display:flex;align-items:center;gap:16px;width:100%;min-height:54px;padding:0 16px;border-radius:16px;border:0;background:none;cursor:pointer;text-align:start;
+  color:var(--muted);font-weight:600;font-size:14px;white-space:nowrap;text-decoration:none;transition:background .2s,color .2s}
+.side .ic{flex:none;display:grid;place-items:center;width:28px;height:28px;transition:transform .25s cubic-bezier(.2,.8,.2,1)}
+.side .ic svg{width:26px;height:26px}
+.side button[data-v] .lb{opacity:0;transform:translateX(-6px);transition:opacity .2s,transform .25s}
+[dir=rtl] .side button[data-v] .lb{transform:translateX(6px)}
+.side:hover button[data-v] .lb,.side:focus-within button[data-v] .lb{opacity:1;transform:none;transition-delay:.06s}
+.side button[data-v]:hover,.side-x:hover{background:rgba(168,85,247,.10);color:var(--text)}
+.side button[data-v]:hover .ic{transform:scale(1.14)}
+.side button[data-v].on{background:linear-gradient(135deg,rgba(168,85,247,.32),rgba(124,58,237,.18));color:#fff;box-shadow:inset 0 0 0 1px rgba(196,181,253,.25),0 10px 26px -14px rgba(168,85,247,.9)}
+.side button[data-v].on::before{content:"";position:absolute;inset-inline-start:-12px;top:14px;bottom:14px;width:3px;border-radius:0 3px 3px 0;background:linear-gradient(#c084fc,#7c3aed)}
+.menu-btn{display:none}
+.save-s{display:none}
 .main{padding:28px clamp(16px,3vw,40px) 120px;min-width:0}
 .main h2{font:600 26px/1.2 Unbounded,sans-serif;margin:0 0 6px}
 .main .lead{color:var(--muted);margin:0 0 22px;font-size:14px;line-height:1.6;max-width:760px}
@@ -129,11 +150,32 @@ details.item > .body{padding:4px 14px 6px;border-top:1px solid var(--line)}
 
 @media (max-width:860px){
   .shell{grid-template-columns:1fr}
-  .side{position:sticky;top:61px;z-index:15;height:auto;display:flex;gap:4px;overflow-x:auto;padding:8px 10px;border-inline-end:0;border-bottom:1px solid var(--line);background:var(--bg)}
-  .side h6{display:none}
-  .side button{width:auto;white-space:nowrap;padding:8px 12px}
-  .top{padding:10px 14px;flex-wrap:wrap}
+  /* the drawer */
+  .side{position:fixed;inset:0;height:auto;z-index:60;pointer-events:none}
+  .side::before{content:"";position:absolute;inset:0;background:rgba(5,3,8,.6);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);opacity:0;transition:opacity .3s}
+  .side-in,.side:hover .side-in,.side:focus-within .side-in{width:min(300px,84vw);padding:12px 14px calc(16px + env(safe-area-inset-bottom));box-shadow:none;
+    transform:translateX(-104%);transition:transform .34s cubic-bezier(.2,.8,.2,1);border-start-end-radius:24px;border-end-end-radius:24px}
+  [dir=rtl] .side-in{transform:translateX(104%)}
+  .side.open{pointer-events:auto}
+  .side.open::before{opacity:1}
+  .side.open .side-in{transform:none;box-shadow:30px 0 80px -20px rgba(0,0,0,.9)}
+  .side-head{display:flex;align-items:center;gap:10px;padding:6px 6px 12px;margin-bottom:4px;border-bottom:1px solid var(--line)}
+  .side-head img{height:20px}
+  .side-head b{font:600 14px Unbounded,sans-serif;margin-inline-end:auto}
+  .side-close{width:36px;height:36px;border-radius:50%;border:1px solid var(--line2);background:rgba(168,85,247,.08);cursor:pointer;font-size:14px}
+  .side h6::before{opacity:0}
+  .side h6 .lb,.side button[data-v] .lb{opacity:1;transform:none}
+  .side button[data-v],.side-x{min-height:50px}
+  .side-foot{display:flex;flex-direction:column;gap:2px;margin-top:auto;padding-top:12px;border-top:1px solid var(--line)}
+  .side-foot .side-x[hidden]{display:none}
+  body.nav-open{overflow:hidden}
+  /* the top bar: menu, logo, status and Save — everything else lives in the menu */
+  .top{padding:10px 12px;gap:8px;flex-wrap:nowrap}
   .top .logo small{display:none}
+  .menu-btn{display:grid;place-items:center;flex:none;width:40px;height:40px;border-radius:12px;border:1px solid var(--line2);background:rgba(168,85,247,.10);cursor:pointer;color:var(--text)}
+  .menu-btn svg{width:22px;height:22px}
+  .top .hide-m{display:none}
+  .top .pill{white-space:nowrap}
   .bi{grid-template-columns:1fr}
   .txt{grid-template-columns:1fr}
   .txt code{padding:0}
@@ -359,3 +401,12 @@ body.is-live .main{padding:0;height:calc(100vh - 63px);overflow:hidden}
 .dash-mic:hover{background:#3b2160}
 .dash-mic.on{background:#ef4444;border-color:#fca5a5;animation:dashMic 1.2s infinite}
 @keyframes dashMic{0%{box-shadow:0 0 0 0 rgba(239,68,68,.6)}70%{box-shadow:0 0 0 10px rgba(239,68,68,0)}100%{box-shadow:0 0 0 0 rgba(239,68,68,0)}}
+
+/* v67 — small phones: a shorter top bar */
+@media (max-width:520px){
+  .top .logo .logo-t{display:none}
+  .save-l{display:none}
+  .save-s{display:inline}
+  .top .btn.primary{padding:0 14px}
+}
+@media (prefers-reduced-motion:reduce){.side-in,.side .ic,.side .lb{transition:none!important}}
