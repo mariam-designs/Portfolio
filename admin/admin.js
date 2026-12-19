@@ -32,7 +32,7 @@
   cfg.repo = cfg.repo || "mariam-designs/Portfolio";
   const STR = (window.I18N && window.I18N.strings) || { en: {}, ar: {} };
   const DEF = { site: clone(window.SITE || {}), content: clone(window.CONTENT || {}) };
-  let D = null, dirty = false, view = "social", sub = "grids", saving = false;
+  let D = null, dirty = false, view = "social", sub = "posts", saving = false;
   const previews = new Map();         // uploaded path → local preview url
   const demoFiles = new Map();
 
@@ -389,71 +389,111 @@
   const newSetBtn = (arr, label, make) => el("button", { class: "btn primary", type: "button", onclick: () => { arr.unshift(make()); markDirty(); render(); scrollTo({ top: 0, behavior: "smooth" }); } }, label);
   const dragTip = el("p", { class: "tip" }, "Tip: hold a picture and drag it to its place · click ↺ to swap a picture · drop files from your computer straight onto a set.");
 
+  // sets (grids, rows, carousels) shown under their client; drag reorders within a client
+  const byClientIdx = (arr) => { const m = new Map(); arr.forEach((x, i) => { const k = ((x && x.brand) || "").trim(); if (!m.has(k)) m.set(k, []); m.get(k).push(i); }); return [...m]; };
+  const clientHead = (name, n, what) => el("div", { class: "client-h" }, el("b", {}, name || "No client name yet"), el("span", {}, `${n} ${what}`));
+  const setCardsByClient = (arr, bodyFn, what) => byClientIdx(arr).map(([name, list]) => {
+    const box = el("div", { class: "sortlist" }, list.map((i) => setCard(arr, i, bodyFn)));
+    sortable(box, ".card", (a, b) => { const sub = list.map((i) => arr[i]); moveItem(sub, a, b); list.forEach((i, j) => (arr[i] = sub[j])); }, ".grip");
+    return el("section", { class: "client" }, clientHead(name, list.length, what), box);
+  });
+
   const SOCIAL = {
+    posts: { label: "Single posts", count: () => D.content.social.filter((s) => s.format !== "story").length, lead: "Single posts in Instagram’s portrait size, 1080 × 1350 (4:5). The 3 featured posts show on the home page; all posts show under their client in “View all”, 4 in a row.", draw: () => postsEditor(false) },
     grids: {
       label: "Grids", count: () => D.content.socialGrids.length,
-      lead: "A whole Instagram feed planned as one picture. Upload 6 or 9 posts at 1080 × 1350 (4:5) — they line up by file name (1, 2, 3…) — then drag to fine-tune.",
+      lead: "A whole Instagram feed planned as one picture. Upload 6 or 9 posts at 1080 × 1350 (4:5) — they line up by file name (1, 2, 3…) — then drag to fine-tune. Grids show under their client name.",
       draw: () => {
         const arr = D.content.socialGrids;
         return [el("div", { class: "toolbar" }, newSetBtn(arr, "+ New grid", () => ({ brand: "", tiles: [] }))), dragTip.cloneNode(true),
-          setCards(arr, (g) => gallery(g.tiles || (g.tiles = []), { cols3: true }))];
+          ...setCardsByClient(arr, (g) => gallery(g.tiles || (g.tiles = []), { cols3: true }), "grids")];
       },
     },
     rows: {
       label: "Rows", count: () => D.content.socialRows.length,
-      lead: "Three posts that read as one picture. Upload the 3 posts left to right at 1080 × 1350 (4:5) each — or one wide 3240 × 1350 image that gets split in 3.",
+      lead: "Three posts that read as one picture. Upload the 3 posts left to right at 1080 × 1350 (4:5) each — or one wide 3240 × 1350 image that gets split in 3. Rows show under their client name.",
       draw: () => {
         const arr = D.content.socialRows;
         return [el("div", { class: "toolbar" }, newSetBtn(arr, "+ New row", () => ({ brand: "", tiles: [] }))), dragTip.cloneNode(true),
-          setCards(arr, (r) => {
+          ...setCardsByClient(arr, (r) => {
             if (r.art || r.src) return el("div", {},
               el("div", { class: "f" }, el("span", { class: "lbl" }, "Wide image (split in 3 on the site)"),
                 imgPicker(() => ({ art: r.art, src: r.src }), (o) => { delete r.art; delete r.src; if (o && o.src) r.src = o.src; else r.tiles = r.tiles || []; }, { allowVideo: false })),
               el("button", { class: "btn small", type: "button", onclick: () => { delete r.art; delete r.src; r.tiles = []; markDirty(); render(); } }, "Use 3 separate images instead"));
             return gallery(r.tiles || (r.tiles = []), { cols3: true });
-          })];
+          }, "rows")];
       },
     },
-    posts: { label: "Single posts", count: () => D.content.social.filter((s) => s.format !== "story").length, lead: "Single posts in Instagram’s portrait size, 1080 × 1350 (4:5). The whole design shows, edges included.", draw: () => postsEditor(false) },
     carousels: {
       label: "Carousels", count: () => D.content.socialCarousels.length,
-      lead: "Swipeable posts. Upload the slides — they line up by file name — the first slide is the cover.",
+      lead: "Swipeable posts. Upload the slides — they line up by file name — the first slide is the cover. Carousels show under their client name.",
       draw: () => {
         const arr = D.content.socialCarousels;
         return [el("div", { class: "toolbar" }, newSetBtn(arr, "+ New carousel", () => ({ brand: "", slides: [] }))), dragTip.cloneNode(true),
-          setCards(arr, (c) => gallery(c.slides || (c.slides = []), { addLabel: "Add slides" }))];
+          ...setCardsByClient(arr, (c) => gallery(c.slides || (c.slides = []), { addLabel: "Add slides" }), "carousels")];
       },
     },
-    stories: { label: "Stories", count: () => D.content.social.filter((s) => s.format === "story").length, lead: "Vertical 9:16 stories.", draw: () => postsEditor(true) },
+    stories: { label: "Stories", count: () => D.content.social.filter((s) => s.format === "story").length, lead: "Vertical 9:16 stories, shown under their client name.", draw: () => postsEditor(true) },
+  };
+  // featured posts carry a rank (1–3) — the home page shows them in that order
+  const featList = () => D.content.social.filter((s) => s.format !== "story" && s.featured).sort((a, b) => (+a.featured || 1) - (+b.featured || 1));
+  const reRank = (list) => list.forEach((s, j) => (s.featured = j + 1));
+  const toggleFeat = (s) => {
+    const list = featList();
+    if (s.featured) { delete s.featured; reRank(featList()); }
+    else if (list.length >= 3) { toast("Only 3 posts can be featured — remove one first (★).", "bad"); return; }
+    else s.featured = list.length + 1;
+    markDirty(); render();
   };
   let newClient = "";
   const postsEditor = (story) => {
     const all = D.content.social, idx = all.map((s, i) => [s, i]).filter(([s]) => (s.format === "story") === story).map(([, i]) => i);
-    const cl = input(newClient, (x) => (newClient = x)); cl.placeholder = "Client name for the new uploads";
-    const addFiles = async (files) => {
+    const addFiles = async (files, brand, after) => {
       const paths = await uploadMany(files);
-      const items = paths.map((p) => ({ src: p, format: story ? "story" : "post", brand: newClient }));
-      const firstPos = idx.length ? idx[0] : all.length; all.splice(firstPos, 0, ...items); markDirty(); render();
+      const items = paths.map((p) => ({ src: p, format: story ? "story" : "post", brand: brand || "" }));
+      const pos = after != null ? after + 1 : idx.length ? idx[0] : all.length;
+      all.splice(pos, 0, ...items); markDirty(); render();
     };
-    const bar = el("div", { class: "toolbar" }, el("div", { class: "grow" }, cl),
-      el("button", { class: "btn primary", type: "button", onclick: async () => { const files = await pickFiles({ multiple: true }); if (files.length) addFiles(files); } }, story ? "+ Add stories" : "+ Add posts"));
-    const grid = el("div", { class: "postcards" });
-    idx.forEach((ai) => {
+    const card = (ai) => {
       const s = all[ai];
-      const card = el("div", { class: `postcard${story ? " story" : ""}`, title: "Hold the picture and drag to move" },
-        el("div", { class: "pthumb" }, thumb(s), el("button", { type: "button", class: "rep", title: "Replace this picture", onclick: (e) => { e.stopPropagation(); replaceIn(all, ai); } }, "↺ Replace")),
+      const c = el("div", { class: `postcard${story ? " story" : ""}${s.featured ? " is-feat" : ""}`, title: "Hold the picture and drag to move" },
+        el("div", { class: "pthumb" }, thumb(s),
+          el("button", { type: "button", class: "rep", title: "Replace this picture", onclick: (e) => { e.stopPropagation(); replaceIn(all, ai); } }, "↺ Replace"),
+          story ? null : el("button", { type: "button", class: `star${s.featured ? " on" : ""}`, title: s.featured ? "Remove from the home page" : "Feature on the home page", onclick: (e) => { e.stopPropagation(); toggleFeat(s); } }, s.featured ? `★ ${s.featured}` : "☆")),
         el("div", { class: "pb" },
           clientInput(s),
           el("div", { class: "row" },
             el("span", { class: "grow fmt" }, story ? "Story · 1080 × 1920" : "Post 4:5 · 1080 × 1350"),
             el("button", { class: "btn icon danger", type: "button", title: "Delete", onclick: () => { if (confirm("Delete this design?")) { all.splice(ai, 1); markDirty(); render(); } } }, "✕"))));
-      fileDrop(card, (files) => replaceIn(all, ai, files));
-      grid.append(card);
+      fileDrop(c, (files) => replaceIn(all, ai, files));
+      return c;
+    };
+    const out = [];
+    if (!story) {
+      const fl = featList(), fbox = el("div", { class: "postcards c4 feat-cards" }, fl.map((s) => card(all.indexOf(s))));
+      sortable(fbox, ".postcard", (a, b) => { moveItem(fl, a, b); reRank(fl); });
+      out.push(el("section", { class: "client feat" },
+        el("div", { class: "client-h" }, el("b", {}, "★ Featured on the home page"), el("span", {}, `${fl.length} / 3 · drag to change the order · ★ removes · ☆ on any post below adds it`)),
+        fl.length ? fbox : el("p", { class: "tip" }, "No featured posts yet — tap ☆ on a post below.")));
+    }
+    // a new client: type the name, then add the designs
+    const cl = input(newClient, (x) => (newClient = x)); cl.placeholder = "New client name";
+    out.push(el("div", { class: "toolbar" }, el("div", { class: "grow" }, cl),
+      el("button", { class: "btn primary", type: "button", onclick: async () => { const files = await pickFiles({ multiple: true }); if (files.length) addFiles(files, newClient); } }, story ? "+ Add stories for a new client" : "+ Add posts for a new client")));
+    out.push(el("p", { class: "tip" }, "Tip: change a client’s name once at the top of its group · hold a design and drag it to its place · ↺ swaps the picture · drop files on a client to add them there."));
+    // one group per client, 4 in a row — just like the site
+    const groups = new Map(); idx.forEach((i) => { const k = (all[i].brand || "").trim(); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(i); });
+    groups.forEach((list, name) => {
+      const nameIn = input(name, (x) => list.forEach((i) => (all[i].brand = x))); nameIn.placeholder = "Client name (shows on the website)";
+      const grid = el("div", { class: `postcards c4${story ? " story" : ""}` }, list.map(card));
+      sortable(grid, ".postcard", (a, b) => { const sub = list.map((i) => all[i]); moveItem(sub, a, b); list.forEach((i, j) => (all[i] = sub[j])); });
+      fileDrop(grid, (files) => addFiles(files, name, list[list.length - 1]));
+      out.push(el("section", { class: "client" },
+        el("div", { class: "client-h" }, el("div", { class: "grow" }, nameIn), el("span", {}, `${list.length} ${story ? "stories" : "posts"}`),
+          el("button", { class: "btn small", type: "button", onclick: async () => { const files = await pickFiles({ multiple: true }); if (files.length) addFiles(files, name, list[list.length - 1]); } }, story ? "+ Add stories" : "+ Add posts")),
+        grid));
     });
-    // reorder within this kind only (posts among posts, stories among stories)
-    sortable(grid, ".postcard", (a, b) => { const sub = idx.map((i) => all[i]); moveItem(sub, a, b); idx.forEach((i, j) => (all[i] = sub[j])); });
-    fileDrop(grid, addFiles);
-    return [bar, el("p", { class: "tip" }, "Tip: hold a design and drag it to its place · ↺ swaps the picture · drop files here to add them."), grid];
+    return out;
   };
 
   /* ---------------------------------------------------------- branding */
@@ -719,6 +759,9 @@
     D.content.clients = D.content.clients.map((c) => (typeof c === "string" ? { name: c, logo: "" } : { name: c.name || "", logo: c.logo || c.src || "" }));
     // every single post is 4:5 now (1080 × 1350)
     D.content.social.forEach((x) => { if (x && x.format === "square") x.format = "post"; });
+    // featured posts: the first 3 posts until some are picked
+    const posts = D.content.social.filter((x) => x && x.format !== "story");
+    if (!posts.some((x) => x.featured)) posts.slice(0, 3).forEach((x, j) => (x.featured = j + 1));
     D.content.print = D.content.print || {}; ["posters", "more"].forEach((k2) => { if (!Array.isArray(D.content.print[k2])) D.content.print[k2] = []; });
     shell();
   };

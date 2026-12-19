@@ -618,28 +618,26 @@
       </div>
       <figcaption><span>${esc(c.brand || "")}</span><span>${t("social.carousel")} · ${num(c.slides.length)} ${t("so.slides")}</span></figcaption>
     </figure>`;
-  // single posts show in the exact order they were arranged in the dashboard (no regrouping by brand)
+  // single posts and stories keep the dashboard order; the home page shows only the featured posts
   const singles = soc.filter((s) => s.format !== "story");
   const stories = soc.filter((s) => s.format === "story");
-  const soCount = { posts: singles.length + grids.length + rows.length, carousels: cars.length, stories: stories.length };
-  const soTotal = soCount.posts + soCount.carousels + soCount.stories;
-  const SO_TABS = ["posts", "carousels", "stories"].filter((k) => soCount[k]);
-  const soTabs = (cur) => `<div class="so-tabs" role="tablist">${SO_TABS.map((k) => `<button type="button" role="tab" class="so-tab${k === cur ? " on" : ""}" aria-selected="${k === cur}" data-so-tab="${k}">${t("so." + k)}<b>${pad2(soCount[k])}</b></button>`).join("")}</div>`;
-  const group = (title, n, html, more = "") => html ? `<section class="so-group"><h3 class="so-gh"><span>${title}</span><b>${pad2(n)}</b></h3>${html}${more}</section>` : "";
-  const SO_N = { grids: () => grids.length, rows: () => rows.length, posts: () => singles.length, carousels: () => cars.length, stories: () => stories.length };
-  const catMore = (k, full) => full ? "" : `<div class="so-gmore"><button class="so-view" type="button" data-so-cat="${k}"><span>${t("so.all." + k)}</span><b>${pad2(SO_N[k]())}</b><i>${ICON.arrow}</i></button></div>`;
-  // feed grids show in the exact order they were arranged in the dashboard
-  const gridsBlock = (full) => full
-    ? `<div class="so-grids">${grids.map((g) => igGrid(g)).join("")}</div>`
-    : `<div class="so-grids">${grids.slice(0, 3).map((g, i) => igGrid(g, i)).join("")}</div>`;
-  const soPanel = (k, full) => {
-    const cut = (list, n) => (full ? list : list.slice(0, n));
-    if (k === "carousels") return `<div class="so-cars">${cut(cars, 3).map(carousel).join("")}</div>${catMore("carousels", full)}`;
-    if (k === "stories") return `<div class="so-stories">${cut(stories, 4).map((s) => socItem(s)).join("")}</div>${catMore("stories", full)}`;
-    const sp = cut(singles, 3), gr = cut(grids, 3), rw = cut(rows, 3);
-    return (gr.length ? group(t("so.gridsT"), grids.length, gridsBlock(full), catMore("grids", full)).replace("<section class=\"so-group\"", "<section class=\"so-group\" data-grp=\"grids\"") : "")
-      + group(t("so.rowsT"), rows.length, rw.length ? `<div class="so-grids so-rowsl">${rw.map(igRow).join("")}</div>` : "", catMore("rows", full)).replace("<section class=\"so-group\"", "<section class=\"so-group\" data-grp=\"rows\"")
-      + group(t("so.singleT"), singles.length, sp.length ? `<div class="so-posts">${sp.map(igPost).join("")}</div>` : "", catMore("posts", full)).replace("<section class=\"so-group\"", "<section class=\"so-group\" data-grp=\"posts\"");
+  const featured = (() => { const f = singles.filter((s) => s.featured).sort((a, b) => (+a.featured || 1) - (+b.featured || 1)); return (f.length ? f : singles).slice(0, 3); })();
+  // the full gallery: single posts · grids · rows · carousels · stories, each grouped by client
+  const SO_LIST = { posts: singles, grids, rows, carousels: cars, stories };
+  const SO_LABEL = { posts: "so.single", grids: "so.grids", rows: "so.rows", carousels: "so.carousels", stories: "so.stories" };
+  const SO_TABS = Object.keys(SO_LIST).filter((k) => SO_LIST[k].length);
+  const soTotal = SO_TABS.reduce((n, k) => n + SO_LIST[k].length, 0);
+  const soTabs = (cur) => `<div class="so-tabs so-tabs--5" role="tablist">${SO_TABS.map((k) => `<button type="button" role="tab" class="so-tab${k === cur ? " on" : ""}" aria-selected="${k === cur}" data-so-tab="${k}">${t(SO_LABEL[k])}<b>${pad2(SO_LIST[k].length)}</b></button>`).join("")}</div>`;
+  // clients in the order they first appear in the dashboard; each keeps its items' order
+  const byClient = (list) => { const m = new Map(); list.forEach((x, i) => { const k = (x.brand || "").trim(); if (!m.has(k)) m.set(k, []); m.get(k).push([x, i]); }); return [...m]; };
+  const clientGroups = (list, cls, item) => byClient(list).map(([name, xs]) =>
+    `<section class="so-group so-client"><h3 class="so-gh"><span>${esc(name || t("so.other"))}</span><b>${pad2(xs.length)}</b></h3><div class="${cls}">${xs.map(([x, i]) => item(x, i)).join("")}</div></section>`).join("");
+  const soPanel = (k) => {
+    if (k === "grids") return clientGroups(grids, "so-grids", (g) => igGrid(g));
+    if (k === "rows") return clientGroups(rows, "so-grids so-rowsl", (r) => igRow(r));
+    if (k === "carousels") return clientGroups(cars, "so-cars", (c, i) => carousel(c, i));
+    if (k === "stories") return clientGroups(stories, "so-stories", (s) => socItem(s));
+    return clientGroups(singles, "so-posts", (s) => igPost(s));
   };
   // carousels: arrows, dots and counter follow the swipe
   const wireCars = (root) => $$(".car-view", root).forEach((v) => {
@@ -661,41 +659,28 @@
     };
     requestAnimationFrame(f);
   });
-  const soSwitch = (root, k, full) => {
+  const soSwitch = (root, k) => {
     root.querySelectorAll("[data-so-tab]").forEach((b) => { const on = b.dataset.soTab === k; b.classList.toggle("on", on); b.setAttribute("aria-selected", on); });
     const panel = root.querySelector("[data-so-panel]");
     panel.classList.add("swap");
-    setTimeout(() => { panel.innerHTML = soPanel(k, full); panel.dataset.k = k; panel.classList.remove("swap"); wireCars(panel); }, reduce ? 0 : 220);
+    setTimeout(() => { panel.innerHTML = soPanel(k); panel.dataset.k = k; panel.classList.remove("swap"); wireCars(panel); }, reduce ? 0 : 220);
   };
-  let soCur = SO_TABS[0] || "posts";
   const soHome = $("[data-social]");
   soHome.innerHTML = `
-    <div data-reveal>${soTabs(soCur)}</div>
-    <div class="so-panel" data-so-panel data-k="${soCur}">${soPanel(soCur)}</div>
+    ${featured.length ? `<h3 class="so-gh so-feat-h" data-reveal><span>${t("so.featured")}</span></h3>
+    <div class="so-posts so-feat">${featured.map(igPost).join("")}</div>` : ""}
     <div class="so-more" data-reveal><button class="so-all-btn" type="button" data-all><span class="so-all-ic">${ICON.grid}</span><span>${t("social.all")}</span><b>${pad2(soTotal)}</b><i>${ICON.arrow}</i></button></div>`;
-  wireCars(soHome);
-  soHome.addEventListener("click", (e) => {
-    const b = e.target.closest("[data-so-tab]"); if (!b || b.dataset.soTab === soCur) return;
-    soCur = b.dataset.soTab; soSwitch(soHome, soCur, false);
-  });
-  // the full gallery — opens on Posts, or straight on the part you asked for
-  const openAll = async (tab = "posts", part = "") => {
+  // the full gallery — opens on Single posts
+  const openAll = async (tab = SO_TABS[0] || "posts") => {
     await showSheet([0], 0, () => `
     <article class="sh sh-social">
       <header class="sh-head"><p class="label sh-kicker">${pad2(soTotal)} ${t("sheet.items")}</p><h2 class="sh-title" id="sheet-t" data-split>${t("social.allT")}</h2></header>
       ${soTabs(tab)}
-      <div class="so-panel" data-so-panel data-k="${tab}">${soPanel(tab, true)}</div>
+      <div class="so-panel" data-so-panel data-k="${tab}">${soPanel(tab)}</div>
     </article>`, t("sec.social"));
     wireCars(sBody); sheet.scrollTop = 0; sBody.scrollTop = 0;
-    const el = part && $(`[data-grp="${part}"]`, sBody);
-    if (el) setTimeout(() => el.scrollIntoView({ block: "start", behavior: reduce ? "auto" : "smooth" }), 450);
   };
   $("[data-all]").addEventListener("click", () => openAll());
-  document.addEventListener("click", (e) => {
-    const b = e.target.closest("[data-so-cat]"); if (!b) return;
-    const k = b.dataset.soCat;
-    if (k === "carousels" || k === "stories") openAll(k); else openAll("posts", k);
-  });
   const openCar = (i) => showSheet(cars, i, (c) => `
     <article class="sh sh-car">
       <header class="sh-head"><p class="label sh-kicker">${t("social.carousel")} · ${num(c.slides.length)} ${t("so.slides")}</p><h2 class="sh-title" id="sheet-t" data-split>${esc(c.brand || "")}</h2></header>

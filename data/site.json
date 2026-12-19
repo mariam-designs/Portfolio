@@ -1244,12 +1244,14 @@
       {
         "format": "post",
         "brand": "Samra Chocolate",
-        "src": "images/2026-12/hamasat-55-17-h2dwb.jpg"
+        "src": "images/2026-12/hamasat-55-17-h2dwb.jpg",
+        "featured": 1
       },
       {
         "format": "post",
         "brand": "Hayl Coffee",
-        "src": "images/2026-12/grill-chicken-tikka-25-2l7w4.jpg"
+        "src": "images/2026-12/grill-chicken-tikka-25-2l7w4.jpg",
+        "featured": 2
       },
       {
         "src": "images/2026-12/artboard-1-copy-1-aly42.jpg",
@@ -1349,7 +1351,8 @@
       {
         "format": "post",
         "brand": "Atlas Travel",
-        "src": "images/2026-12/artboard-4-copy-8pegb.png"
+        "src": "images/2026-12/artboard-4-copy-8pegb.png",
+        "featured": 3
       },
       {
         "format": "post",
