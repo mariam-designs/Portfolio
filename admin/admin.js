@@ -384,7 +384,13 @@
   /* ---------------------------------------------------------- draft */
   let onDirty = null;                 // the live preview listens for changes
   const markDirty = () => { dirty = true; updatePill(); if (onDirty) onDirty(); };
-  const updatePill = () => { const p = $("#pill"); if (!p) return; p.className = `pill${DEMO ? " demo" : dirty ? " dirty" : ""}`; p.textContent = DEMO ? (dirty ? "Demo · not saved" : "Demo mode") : dirty ? "Unsaved changes" : "All saved"; };
+  const updatePill = () => {
+    const p = $("#pill"), bar = $("#savebar"); if (!p) return;
+    p.textContent = DEMO ? "Demo · changes are not saved" : "You have unsaved changes";
+    if (bar) { const show = dirty || saving; if (show && bar.hidden) { bar.hidden = false; requestAnimationFrame(() => bar.classList.add("in")); } else if (!show) { bar.classList.remove("in"); bar.hidden = true; } }
+  };
+  // Ctrl+S / ⌘S = Save & publish
+  addEventListener("keydown", (e) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s" && $("#save")) { e.preventDefault(); if (dirty && !saving) save(); } });
   addEventListener("beforeunload", (e) => { if (dirty && !DEMO) { e.preventDefault(); e.returnValue = ""; } });
 
   const cleanText = () => {
@@ -404,7 +410,7 @@
       toast(DEMO ? "Demo: this would be published now (nothing was saved)" : "Published ✓ — your site updates in about a minute", "ok", 6000);
     } catch (e) {
       toast(e.status === 401 || e.status === 403 ? "Your access key can’t write to the repository — sign in again" : `Could not publish: ${e.msg || e.message}`, "bad", 8000);
-    } finally { saving = false; if (b) { b.disabled = false; b.innerHTML = '<span class="save-l">Save &amp; publish</span><span class="save-s">Save</span>'; } }
+    } finally { saving = false; if (b) { b.disabled = false; b.innerHTML = '<span class="save-l">Save &amp; publish</span><span class="save-s">Save</span>'; } updatePill(); }
   };
 
   /* ---------------------------------------------------------- labels */
@@ -1186,21 +1192,22 @@
   const shell = () => {
     const go = (v) => { drawer(false); view = v.k; if (v.k === "branding") brandOpen = -1; render(true); };
     const foot = (ic, label, props) => el(props.href ? "a" : "button", { class: "side-x", type: props.href ? null : "button", ...props }, svgI(FOOT_IC[ic]), el("span", { class: "lb" }, label));
+    const demoTag = () => (DEMO ? el("span", { class: "demo-tag" }, "Demo") : null);
     $("#app").replaceChildren(
+      // phone only: a slim bar with the menu (on a laptop everything lives in the side menu)
       el("header", { class: "top" },
         el("button", { class: "menu-btn", type: "button", "aria-label": "Menu", "aria-expanded": "false", onclick: () => drawer(true), html: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg>' }),
-        el("div", { class: "logo" }, el("img", { src: "../assets/img/logo.svg", alt: "" }), el("span", { class: "logo-t" }, "Dashboard"), el("small", {}, cfg.repo)),
-        el("span", { id: "pill", class: "pill" }),
-        el("span", { id: "trpill", class: "pill tr", hidden: true }),
-        el("button", { id: "trbtn", class: "btn hide-m", "data-tr": "", type: "button", title: "Automatic English ⇄ Arabic translation", onclick: () => aiSettings() }, aiKey() ? "⇄ Translation ✓" : "⇄ Translation"),
-        el("button", { id: "installbtn", class: "btn hide-m", "data-install": "", type: "button", hidden: true, title: "Install the dashboard as an app", onclick: () => installApp() }, "⬇ Install app"),
-        el("a", { class: "btn hide-m", href: "../", target: "_blank", rel: "noopener" }, "View site ↗"),
-        el("button", { id: "save", class: "btn primary", type: "button", onclick: save }, el("span", { class: "save-l" }, "Save & publish"), el("span", { class: "save-s" }, "Save")),
-        DEMO ? null : el("button", { class: "btn hide-m", type: "button", onclick: signOut }, "Sign out")),
+        el("div", { class: "logo" }, el("img", { src: "../assets/img/logo.svg", alt: "" }), el("span", { class: "logo-t" }, "Dashboard"), demoTag())),
+      // Save & publish shows up only when there is something to save
+      el("div", { id: "savebar", class: "savebar", hidden: true, role: "status", "aria-live": "polite" },
+        el("span", { class: "sb-dot", "aria-hidden": "true" }),
+        el("span", { id: "pill", class: "sb-t" }),
+        el("button", { id: "save", class: "btn primary", type: "button", title: "Save & publish (Ctrl+S)", onclick: save }, el("span", { class: "save-l" }, "Save & publish"), el("span", { class: "save-s" }, "Save"))),
+      el("span", { id: "trpill", class: "pill tr", hidden: true }),
       el("div", { class: "shell" },
         el("nav", { class: "side", "aria-label": "Sections", onclick: (e) => { if (e.target.classList.contains("side")) drawer(false); } },
           el("div", { class: "side-in" },
-            el("div", { class: "side-head" }, el("img", { src: "../assets/img/logo.svg", alt: "" }), el("b", {}, "Dashboard"), el("button", { class: "side-close", type: "button", "aria-label": "Close menu", onclick: () => drawer(false) }, "✕")),
+            el("div", { class: "side-head" }, el("span", { class: "ic sh-logo" }, el("img", { src: "../assets/img/logo.svg", alt: "" })), el("span", { class: "lb" }, el("b", {}, "Dashboard"), demoTag()), el("button", { class: "side-close", type: "button", "aria-label": "Close menu", onclick: () => drawer(false) }, "✕")),
             VIEWS.map((v) => v.h ? el("h6", {}, el("span", { class: "lb" }, v.h)) : el("button", { type: "button", "data-v": v.k, title: v.label, onclick: () => go(v) }, NAV_IC[v.k] ? svgI(NAV_IC[v.k]) : el("span", { class: "ic" }, v.ic), el("span", { class: "lb" }, v.label))),
             el("div", { class: "side-foot" },
               foot("tr", aiKey() ? "Translation ✓" : "Translation", { "data-tr": "", onclick: () => { drawer(false); aiSettings(); } }),

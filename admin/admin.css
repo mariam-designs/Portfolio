@@ -43,8 +43,8 @@ a{color:#d8b4fe}
 .pill.dirty{background:rgba(251,191,36,.12);color:var(--warn)}
 .pill.demo{background:rgba(168,85,247,.15);color:#e9d5ff}
 /* side menu — laptop: a rail of big icons that opens with the names on hover; phone: a drawer (see the phone rules) */
-.shell{display:grid;grid-template-columns:84px minmax(0,1fr);min-height:calc(100vh - 63px)}
-.side{position:sticky;top:63px;height:calc(100vh - 63px);z-index:25}
+.shell{display:grid;grid-template-columns:84px minmax(0,1fr);min-height:calc(100vh - var(--top))}
+.side{position:sticky;top:var(--top);height:calc(100vh - var(--top));z-index:25}
 .side-in{position:absolute;inset-block:0;inset-inline-start:0;width:84px;display:flex;flex-direction:column;gap:4px;padding:14px 12px;overflow:hidden auto;scrollbar-width:none;
   background:linear-gradient(180deg,rgba(18,12,26,.97),rgba(11,7,17,.97));border-inline-end:1px solid var(--line);
   transition:width .32s cubic-bezier(.2,.8,.2,1),box-shadow .32s}
@@ -315,7 +315,7 @@ body.dragging,body.dragging *{cursor:grabbing!important;user-select:none}
 .postcard.is-feat{box-shadow:0 0 0 2px rgba(250,204,21,.6)}
 
 /* ===================== v64 · Live preview — the real site with edit buttons ===================== */
-body.is-live .main{padding:0;height:calc(100vh - 63px);overflow:hidden}
+body.is-live .main{padding:0;height:calc(100vh - var(--top));overflow:hidden}
 .live{display:flex;flex-direction:column;height:100%}
 .lv-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 16px;border-bottom:1px solid var(--line)}
 .lv-bar .grow{flex:1;min-width:220px;display:flex;flex-direction:column;gap:2px}
@@ -338,7 +338,7 @@ body.is-live .main{padding:0;height:calc(100vh - 63px);overflow:hidden}
 .lv-side .btn{margin:0 6px 8px 0}
 .lv-side .tip{margin:8px 0 0}
 @media (max-width:860px){
-  body.is-live .main{height:auto;min-height:calc(100vh - 110px);overflow:visible}
+  body.is-live .main{height:auto;min-height:calc(100vh - var(--top));overflow:visible}
   .lv-body{flex-direction:column}
   .lv-stage{min-height:78vh}
   .lv-side.open{width:auto;border-inline-start:0;border-top:1px solid var(--line)}
@@ -410,3 +410,49 @@ body.is-live .main{padding:0;height:calc(100vh - 63px);overflow:hidden}
   .top .btn.primary{padding:0 14px}
 }
 @media (prefers-reduced-motion:reduce){.side-in,.side .ic,.side .lb{transition:none!important}}
+
+/* v68 — no top bar on a laptop: logo, tools and sign-out live in the side menu; Save floats in only when needed */
+:root{--top:0px}
+.top{display:none}
+.side .side-head{display:flex;align-items:center;gap:16px;min-height:54px;padding:0 16px;margin-bottom:6px;white-space:nowrap}
+.side .side-head .sh-logo img{width:30px;height:auto}
+.side .side-head .lb{display:flex;align-items:center;gap:8px;opacity:0;transition:opacity .2s}
+.side .side-head b{font:600 14px Unbounded,sans-serif}
+.side:hover .side-head .lb,.side:focus-within .side-head .lb{opacity:1;transition-delay:.06s}
+.side .side-close{display:none}
+.demo-tag{font:700 9.5px Manrope,sans-serif;letter-spacing:.14em;text-transform:uppercase;padding:3px 7px;border-radius:999px;background:rgba(168,85,247,.2);color:#e9d5ff}
+.side .side-foot{display:flex;flex-direction:column;gap:2px;margin-top:auto;padding-top:10px;border-top:1px solid var(--line)}
+.side-foot .side-x[hidden]{display:none}
+.side-x .lb{opacity:0;transition:opacity .2s}
+.side:hover .side-x .lb,.side:focus-within .side-x .lb{opacity:1;transition-delay:.06s}
+.side-x:hover .ic{transform:scale(1.14)}
+.side-x .ic svg{width:24px;height:24px}
+
+/* the floating save bar */
+.savebar{position:fixed;z-index:70;bottom:22px;left:calc(84px + (100vw - 84px) / 2);transform:translate(-50%,20px);opacity:0;
+  display:flex;align-items:center;gap:12px;padding:8px 8px 8px 18px;border-radius:999px;
+  background:linear-gradient(180deg,rgba(32,20,46,.96),rgba(18,12,26,.96));border:1px solid rgba(196,181,253,.28);
+  box-shadow:0 22px 60px -18px rgba(0,0,0,.9),0 0 0 6px rgba(168,85,247,.06);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  transition:opacity .25s,transform .3s cubic-bezier(.2,.8,.2,1)}
+.savebar[hidden]{display:none}
+.savebar.in{opacity:1;transform:translate(-50%,0)}
+.sb-dot{width:8px;height:8px;border-radius:50%;background:var(--warn);box-shadow:0 0 0 4px rgba(251,191,36,.15);flex:none}
+.sb-t{font-size:13px;font-weight:600;color:var(--text);white-space:nowrap}
+.savebar .btn.primary{height:36px}
+#trpill{position:fixed;z-index:70;top:14px;inset-inline-end:18px}
+#trpill[hidden]{display:none}
+
+@media (max-width:860px){
+  :root{--top:61px}
+  .top{display:flex}
+  .top .logo{margin-inline-end:auto}
+  .top .logo .demo-tag{margin-inline-start:2px}
+  .side .side-head{padding:6px 6px 12px;min-height:0;border-bottom:1px solid var(--line);margin-bottom:4px}
+  .side .side-head .lb{opacity:1;margin-inline-end:auto}
+  .side .side-close{display:grid;place-items:center}
+  .side .side-head .sh-logo img{width:26px}
+  .side-x .lb{opacity:1}
+  .savebar{left:50%;bottom:calc(14px + env(safe-area-inset-bottom));max-width:calc(100vw - 20px);padding-inline-start:14px}
+  .sb-t{white-space:normal;font-size:12px;line-height:1.3}
+  #trpill{top:auto;bottom:calc(76px + env(safe-area-inset-bottom));inset-inline-end:12px}
+}
