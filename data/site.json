@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-19T14:41:56.818Z",
+  "updated": "2026-12-19T14:42:53.321Z",
   "site": {
     "name": {
       "en": "Mariam Mustafa",
@@ -1542,17 +1542,7 @@
       },
       {
         "brand": "Hayl Coffee",
-        "tiles": [
-          {
-            "src": "images/2026-12/artboard-1-copy-5-4-q5wck.png"
-          },
-          {
-            "src": "images/2026-12/artboard-1-copy-4-2-jn8vx.png"
-          },
-          {
-            "src": "images/2026-12/artboard-1-copy-3-2-mo87x.png"
-          }
-        ]
+        "tiles": []
       },
       {
         "brand": "Samra Chocolate",
