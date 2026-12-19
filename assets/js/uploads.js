@@ -10,7 +10,7 @@
    draft sent by the dashboard instead, and loads the edit buttons.
    ===================================================================== */
 (() => {
-  const V = "20261219b";
+  const V = "20261219c";
   const EDIT = /[?&]edit=1/.test(location.search) && window.parent !== window;
   let started = false;
   const start = () => {

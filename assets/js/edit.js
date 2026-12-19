@@ -32,6 +32,13 @@
     .mm-gh .mm-b{height:26px;font-size:11px;letter-spacing:0;text-transform:none}
     .mm-plate{display:flex;justify-content:center;margin:10px 0 0}
     .mm-txt{position:fixed;z-index:2147483000;display:none}
+    .mm-edit #hero,.mm-edit .sec,.mm-edit [data-open],.mm-edit [data-open-all],.mm-edit [data-pi],.mm-edit [data-cmi],.mm-edit article[data-bi]{position:relative}
+    .mm-sec{top:14px;inset-inline-end:clamp(14px,4vw,48px);z-index:45}
+    #hero > .mm-sec{top:auto;bottom:90px}
+    .mm-sec .mm-b{height:34px;padding:0 14px;font-size:12.5px;box-shadow:0 0 0 2px rgba(168,85,247,.55),0 8px 22px -8px rgba(0,0,0,.7)}
+    .mm-sec .mm-b.add{box-shadow:0 8px 22px -8px rgba(0,0,0,.7)}
+    .mm-top{top:16px;inset-inline-end:auto;inset-inline-start:16px;position:sticky;display:inline-flex;margin:0 0 -40px}
+    [data-cmi] > .mm-bar{top:-14px}
     .mm-hl{outline:2px dashed rgba(250,204,21,.9)!important;outline-offset:4px;border-radius:6px}
   ` }));
 
@@ -81,6 +88,29 @@
       w.append(btn(L("＋ New client", "＋ كلاينت جديد"), "", "group-new", { kind }, "add"));
       panel.prepend(w);
     }
+    // whole sections: one button that opens the full editor of that part
+    [["hero", [["✎ Home cards", "✎ كروت الواجهة", "home"]]],
+     ["about", [["✎ About & contact", "✎ نبذة وتواصل", "about"]]],
+     ["branding", [["✎ All branding", "✎ كل البراندنج", "branding"], ["＋ New brand", "＋ براند جديد", "brand-new"]]],
+     ["print", [["✎ Print", "✎ الطباعة", "print"]]],
+     ["campaigns", [["✎ Campaigns", "✎ الحملات", "campaigns"], ["＋ New campaign", "＋ حملة جديدة", "camp-new"]]],
+     ["contact", [["✎ Contact details", "✎ بيانات التواصل", "about"]]],
+    ].forEach(([id, list]) => {
+      const s = document.getElementById(id); if (!s) return;
+      bar(s, list.map(([en, ar, k]) => /-new$/.test(k) ? btn(L(en, ar), "", k, {}, "add") : btn(L(en, ar), "", "sec", { k })), "mm-sec mm-bar");
+    });
+    // brands: the cards and an open brand
+    document.querySelectorAll("[data-open],[data-open-all]").forEach((b) => {
+      const i = +(b.dataset.open ?? b.dataset.openAll); if (isNaN(i)) return;
+      bar(b, [btn(L("✎ Edit", "✎ تعديل"), "", "brand-edit", { i })]);
+    });
+    document.querySelectorAll("article[data-bi]").forEach((a) => { const i = +a.dataset.bi; if (i >= 0) bar(a, [btn(L("✎ Edit this brand", "✎ تعديل هالبراند"), "", "brand-edit", { i })], "mm-bar mm-top"); });
+    // print and campaigns
+    document.querySelectorAll("[data-pi]").forEach((f) => {
+      const [list, i] = f.dataset.pi.split(":");
+      bar(f, [btn("✎", L("Edit", "تعديل"), "print-edit", { list, i: +i }), btn("✕", L("Delete", "حذف"), "print-del", { list, i: +i }, "del")]);
+    });
+    document.querySelectorAll("[data-cmi]").forEach((c) => bar(c, [btn(L("✎ Edit campaign", "✎ تعديل الحملة"), "", "camp-edit", { i: +c.dataset.cmi }), btn("✕", L("Delete", "حذف"), "camp-del", { i: +c.dataset.cmi }, "del")]));
     // featured posts on the home page
     const fh = document.querySelector("#social .so-feat-h");
     if (fh && !fh.querySelector(".mm-gh")) { const w = document.createElement("span"); w.className = "mm-gh"; w.append(btn(L("☆ Choose featured", "☆ اختيار المميّز"), L("Open all posts and tap ☆", "افتحي كل البوستات واضغطي ☆"), () => window.__mmOpenAll && window.__mmOpenAll("posts"))); fh.append(w); }
@@ -108,8 +138,10 @@
     if (m.type === "mm-open-all" && window.__mmOpenAll) window.__mmOpenAll(m.tab || "posts");
     if (m.type === "mm-reload") {
       const sheet = document.querySelector("[data-sheet]"), body = document.querySelector("[data-sheet-body]"), p = document.querySelector(".sh-social [data-so-panel]");
-      const open = sheet && sheet.classList.contains("open") && p;
-      try { sessionStorage.setItem("mm-edit-state", JSON.stringify({ y: scrollY, tab: open ? p.dataset.k : "", sy: open ? body.scrollTop : 0 })); } catch (_) {}
+      const isOpen = sheet && sheet.classList.contains("open"), bi = isOpen && document.querySelector("[data-sheet-body] article[data-bi]");
+      const other = !isOpen ? "" : bi ? `b:${bi.dataset.bi}` : document.querySelector("[data-sheet-body] .sh-print") ? "print" : document.querySelector("[data-sheet-body] .br-all") ? "brands" : "";
+      const open = isOpen && p;
+      try { sessionStorage.setItem("mm-edit-state", JSON.stringify({ y: scrollY, tab: open ? p.dataset.k : "", other, sy: isOpen ? body.scrollTop : 0 })); } catch (_) {}
       location.reload();
     }
   });
@@ -119,8 +151,19 @@
   const ready = () => document.body.classList.contains("is-ready") && !document.querySelector(".loader");
   const restore = async () => {
     if (!st) return;
-    if (st.tab && window.__mmOpenAll) { await window.__mmOpenAll(st.tab); const b = document.querySelector("[data-sheet-body]"); setTimeout(() => { if (b) b.scrollTop = st.sy; }, 80); }
-    else window.scrollTo({ top: st.y, behavior: "instant" });
+    window.scrollTo({ top: st.y, behavior: "instant" });
+    const pause = (ms) => new Promise((r) => setTimeout(r, ms)), q = (s) => document.querySelector(s);
+    const body = () => { const b = q("[data-sheet-body]"); setTimeout(() => { if (b) b.scrollTop = st.sy; }, 120); };
+    if (st.tab && window.__mmOpenAll) { await window.__mmOpenAll(st.tab); body(); return; }
+    const o = st.other || "";
+    if (o === "print" && q("[data-print-all]")) { q("[data-print-all]").click(); await pause(400); body(); }
+    else if (o === "brands" && q("[data-all-brands]")) { q("[data-all-brands]").click(); await pause(400); body(); }
+    else if (o.startsWith("b:")) {
+      const i = o.slice(2), home = q(`#branding [data-open="${i}"]`);
+      if (home) home.click();
+      else if (q("[data-all-brands]")) { q("[data-all-brands]").click(); await pause(700); const c = q(`[data-open-all="${i}"]`); if (c) c.click(); }
+      await pause(500); body();
+    }
   };
   const wait = setInterval(() => { if (!ready()) return; clearInterval(wait); restore(); decorate(); send("loaded"); }, 120);
 

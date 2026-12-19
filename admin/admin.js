@@ -684,11 +684,13 @@
     // the side panel
     const drawPanel = () => {
       if (!side) return;
+      const y = side.scrollTop;
       side.classList.toggle("open", !!panelFn);
       side.replaceChildren(...(panelFn ? panelFn().flat(9).filter(Boolean) : []));
+      side.scrollTop = y;
     };
-    const open = (title, body, { q = false } = {}) => {
-      quiet = q;
+    const open = (title, body, { q = false, wide = false } = {}) => {
+      quiet = q; side.classList.toggle("wide", wide); side.scrollTop = 0;
       panelFn = () => [el("div", { class: "lp-head" }, el("b", {}, title), el("button", { class: "btn small", type: "button", onclick: close }, "Done ✓")), body()];
       drawPanel();
     };
@@ -767,6 +769,30 @@
             note("Words like <em>this</em> show in the accent style — keep the <em></em> around them."),
             el("button", { class: "btn small", type: "button", onclick: () => { delete D.text.en[key]; delete D.text.ar[key]; markDirty(); send(); drawPanel(); } }, "Back to the original text")];
         }, { q: true });
+      },
+      // phase 2: whole sections open their full editor in a wide panel; the preview follows as you edit
+      sec: ({ k }) => {
+        if (!DRAW[k]) return;
+        if (k === "branding") brandOpen = -1;
+        const label = (VIEWS.find((v) => v.k === k) || {}).label || "Edit";
+        open(label, () => DRAW[k]().flat(9).filter((n) => n && n.tagName !== "H2"), { wide: true });
+      },
+      "brand-edit": ({ i }) => { if (!D.content.branding[i]) return; brandOpen = i; open("Brand", () => DRAW.branding(), { wide: true }); },
+      "brand-new": () => { D.content.branding.unshift(newBrand()); markDirty(); ACT["brand-edit"]({ i: 0 }); },
+      "print-edit": ({ list, i }) => open("Print", () => {
+        const arr = D.content.print[list]; if (!arr || !arr[i]) return [note("This one was deleted.")];
+        return [itemBody(arr, i), el("button", { class: "btn danger", type: "button", style: "margin-top:14px", onclick: () => { if (confirm("Delete it?")) { arr.splice(i, 1); markDirty(); close(); render(); } } }, "Delete")];
+      }, { q: true }),
+      "print-del": ({ list, i }) => { const arr = D.content.print[list]; if (arr && arr[i] && confirm("Delete it?")) { arr.splice(i, 1); markDirty(); render(); } },
+      "camp-edit": ({ i }) => open("Campaign", () => {
+        const arr = D.content.campaigns; if (!arr[i]) return [note("This campaign was deleted.")];
+        return [itemBody(arr, i), el("button", { class: "btn danger", type: "button", style: "margin-top:14px", onclick: () => { if (confirm("Delete this campaign?")) { arr.splice(i, 1); markDirty(); close(); render(); } } }, "Delete campaign")];
+      }, { wide: true }),
+      "camp-del": ({ i }) => { const arr = D.content.campaigns; if (arr[i] && confirm("Delete this campaign?")) { arr.splice(i, 1); markDirty(); render(); } },
+      "camp-new": () => {
+        const arr = D.content.campaigns, t = arr.length ? blankLike(arr[arr.length - 1]) : { name: "", client: "", year: "", idea: { en: "", ar: "" }, deliverables: { en: "", ar: "" }, main: { src: "" }, more: [] };
+        if (t && typeof t === "object") { if ("year" in t) t.year = new Date().getFullYear(); if ("sample" in t) t.sample = false; }
+        arr.push(t); markDirty(); ACT["camp-edit"]({ i: arr.length - 1 }); render();
       },
       loaded: () => {},
     };

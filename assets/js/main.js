@@ -508,7 +508,7 @@
     const arF = fonts.filter((f) => f.script === "ar"), enF = fonts.filter((f) => f.script !== "ar");
     setTimeout(bcAnimate, 40);
     return `
-    <article class="sh bc" style="--brand:${b.accent}">
+    <article class="sh bc" style="--brand:${b.accent}" data-bi="${brands.indexOf(b)}">
       <header class="bc-hero" data-a="rise">
         <h2 class="bc-title" id="sheet-t">${lv ? bcLogo({ ...lv, color: lv.titleColor || b.accent }, "bc-title-logo", false, b.name) : esc(b.name)}</h2>
         ${has(b.words) ? bcPlain(b.words, "bc-words") : ""}
@@ -531,7 +531,7 @@
   $("[data-branding]").innerHTML = `<div class="teasers">${brands.slice(0, 3).map((b, i) => teaserCard(b, i, t("brand.kind"), t("brand.view"), brandMeta(b))).join("")}</div>
     ${brands.length > 3 ? `<div class="so-more" data-reveal><button class="so-all-btn" type="button" data-all-brands><span class="so-all-ic">${ICON.grid}</span><span>${t("brand.all")}</span><b>${pad2(brands.length)}</b><i>${ICON.arrow}</i></button></div>` : ""}`;
   const brandSheet = (b) => b.layout === "case" ? brandCase(b) : `
-    <article class="sh" style="--brand:${b.accent}">
+    <article class="sh" style="--brand:${b.accent}" data-bi="${brands.indexOf(b)}">
       <header class="sh-head">
         <p class="label sh-kicker">${esc(brandMeta(b))}</p>
         <h2 class="sh-title" id="sheet-t" data-split>${esc(b.name)}</h2>
@@ -714,8 +714,8 @@
 
   /* ======================= PRINT ======================= */
   const pr = C.print || {};
-  const posterHtml = (p, i) => `<figure class="poster" data-reveal style="--i:${i}"><span class="pin" aria-hidden="true"></span>${media(p, { ar: "600/850" })}<figcaption><b>${esc(tv(p.label))}</b><span>${esc(p.name)}</span></figcaption></figure>`;
-  const wideHtml = (p) => `<figure data-reveal>${media(p, { ar: "16/10" })}<figcaption><b>${esc(tv(p.label))}</b><span>${esc(p.name)}</span></figcaption></figure>`;
+  const posterHtml = (p, i) => `<figure class="poster" data-reveal style="--i:${i}" data-pi="posters:${i}"><span class="pin" aria-hidden="true"></span>${media(p, { ar: "600/850" })}<figcaption><b>${esc(tv(p.label))}</b><span>${esc(p.name)}</span></figcaption></figure>`;
+  const wideHtml = (p, i) => `<figure data-reveal data-pi="more:${i}">${media(p, { ar: "16/10" })}<figcaption><b>${esc(tv(p.label))}</b><span>${esc(p.name)}</span></figcaption></figure>`;
   const prTotal = (pr.posters || []).length + (pr.more || []).length;
   $("[data-print]").innerHTML = `
     <div class="posters">${(pr.posters || []).map(posterHtml).join("")}</div>
@@ -730,7 +730,7 @@
 
   /* ======================= CAMPAIGNS ======================= */
   $("[data-campaigns]").innerHTML = (C.campaigns || []).map((c, i) => `
-    <article class="camp ${i % 2 ? "flip" : ""}">
+    <article class="camp ${i % 2 ? "flip" : ""}" data-cmi="${i}">
       <div class="camp-main" data-reveal>${media(c.main, { ar: "16/10" })}${sampleTag(c.sample)}</div>
       <div class="camp-side">
         <div class="camp-info" data-reveal>
