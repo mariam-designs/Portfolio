@@ -1430,7 +1430,8 @@ body > .site-footer{padding-bottom:84px}
 [lang=ar] .st-tag b,[lang=ar] .st-tag small{font-family:"IBM Plex Sans Arabic",sans-serif;letter-spacing:0}
 .st-script{position:absolute;right:2%;bottom:-.34em;z-index:2;font:400 clamp(26px,4vw,64px)/1 Pacifico,cursive;color:#fff;rotate:-6deg;
   text-shadow:0 0 0 #000,3px 3px 0 #6d28d9,-2px -2px 0 #6d28d9,2px -2px 0 #6d28d9,-2px 2px 0 #6d28d9,0 6px 16px rgba(0,0,0,.5)}
-[lang=ar] .st-script{font:700 clamp(30px,4.4vw,70px)/1 "Aref Ruqaa",serif}
+/* Aref Ruqaa Bold breaks the join between ص and م, so: Regular + a stroke = the same bold look, fully connected */
+[lang=ar] .st-script{font:400 clamp(30px,4.4vw,70px)/1 "Aref Ruqaa",serif;-webkit-text-stroke:.04em currentColor;paint-order:stroke fill}
 .st-year{position:absolute;left:-1%;bottom:-.62em;z-index:2;font:800 clamp(12px,1.2vw,18px)/1 Manrope,sans-serif;color:#1e0b3d;background:#e8ff9a;padding:.45em .9em;rotate:-8deg;
   clip-path:polygon(0 10%,100% 0,96% 100%,4% 92%)}
 .st-burst{position:absolute;width:clamp(36px,4.6vw,72px);fill:none;stroke:#e8ff9a;stroke-width:4.5;stroke-linecap:round;z-index:2}
