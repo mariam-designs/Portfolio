@@ -1,12 +1,12 @@
 {
-  "updated": "2026-12-19T16:26:54.980Z",
+  "updated": "2026-12-19T16:28:50.019Z",
   "site": {
     "name": {
       "en": "Mariam Mustafa",
       "ar": "مريم مصطفى"
     },
     "location": {
-      "en": "",
+      "en": "Amman, Jordan",
       "ar": "عمّان، الأردن"
     },
     "titleFont": "Unbounded",
@@ -47,8 +47,8 @@
           "ar": "عمل حر"
         },
         "role": {
-          "en": "",
-          "ar": ""
+          "en": "Graphics designer",
+          "ar": "مصمم جرافيك"
         }
       },
       {
