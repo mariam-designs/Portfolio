@@ -43,6 +43,49 @@
     clearTimeout(toastT); if (ms) toastT = setTimeout(() => (t.className = "toast"), ms);
   };
 
+  /* ---------------------------------------------------------- confirm popup (in the site's style) */
+  // await ask("Delete this?")  → true / false
+  const ask = (msg, { ok = "Yes", cancel = "Cancel", danger = false } = {}) => new Promise((res) => {
+    const prev = document.activeElement;
+    const done = (v) => { wrap.classList.remove("in"); removeEventListener("keydown", key, true); setTimeout(() => wrap.remove(), 220); try { prev && prev.focus(); } catch (_) {} res(v); };
+    const key = (e) => { if (e.key === "Escape") { e.preventDefault(); done(false); } };
+    const yes = el("button", { class: `btn ${danger ? "danger solid" : "primary"}`, type: "button", onclick: () => done(true) }, ok);
+    const wrap = el("div", { class: "ask", role: "dialog", "aria-modal": "true", onclick: (e) => { if (e.target === wrap) done(false); } },
+      el("div", { class: "ask-card" },
+        el("span", { class: `ask-ic${danger ? " bad" : ""}`, "aria-hidden": "true" }, danger ? "!" : "?"),
+        el("p", { class: "ask-t" }, msg),
+        el("div", { class: "ask-btns" }, el("button", { class: "btn", type: "button", onclick: () => done(false) }, cancel), yes)));
+    document.body.append(wrap); addEventListener("keydown", key, true);
+    requestAnimationFrame(() => { wrap.classList.add("in"); yes.focus(); });
+  });
+  const DEL = { ok: "Delete", danger: true };
+
+  /* ---------------------------------------------------------- dropdown (in the site's style) */
+  const dropdown = (options, value, onPick) => {
+    let cur = value;
+    const label = el("span", { class: "dd-v" }, cur);
+    const btn = el("button", { class: "dd-btn", type: "button", "aria-haspopup": "listbox", "aria-expanded": "false" }, label, el("i", { class: "dd-ar", "aria-hidden": "true" }));
+    const list = el("div", { class: "dd-list", role: "listbox" });
+    const box = el("div", { class: "dd" }, btn, list);
+    const shut = () => { box.classList.remove("open"); btn.setAttribute("aria-expanded", "false"); removeEventListener("pointerdown", out, true); removeEventListener("keydown", keys, true); };
+    const out = (e) => { if (!box.contains(e.target)) shut(); };
+    const keys = (e) => {
+      const items = [...list.children], i = items.indexOf(document.activeElement);
+      if (e.key === "Escape") { e.preventDefault(); shut(); btn.focus(); }
+      else if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); const n = items[Math.max(0, Math.min(items.length - 1, (i < 0 ? items.findIndex((x) => x.classList.contains("on")) : i) + (e.key === "ArrowDown" ? 1 : -1)))]; if (n) n.focus(); }
+    };
+    const pick = (o) => { cur = o; label.textContent = o; [...list.children].forEach((c) => c.classList.toggle("on", c.dataset.v === o)); shut(); btn.focus(); onPick(o); };
+    options.forEach((o) => list.append(el("button", { type: "button", role: "option", class: o === cur ? "on" : "", "data-v": o, onclick: () => pick(o) }, o)));
+    btn.addEventListener("click", () => {
+      if (box.classList.contains("open")) return shut();
+      box.classList.add("open"); btn.setAttribute("aria-expanded", "true");
+      const r = btn.getBoundingClientRect(); box.classList.toggle("up", innerHeight - r.bottom < 240 && r.top > 240);
+      addEventListener("pointerdown", out, true); addEventListener("keydown", keys, true);
+      const on = list.querySelector(".on") || list.firstChild; if (on) on.focus();
+    });
+    return box;
+  };
+
   /* ---------------------------------------------------------- GitHub */
   const b64enc = (str) => { const b = new TextEncoder().encode(str); let s = ""; for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode(...b.subarray(i, i + 0x8000)); return btoa(s); };
   const b64dec = (b) => new TextDecoder().decode(Uint8Array.from(atob(String(b).replace(/\s/g, "")), (c) => c.charCodeAt(0)));
@@ -198,7 +241,7 @@
       const json = JSON.stringify({ updated: new Date().toISOString(), site: D.site, content: D.content, text: cleanText() }, null, 2) + "\n";
       const cur = await getFile("data/site.json");
       await putFile("data/site.json", b64enc(json), "Update site from admin", cur && cur.sha);
-      dirty = false; updatePill();
+      dirty = false; updatePill(); if (view === "live") LIVE.show();
       toast(DEMO ? "Demo: this would be published now (nothing was saved)" : "Published ✓ — your site updates in about a minute", "ok", 6000);
     } catch (e) {
       toast(e.status === 401 || e.status === 403 ? "Your access key can’t write to the repository — sign in again" : `Could not publish: ${e.msg || e.message}`, "bad", 8000);
@@ -294,8 +337,7 @@
         el("button", { class: "btn small", type: "button", onclick: async () => { const [f] = await pickFiles({ accept: "application/pdf" }); if (!f) return; try { obj.cv = await upload(f); markDirty(); render(); } catch (e) { toast(`Upload failed: ${e.msg || e.message}`, "bad"); } } }, obj.cv ? "Replace PDF" : "Upload PDF"),
         obj.cv ? el("button", { class: "btn small danger", type: "button", onclick: () => { obj.cv = ""; markDirty(); render(); } }, "Remove") : null));
     if (SELECT[key] && (typeof v === "string" || v == null)) {
-      const s = el("select", { onchange: () => { obj[key] = s.value; markDirty(); } }, SELECT[key].map((o) => el("option", { value: o, selected: o === v }, o)));
-      return wrap(s);
+      return wrap(dropdown(SELECT[key], v || SELECT[key][0], (x) => { obj[key] = x; markDirty(); }));
     }
     if (typeof v === "boolean")
       return el("label", { class: "check" }, el("input", { type: "checkbox", checked: v, onchange: (e) => { obj[key] = e.target.checked; markDirty(); } }), key === "sample" ? "Show the “Sample” tag" : label);
@@ -340,7 +382,7 @@
     else body.append(edit(arr, i));
     return body;
   };
-  const delBtn = (arr, i, what = "item") => el("button", { class: "btn icon danger", type: "button", title: "Delete", onclick: (e) => { e.preventDefault(); e.stopPropagation(); if (confirm(`Delete this ${what}?`)) { arr.splice(i, 1); markDirty(); render(); } } }, "✕");
+  const delBtn = (arr, i, what = "item") => el("button", { class: "btn icon danger", type: "button", title: "Delete", onclick: async (e) => { e.preventDefault(); e.stopPropagation(); if (await ask(`Delete this ${what}?`, DEL)) { arr.splice(i, 1); markDirty(); render(); } } }, "✕");
   const grip = () => el("span", { class: "grip", title: "Hold and drag to move" }, "⠿");
   const openSet = new Set();
   const listEditor = (arr, key, label, { open = false } = {}) => {
@@ -467,7 +509,7 @@
           clientInput(s),
           el("div", { class: "row" },
             el("span", { class: "grow fmt" }, story ? "Story · 1080 × 1920" : "Post 4:5 · 1080 × 1350"),
-            el("button", { class: "btn icon danger", type: "button", title: "Delete", onclick: () => { if (confirm("Delete this design?")) { all.splice(ai, 1); markDirty(); render(); } } }, "✕"))));
+            el("button", { class: "btn icon danger", type: "button", title: "Delete", onclick: async () => { if (await ask("Delete this design?", DEL)) { all.splice(ai, 1); markDirty(); render(); } } }, "✕"))));
       fileDrop(c, (files) => replaceIn(all, ai, files));
       return c;
     };
@@ -560,7 +602,7 @@
         el("button", { class: "btn icon", type: "button", title: "Previous brand", disabled: i === 0, onclick: () => go(i - 1) }, "‹"),
         el("span", { class: "bpos" }, `${pad2(i + 1)} / ${pad2(arr.length)}`),
         el("button", { class: "btn icon", type: "button", title: "Next brand", disabled: i >= arr.length - 1, onclick: () => go(i + 1) }, "›"),
-        el("button", { class: "btn small danger", type: "button", onclick: () => { if (confirm(`Delete “${b.name || "this brand"}”?`)) { arr.splice(i, 1); markDirty(); go(-1); } } }, "Delete brand")),
+        el("button", { class: "btn small danger", type: "button", onclick: async () => { if (await ask(`Delete “${b.name || "this brand"}”?`, DEL)) { arr.splice(i, 1); markDirty(); go(-1); } } }, "Delete brand")),
       el("div", { class: "bhero-in" }, logoBox, el("div", { class: "grow" }, el("span", { class: "bkick" }, "Brand identity"), title, sub)));
 
     const sec = (t, lead, ...kids) => el("section", { class: "bsec" }, el("div", { class: "bsec-h" }, el("h3", {}, t), lead ? el("p", {}, lead) : null), ...kids);
@@ -617,7 +659,7 @@
         el("div", { class: "bapp-img" }, thumb(m), el("span", { class: "n" }, j + 1), grip(),
           el("div", { class: "bar" },
             el("button", { type: "button", class: "rep", title: "Replace this picture", onclick: (e) => { e.stopPropagation(); replaceApp(j); } }, "↺ Replace"),
-            el("button", { type: "button", class: "x", title: "Remove", onclick: (e) => { e.stopPropagation(); if (confirm("Remove this mockup?")) { apps.splice(j, 1); markDirty(); render(); } } }, "✕"))),
+            el("button", { type: "button", class: "x", title: "Remove", onclick: async (e) => { e.stopPropagation(); if (await ask("Remove this mockup?", { ok: "Remove", danger: true })) { apps.splice(j, 1); markDirty(); render(); } } }, "✕"))),
         el("div", { class: "bapp-cap" }, en, ar));
       fileDrop(card, (files) => replaceApp(j, files));
       appBox.append(card);
@@ -643,8 +685,9 @@
 
 
   /* ---------------------------------------------------------- live preview */
-  // The real site in a frame, in "edit mode": it shows the unsaved draft and puts edit buttons
-  // on clients, social designs and texts. A button asks this dashboard to edit; the frame then refreshes.
+  // The real site in a frame, in "edit mode": it shows the unsaved draft and puts edit buttons on it.
+  // A button asks this dashboard to edit. The frame does NOT refresh by itself: the changes pile up and
+  // show when you press "↻ Show my changes" (or after "Save & publish").
   const SET_BODY = {
     grids: (g) => gallery(g.tiles || (g.tiles = []), { cols3: true }),
     rows: (r) => rowBody(r),
@@ -652,11 +695,24 @@
   };
   const SET_ARR = () => ({ grids: D.content.socialGrids, rows: D.content.socialRows, carousels: D.content.socialCarousels });
   const LIVE = (() => {
-    let root = null, frame = null, stage = null, dev = null, side = null, panelFn = null, quiet = false, t = 0;
+    let root = null, frame = null, stage = null, dev = null, side = null, panelFn = null, pending = false;
     let device = innerWidth < 860 ? "phone" : "laptop", lng = (() => { try { return localStorage.getItem("mm-lang") === "ar" ? "ar" : "en"; } catch (_) { return "en"; } })();
+    // what the frame is showing: the buttons on it point at these items, even after the lists change here
+    let snap = {};
+    const LISTS = () => ({ social: D.content.social, clients: D.content.clients, branding: D.content.branding, campaigns: D.content.campaigns,
+      grids: D.content.socialGrids, rows: D.content.socialRows, carousels: D.content.socialCarousels, posters: D.content.print.posters, more: D.content.print.more });
+    const takeSnap = () => { snap = {}; Object.entries(LISTS()).forEach(([k2, a]) => (snap[k2] = a.slice())); };
+    const ref = (list, i) => {
+      const o = snap[list] && snap[list][i];
+      if (!o || LISTS()[list].indexOf(o) < 0) { toast("That one was changed or deleted — press “↻ Show my changes” first", "bad", 5000); return null; }
+      return o;
+    };
+    const at = (list, o) => LISTS()[list].indexOf(o);
+
     const draft = () => ({ site: D.site, content: D.content, text: cleanText() });
     const post = (m) => { try { frame && frame.contentWindow && frame.contentWindow.postMessage(m, location.origin); } catch (_) {} };
-    const reloadSoon = (ms = 350) => { clearTimeout(t); t = setTimeout(() => post({ type: "mm-reload" }), ms); };
+    const show = () => { pending = false; paintPending(); post({ type: "mm-reload" }); };
+    const paintPending = () => { const b = root && root.querySelector(".lv-show"); if (b) { b.classList.toggle("pending", pending); b.textContent = pending ? "↻ Show my changes" : "↻"; b.title = pending ? "Show the changes you made in the preview" : "Refresh the preview"; } };
     const fit = () => {
       if (!stage || !frame) return;
       const W = stage.clientWidth - 24, H = stage.clientHeight - 24;
@@ -665,13 +721,13 @@
       Object.assign(frame.style, { width: `${fw}px`, height: `${device === "phone" ? fh : H / k}px`, transform: `scale(${k})` });
       Object.assign(dev.style, { width: `${fw * k}px`, height: `${(device === "phone" ? fh : H / k) * k}px` });
     };
-    const load = () => { frame.src = `../index.html?edit=1&lang=${lng}&t=${Date.now()}`; };
+    const load = () => { pending = false; paintPending(); frame.src = `../index.html?edit=1&lang=${lng}&t=${Date.now()}`; };
     const seg = (opts, cur, on) => el("div", { class: "seg" }, opts.map(([k2, label]) => el("button", { type: "button", class: k2 === cur ? "on" : "", onclick: () => on(k2) }, label)));
     const makeBar = () => el("div", { class: "lv-bar" },
-      el("div", { class: "grow" }, el("b", {}, "Live preview"), el("span", {}, "Click the buttons on the site to edit · changes show here at once · nothing goes live until “Save & publish”")),
-      seg([["laptop", "💻 Laptop"], ["phone", "📱 Phone"]], device, (k2) => { device = k2; dev.className = `lv-dev ${device}`; root.replaceChild(makeBar(), root.firstChild); fit(); }),
+      el("div", { class: "grow" }, el("b", {}, "Live preview"), el("span", {}, "Click the buttons on the site to edit · press “↻ Show my changes” to see them · nothing goes live until “Save & publish”")),
+      seg([["laptop", "💻 Laptop"], ["phone", "📱 Phone"]], device, (k2) => { device = k2; dev.className = `lv-dev ${device}`; root.replaceChild(makeBar(), root.firstChild); paintPending(); fit(); }),
       seg([["en", "EN"], ["ar", "عربي"]], lng, (k2) => { lng = k2; root.replaceChild(makeBar(), root.firstChild); load(); }),
-      el("button", { class: "btn small", type: "button", title: "Refresh the preview", onclick: () => post({ type: "mm-reload" }) }, "↻"));
+      el("button", { class: "btn small lv-show", type: "button", title: "Refresh the preview", onclick: show }, "↻"));
     const build = () => {
       frame = el("iframe", { title: "Live preview of your site" });
       dev = el("div", { class: `lv-dev ${device}` }, frame);
@@ -689,16 +745,26 @@
       side.replaceChildren(...(panelFn ? panelFn().flat(9).filter(Boolean) : []));
       side.scrollTop = y;
     };
-    const open = (title, body, { q = false, wide = false } = {}) => {
-      quiet = q; side.classList.toggle("wide", wide); side.scrollTop = 0;
+    const open = (title, body, { wide = false } = {}) => {
+      side.classList.toggle("wide", wide); side.scrollTop = 0;
       panelFn = () => [el("div", { class: "lp-head" }, el("b", {}, title), el("button", { class: "btn small", type: "button", onclick: close }, "Done ✓")), body()];
       drawPanel();
     };
-    const close = () => { const wasQuiet = quiet; panelFn = null; quiet = false; drawPanel(); if (wasQuiet) reloadSoon(0); };
-    const note = (s) => el("p", { class: "tip" }, s);
+    const close = () => { panelFn = null; drawPanel(); };
+    const note = (s) => el("p", { class: "tip", html: s });
+    const delBtnFor = (list, o, what) => el("button", { class: "btn danger", type: "button", style: "margin-top:14px", onclick: async () => {
+      const j = at(list, o); if (j < 0) return;
+      if (!(await ask(`Delete this ${what}?`, { ok: "Delete", danger: true }))) return;
+      LISTS()[list].splice(j, 1); if (o.featured) reRank(featList()); markDirty(); close(); render();
+    } }, `Delete ${what}`);
+    const delNow = async (list, i, what) => {
+      const o = ref(list, i); if (!o) return;
+      if (!(await ask(`Delete this ${what}?`, { ok: "Delete", danger: true }))) return;
+      const j = at(list, o); if (j < 0) return;
+      LISTS()[list].splice(j, 1); if (o.featured) reRank(featList()); markDirty(); render();
+    };
 
     // ---- what each button on the site does
-    const socialAt = (si) => D.content.social[si];
     const posts = (story) => D.content.social.map((s, i) => [s, i]).filter(([s]) => (s.format === "story") === story);
     const addSocial = async (story, brand) => {
       const files = await pickFiles({ multiple: true }); if (!files.length) return;
@@ -708,11 +774,11 @@
       const pos = mine.length ? mine[mine.length - 1] + 1 : kind.length ? kind[0] : all.length;
       all.splice(pos, 0, ...paths.map((p) => ({ src: p, format: story ? "story" : "post", brand: brand || "" })));
       markDirty(); render();
+      toast(`${paths.length} added ✓ — press “↻ Show my changes” to see ${paths.length === 1 ? "it" : "them"}`, "ok", 5000);
     };
-    const openSet = (list, i) => open(list === "grids" ? "Grid" : list === "rows" ? "Row" : "Carousel", () => {
-      const arr = SET_ARR()[list], s = arr[i]; if (!s) return [note("This one was deleted.")];
-      return [el("div", { class: "f" }, el("label", {}, "Client name"), clientInput(s)), SET_BODY[list](s),
-        el("button", { class: "btn danger", type: "button", style: "margin-top:14px", onclick: () => { if (confirm("Delete it?")) { arr.splice(i, 1); markDirty(); close(); render(); } } }, "Delete")];
+    const openSetObj = (list, s) => open(list === "grids" ? "Grid" : list === "rows" ? "Row" : "Carousel", () => {
+      if (at(list, s) < 0) return [note("This one was deleted.")];
+      return [el("div", { class: "f" }, el("label", {}, "Client name"), clientInput(s)), SET_BODY[list](s), delBtnFor(list, s, list === "carousels" ? "carousel" : list === "rows" ? "row" : "grid")];
     });
     const renameIn = (kind, from) => {
       const list = kind === "posts" || kind === "stories" ? posts(kind === "stories").map(([s]) => s) : SET_ARR()[kind];
@@ -720,33 +786,37 @@
       open("Client name", () => {
         const n = input(cur, (x) => { list.forEach((s) => { if ((s.brand || "").trim() === cur.trim()) s.brand = x; }); cur = x; });
         n.placeholder = "Client name (shows on the website)";
-        return [el("div", { class: "f" }, el("label", {}, "Name"), n), note("It changes for every design of this client. The preview refreshes when you press Done.")];
-      }, { q: true });
+        return [el("div", { class: "f" }, el("label", {}, "Name"), n), note("It changes for every design of this client.")];
+      });
+    };
+    const replaceObj = async (o) => {
+      const f = (await pickFiles())[0]; if (!f) return;
+      try { const p = await upload(f); delete o.art; delete o.video; o.src = p; markDirty(); render(); }
+      catch (e) { toast(`Upload failed: ${e.msg || e.message}`, "bad", 6000); }
     };
     const ACT = {
-      "client-add": () => { D.content.clients.push({ name: "", logo: "" }); markDirty(); ACT["client-edit"]({ i: D.content.clients.length - 1 }); },
-      "client-edit": ({ i }) => open("Client", () => {
-        const arr = D.content.clients; if (!arr[i]) return [note("This client was deleted.")];
-        return [itemBody(arr, i), note("Upload the logo — the site shows the logo only. The name is used when there is no logo."),
-          el("button", { class: "btn danger", type: "button", style: "margin-top:14px", onclick: () => { if (confirm("Delete this client?")) { arr.splice(i, 1); markDirty(); close(); render(); } } }, "Delete client")];
-      }, { q: true }),
-      "post-feat": ({ si }) => socialAt(si) && toggleFeat(socialAt(si)),
-      "post-replace": ({ si }) => replaceIn(D.content.social, si),
-      "post-del": ({ si }) => { if (socialAt(si) && confirm("Delete this design?")) { const s = socialAt(si); D.content.social.splice(si, 1); if (s.featured) reRank(featList()); markDirty(); render(); } },
-      "post-edit": ({ si }) => open("Design", () => {
-        const s = socialAt(si); if (!s) return [note("This design was deleted.")];
-        return [thumb(s, "thumb lp-thumb"), el("div", { class: "f" }, el("label", {}, "Client name"), clientInput(s)),
-          s.format === "story" ? null : el("button", { class: "btn", type: "button", onclick: () => toggleFeat(s) }, s.featured ? `★ Featured (${s.featured}) — remove` : "☆ Feature on the home page"),
-          el("button", { class: "btn", type: "button", onclick: () => replaceIn(D.content.social, si) }, "↺ Replace picture")];
-      }, { q: true }),
-      "set-edit": ({ list, i }) => openSet(list, i),
-      "set-del": ({ list, i }) => { const arr = SET_ARR()[list]; if (arr[i] && confirm("Delete it?")) { arr.splice(i, 1); markDirty(); render(); } },
+      "client-add": () => { const c = { name: "", logo: "" }; D.content.clients.push(c); markDirty(); editClient(c); },
+      "client-edit": ({ i }) => { const c = ref("clients", i); if (c) editClient(c); },
+      "post-feat": ({ si }) => { const s = ref("social", si); if (s) toggleFeat(s); },
+      "post-replace": ({ si }) => { const s = ref("social", si); if (s) replaceObj(s); },
+      "post-del": ({ si }) => delNow("social", si, "design"),
+      "post-edit": ({ si }) => {
+        const s = ref("social", si); if (!s) return;
+        open("Design", () => {
+          if (at("social", s) < 0) return [note("This design was deleted.")];
+          return [thumb(s, "thumb lp-thumb"), el("div", { class: "f" }, el("label", {}, "Client name"), clientInput(s)),
+            s.format === "story" ? null : el("button", { class: "btn", type: "button", onclick: () => toggleFeat(s) }, s.featured ? `★ Featured (${s.featured}) — remove` : "☆ Feature on the home page"),
+            el("button", { class: "btn", type: "button", onclick: () => replaceObj(s) }, "↺ Replace picture"), delBtnFor("social", s, "design")];
+        });
+      },
+      "set-edit": ({ list, i }) => { const s = ref(list, i); if (s) openSetObj(list, s); },
+      "set-del": ({ list, i }) => delNow(list, i, list === "carousels" ? "carousel" : list === "rows" ? "row" : "grid"),
       "group-add": ({ kind, client }) => {
         if (kind === "posts" || kind === "stories") return addSocial(kind === "stories", client);
         const arr = SET_ARR()[kind], mine = arr.map((s, i) => [s, i]).filter(([s]) => (s.brand || "").trim() === (client || "").trim()).map(([, i]) => i);
         const pos = mine.length ? mine[mine.length - 1] + 1 : arr.length;
-        arr.splice(pos, 0, kind === "carousels" ? { brand: client, slides: [] } : { brand: client, tiles: [] });
-        markDirty(); openSet(kind, pos); render();
+        const s = kind === "carousels" ? { brand: client, slides: [] } : { brand: client, tiles: [] };
+        arr.splice(pos, 0, s); markDirty(); openSetObj(kind, s); render();
       },
       "group-rename": ({ kind, client }) => renameIn(kind, client),
       "group-new": ({ kind }) => {
@@ -757,7 +827,7 @@
           return [el("div", { class: "f" }, el("label", {}, "Client name"), n),
             el("button", { class: "btn primary", type: "button", onclick: () => { if (!name.trim()) { toast("Write the client name first.", "bad"); return; } close(); ACT["group-add"]({ kind, client: name.trim() }); } },
               set ? `+ Create a ${kind === "rows" ? "row" : kind === "grids" ? "grid" : "carousel"}` : story ? "+ Upload stories" : "+ Upload posts")];
-        }, { q: true });
+        });
       },
       text: ({ key }) => {
         if (!key) return;
@@ -766,46 +836,53 @@
           return [el("code", { class: "lp-key" }, key),
             el("div", { class: "f" }, el("label", {}, "English"), input(D.text.en[key] ?? STR.en[key] ?? "", (x) => { D.text.en[key] = x; send(); }, { long: true })),
             el("div", { class: "f" }, el("label", {}, "العربي"), input(D.text.ar[key] ?? STR.ar[key] ?? "", (x) => { D.text.ar[key] = x; send(); }, { long: true, dir: "rtl" })),
-            note("Words like <em>this</em> show in the accent style — keep the <em></em> around them."),
+            note("Words like <em>this</em> show in the accent style — keep the &lt;em&gt;&lt;/em&gt; around them."),
             el("button", { class: "btn small", type: "button", onclick: () => { delete D.text.en[key]; delete D.text.ar[key]; markDirty(); send(); drawPanel(); } }, "Back to the original text")];
-        }, { q: true });
+        });
       },
-      // phase 2: whole sections open their full editor in a wide panel; the preview follows as you edit
+      // whole sections open their full editor in a wide panel
       sec: ({ k }) => {
         if (!DRAW[k]) return;
         if (k === "branding") brandOpen = -1;
         const label = (VIEWS.find((v) => v.k === k) || {}).label || "Edit";
         open(label, () => DRAW[k]().flat(9).filter((n) => n && n.tagName !== "H2"), { wide: true });
       },
-      "brand-edit": ({ i }) => { if (!D.content.branding[i]) return; brandOpen = i; open("Brand", () => DRAW.branding(), { wide: true }); },
-      "brand-new": () => { D.content.branding.unshift(newBrand()); markDirty(); ACT["brand-edit"]({ i: 0 }); },
-      "print-edit": ({ list, i }) => open("Print", () => {
-        const arr = D.content.print[list]; if (!arr || !arr[i]) return [note("This one was deleted.")];
-        return [itemBody(arr, i), el("button", { class: "btn danger", type: "button", style: "margin-top:14px", onclick: () => { if (confirm("Delete it?")) { arr.splice(i, 1); markDirty(); close(); render(); } } }, "Delete")];
-      }, { q: true }),
-      "print-del": ({ list, i }) => { const arr = D.content.print[list]; if (arr && arr[i] && confirm("Delete it?")) { arr.splice(i, 1); markDirty(); render(); } },
-      "camp-edit": ({ i }) => open("Campaign", () => {
-        const arr = D.content.campaigns; if (!arr[i]) return [note("This campaign was deleted.")];
-        return [itemBody(arr, i), el("button", { class: "btn danger", type: "button", style: "margin-top:14px", onclick: () => { if (confirm("Delete this campaign?")) { arr.splice(i, 1); markDirty(); close(); render(); } } }, "Delete campaign")];
-      }, { wide: true }),
-      "camp-del": ({ i }) => { const arr = D.content.campaigns; if (arr[i] && confirm("Delete this campaign?")) { arr.splice(i, 1); markDirty(); render(); } },
+      "brand-edit": ({ i }) => { const b = ref("branding", i); if (!b) return; brandOpen = at("branding", b); open("Brand", () => DRAW.branding(), { wide: true }); },
+      "brand-new": () => { D.content.branding.unshift(newBrand()); markDirty(); brandOpen = 0; open("Brand", () => DRAW.branding(), { wide: true }); },
+      "print-edit": ({ list, i }) => {
+        const p = ref(list, i); if (!p) return;
+        open("Print", () => { const j = at(list, p); if (j < 0) return [note("This one was deleted.")]; return [itemBody(LISTS()[list], j), delBtnFor(list, p, "design")]; });
+      },
+      "print-del": ({ list, i }) => delNow(list, i, "design"),
+      "camp-edit": ({ i }) => { const c = ref("campaigns", i); if (c) editCamp(c); },
+      "camp-del": ({ i }) => delNow("campaigns", i, "campaign"),
       "camp-new": () => {
         const arr = D.content.campaigns, t = arr.length ? blankLike(arr[arr.length - 1]) : { name: "", client: "", year: "", idea: { en: "", ar: "" }, deliverables: { en: "", ar: "" }, main: { src: "" }, more: [] };
         if (t && typeof t === "object") { if ("year" in t) t.year = new Date().getFullYear(); if ("sample" in t) t.sample = false; }
-        arr.push(t); markDirty(); ACT["camp-edit"]({ i: arr.length - 1 }); render();
+        arr.push(t); markDirty(); editCamp(t);
       },
       loaded: () => {},
     };
+    const editClient = (c) => open("Client", () => {
+      const j = at("clients", c); if (j < 0) return [note("This client was deleted.")];
+      return [itemBody(D.content.clients, j), note("Upload the logo — the site shows the logo only. The name is used when there is no logo."), delBtnFor("clients", c, "client")];
+    });
+    const editCamp = (c) => open("Campaign", () => {
+      const j = at("campaigns", c); if (j < 0) return [note("This campaign was deleted.")];
+      return [itemBody(D.content.campaigns, j), delBtnFor("campaigns", c, "campaign")];
+    }, { wide: true });
+
     addEventListener("message", (e) => {
       if (e.origin !== location.origin || !frame || e.source !== frame.contentWindow || !e.data) return;
       const m = e.data;
-      if (m.type === "mm-ready") post({ type: "mm-draft", data: draft(), previews: Object.fromEntries(previews) });
+      if (m.type === "mm-ready") { takeSnap(); pending = false; paintPending(); post({ type: "mm-draft", data: draft(), previews: Object.fromEntries(previews) }); }
       if (m.type === "mm-act" && ACT[m.act]) Promise.resolve(ACT[m.act](m)).catch((err) => toast(err.message || String(err), "bad"));
     });
     return {
       root: () => { if (!root) build(); return root; },
-      refresh: () => { drawPanel(); if (!quiet) reloadSoon(); },
-      changed: () => { if (!quiet) reloadSoon(900); },
+      refresh: () => drawPanel(),
+      changed: () => { pending = true; paintPending(); },
+      show,
       fit,
     };
   })();
@@ -891,7 +968,7 @@
         el("span", { id: "pill", class: "pill" }),
         el("a", { class: "btn", href: "../", target: "_blank", rel: "noopener" }, "View site ↗"),
         el("button", { id: "save", class: "btn primary", type: "button", onclick: save }, "Save & publish"),
-        DEMO ? null : el("button", { class: "btn", type: "button", onclick: () => { if (dirty && !confirm("You have unsaved changes. Sign out anyway?")) return; localStorage.removeItem(LS); location.reload(); } }, "Sign out")),
+        DEMO ? null : el("button", { class: "btn", type: "button", onclick: async () => { if (dirty && !(await ask("You have unsaved changes. Sign out anyway?", { ok: "Sign out", danger: true }))) return; localStorage.removeItem(LS); location.reload(); } }, "Sign out")),
       el("div", { class: "shell" },
         el("nav", { class: "side" }, VIEWS.map((v) => v.h ? el("h6", {}, v.h) : el("button", { type: "button", "data-v": v.k, onclick: () => { view = v.k; if (v.k === "branding") brandOpen = -1; render(true); } }, el("span", { class: "ic" }, v.ic), v.label))),
         el("main", { class: "main" })));

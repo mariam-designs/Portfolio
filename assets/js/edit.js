@@ -23,10 +23,13 @@
     .mm-edit [data-si],.mm-edit [data-gi],.mm-edit [data-ri],.mm-edit [data-cxi]{position:relative}
     .mm-edit [data-si]{outline:2px dashed transparent;outline-offset:4px;border-radius:18px;transition:outline-color .2s}
     .mm-edit [data-si]:hover{outline-color:rgba(192,132,252,.7)}
-    .mm-edit [data-si] > .mm-bar{top:-15px;inset-inline-end:8px}
-    .mm-edit .so-posts,.mm-edit .so-stories{padding-top:16px}
-    .mm-edit [data-ci] .mm-bar{top:-12px;inset-inline-end:-10px}
-    .mm-edit [data-ci] .mm-b{min-width:26px;height:26px;padding:0 7px;font-size:11px}
+    .mm-edit :is(.so-posts,.so-stories,.so-grids,.so-cars,.teasers,.posters,.print-more){padding-top:42px!important;row-gap:50px!important}
+    .mm-edit .camp{margin-top:46px}
+    #mm-layer{position:fixed;inset:0;z-index:2147482000;pointer-events:none;overflow:hidden}
+    #mm-layer .mm-fl{position:absolute;top:0;left:0;display:flex;gap:5px;pointer-events:auto;will-change:transform;padding:3px;border-radius:999px;background:rgba(20,10,30,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+    #mm-layer .mm-fl.off{visibility:hidden}
+    #mm-layer .mm-fl.sm{padding:0;background:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+    #mm-layer .mm-fl.sm .mm-b{min-width:24px;height:24px;padding:0 6px;font-size:11px}
     .mm-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:center;margin:0 0 18px}
     .mm-gh{display:inline-flex;gap:6px;margin-inline-start:6px}
     .mm-gh .mm-b{height:26px;font-size:11px;letter-spacing:0;text-transform:none}
@@ -38,7 +41,6 @@
     .mm-sec .mm-b{height:34px;padding:0 14px;font-size:12.5px;box-shadow:0 0 0 2px rgba(168,85,247,.55),0 8px 22px -8px rgba(0,0,0,.7)}
     .mm-sec .mm-b.add{box-shadow:0 8px 22px -8px rgba(0,0,0,.7)}
     .mm-top{top:16px;inset-inline-end:auto;inset-inline-start:16px;position:sticky;display:inline-flex;margin:0 0 -40px}
-    [data-cmi] > .mm-bar{top:-14px}
     .mm-hl{outline:2px dashed rgba(250,204,21,.9)!important;outline-offset:4px;border-radius:6px}
   ` }));
 
@@ -49,7 +51,38 @@
     b.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); typeof act === "function" ? act() : send(act, d); });
     return b;
   };
-  const bar = (host, buttons, cls = "mm-bar") => { if (host.querySelector(`:scope > .${cls.split(" ")[0]}`)) return; const w = document.createElement("div"); w.className = cls; w.append(...buttons); host.append(w); };
+  // section buttons sit in the page; item buttons float in a layer above everything,
+  // just above their design, so no frame or scroll box can cut them
+  const inPage = (host, buttons, cls) => { if (host.querySelector(`:scope > .${cls.split(" ")[0]}`)) return; const w = document.createElement("div"); w.className = cls; w.append(...buttons); host.append(w); };
+  const layer = document.createElement("div"); layer.id = "mm-layer"; document.body.append(layer);
+  const FL = new Map();          // design → its floating buttons
+  const clipsOf = (el) => { const out = []; for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) { const s = getComputedStyle(p); if (s.overflowX !== "visible" || s.overflowY !== "visible") out.push(p); } return out; };
+  const bar = (host, buttons, cls = "mm-bar") => {
+    if (cls !== "mm-bar") return inPage(host, buttons, cls);
+    if (FL.has(host)) return;
+    const w = document.createElement("div"); w.className = `mm-fl${host.matches("[data-ci]") ? " sm" : ""}`; w.append(...buttons);
+    layer.append(w); FL.set(host, { w, clips: clipsOf(host) });
+  };
+  const place = () => {
+    const sheetEl = document.querySelector("[data-sheet]"), sheet = sheetEl && sheetEl.classList.contains("open") ? sheetEl : null, modal = document.querySelector("[data-viewer].open,[data-cv-modal].open");
+    const VW = innerWidth, VH = innerHeight;
+    FL.forEach(({ w, clips }, host) => {
+      if (!host.isConnected) { w.remove(); FL.delete(host); return; }
+      const r = host.getBoundingClientRect();
+      let t = Math.max(r.top, 0), b = Math.min(r.bottom, VH), l = Math.max(r.left, 0), rt = Math.min(r.right, VW);
+      clips.forEach((c) => { const q = c.getBoundingClientRect(); t = Math.max(t, q.top); b = Math.min(b, q.bottom); l = Math.max(l, q.left); rt = Math.min(rt, q.right); });
+      const hide = modal || (sheet ? !sheet.contains(host) : sheetEl && sheetEl.contains(host)) || b - t < 24 || rt - l < 28 || !r.width || (!host.matches("[data-ci]") && rt - l < r.width * 0.6);   // mostly swiped away → no buttons
+      w.classList.toggle("off", !!hide); if (hide) return;
+      const bw = w.offsetWidth, bh = w.offsetHeight, sm = w.classList.contains("sm");
+      let y = sm ? r.top - bh / 2 : r.top >= t - 1 ? r.top - bh - 6 : t + 6;   // above the design; inside it only when its top is scrolled away
+      if (y < 4) y = Math.max(4, t + 6);
+      let x = AR ? (sm ? r.left - bw / 2 : l) : (sm ? r.right - bw / 2 : rt - bw);
+      x = Math.max(4, Math.min(VW - bw - 4, x));
+      w.style.transform = `translate(${Math.round(x)}px,${Math.round(y)}px)`;
+    });
+    requestAnimationFrame(place);
+  };
+  requestAnimationFrame(place);
 
   const decorate = () => {
     // previous clients
