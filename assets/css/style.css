@@ -2577,3 +2577,5 @@ html::-webkit-scrollbar-track{background:#0a050f}
 ::-webkit-scrollbar-thumb{background:linear-gradient(180deg,rgba(192,132,252,.8),rgba(124,58,237,.8));border-radius:99px;border:2px solid transparent;background-clip:padding-box}
 ::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,#d8b4fe,#8b5cf6);background-clip:padding-box}
 ::-webkit-scrollbar-corner{background:transparent}
+/* the loader logo lands: the top-bar logo appears at once on the same pixels (no fade, no jump) */
+.logo.land img{transition:none!important}

@@ -86,6 +86,102 @@
     return box;
   };
 
+  /* ---------------------------------------------------------- automatic translation (Claude) */
+  // Your Claude API key is kept only in this browser (like the GitHub key) — never in the website or the repository.
+  const AI_LS = "mm-ai-key";
+  const aiKey = () => { try { return localStorage.getItem(AI_LS) || ""; } catch (_) { return ""; } };
+  const TR_SYS = {
+    ar: "You translate short texts for a graphic designer's bilingual English/Arabic portfolio website. Translate the user's text into Arabic: natural, warm, professional Modern Standard Arabic as used in Jordan. Keep HTML tags such as <em>, <b> and <br> around the matching words. Keep brand, company and software names (e.g. Photoshop, Behance) as they are. Translate month names and words like 'Present' in dates, and write the numbers in Arabic-Indic digits. Reply with the translation only — no quotes, notes or explanations.",
+    en: "You translate short texts for a graphic designer's bilingual English/Arabic portfolio website. Translate the user's text into English: natural, warm, professional wording. Keep HTML tags such as <em>, <b> and <br> around the matching words. Keep brand, company and software names as they are. Translate month names and words like 'الآن' in dates and use Western digits. Reply with the translation only — no quotes, notes or explanations.",
+  };
+  const translate = async (text, to) => {
+    const r = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: { "content-type": "application/json", "x-api-key": aiKey(), "anthropic-version": "2026-10-21", "anthropic-beta": "server-side-fallback-2026-07-01", "anthropic-dangerous-direct-browser-access": "true" },
+      body: JSON.stringify({ model: "claude-opus-5-5", max_tokens: 2000, output_config: { effort: "low" }, fallbacks: "default", system: TR_SYS[to], messages: [{ role: "user", content: text }] }),
+    });
+    let j = null; try { j = await r.json(); } catch (_) {}
+    if (!r.ok) { const m = (j && j.error && j.error.message) || `error ${r.status}`; throw new Error(r.status === 401 ? "the Claude key is not valid" : m); }
+    if (j.stop_reason === "refusal") throw new Error("Claude declined this text");
+    return (j.content || []).filter((b) => b.type === "text").map((b) => b.text).join("").trim();
+  };
+  // which language you wrote by hand in this session — the translation never overwrites it
+  const hand = new Map();
+  const touch = (id, l) => { const s = hand.get(id) || {}; s[l] = true; hand.set(id, s); };
+  const touched = (id, l) => !!(hand.get(id) || {})[l];
+  const trT = new Map();
+  let trBusy = 0;
+  const trPill = () => { const p = $("#trpill"); if (p) { p.hidden = !trBusy; p.textContent = "⇄ Translating…"; } };
+  // after you stop typing in one language, fill the other one (unless you typed that one yourself)
+  const autoFill = (id, from, get, put, { force = false, now = false } = {}) => {
+    const to = from === "en" ? "ar" : "en";
+    if (!aiKey() || (!force && touched(id, to))) return;
+    clearTimeout(trT.get(id));
+    trT.set(id, setTimeout(async () => {
+      const src = String(get(from) || "").trim(); if (!src) return;
+      trBusy++; trPill();
+      try { const out = await translate(src, to); if (out && (force || !touched(id, to)) && String(get(from) || "").trim() === src) { put(to, out); dirty = true; updatePill(); } }
+      catch (e) { toast(`Translation failed: ${e.message}`, "bad", 6000); }
+      finally { trBusy--; trPill(); }
+    }, now ? 0 : 1100));
+  };
+  // English + Arabic boxes that fill each other
+  const biPair = ({ id, get, set, long = false, onSet }) => {
+    const box = {};
+    const put = (l, v) => { set(l, v); if (box[l]) box[l].value = v; onSet && onSet(l); };
+    ["en", "ar"].forEach((l) => { box[l] = input(get(l) ?? "", (x) => { set(l, x); touch(id, l); onSet && onSet(l); autoFill(id, l, get, put); }, { long, dir: l === "ar" ? "rtl" : undefined }); });
+    const tr = (from) => aiKey() ? el("button", { class: "tr-btn", type: "button", title: from === "en" ? "Translate the English into Arabic" : "Translate the Arabic into English", onclick: () => autoFill(id, from, get, put, { force: true, now: true }) }, from === "en" ? "⇄ to Arabic" : "⇄ to English") : null;
+    return el("div", { class: "bi" },
+      el("div", {}, el("div", { class: "lang" }, "ENGLISH", tr("en")), box.en),
+      el("div", { class: "ar" }, el("div", { class: "lang" }, "العربي", tr("ar")), box.ar));
+  };
+  // the box where you paste the key (you paste it yourself; it stays in this browser)
+  const trLabel = () => { const b = $("#trbtn"); if (b) b.textContent = aiKey() ? "⇄ Translation ✓" : "⇄ Translation"; };
+  const aiSettings = () => {
+    const inp = el("input", { type: "password", placeholder: "sk-ant-…", autocomplete: "off", value: aiKey() });
+    const msg = el("p", { class: "ask-t", style: "margin:6px 0 0;font-size:12.5px;color:var(--muted)" }, aiKey() ? "Automatic translation is on." : "Paste your Claude API key to turn on automatic English ⇄ Arabic translation.");
+    const close = () => { wrap.classList.remove("in"); setTimeout(() => wrap.remove(), 200); };
+    const save = async () => {
+      const k = inp.value.trim();
+      try { if (k) localStorage.setItem(AI_LS, k); else localStorage.removeItem(AI_LS); } catch (_) {}
+      if (!k) { msg.textContent = "Key removed — automatic translation is off."; trLabel(); render(); return; }
+      msg.textContent = "Checking the key…";
+      try { const out = await translate("Hello, welcome to my portfolio.", "ar"); msg.textContent = `It works ✓  “${out}”`; trLabel(); render(); }
+      catch (e) { msg.textContent = `That didn't work: ${e.message}`; }
+    };
+    const wrap = el("div", { class: "ask", role: "dialog", "aria-modal": "true", onclick: (e) => { if (e.target === wrap) close(); } },
+      el("div", { class: "ask-card", style: "text-align:start" },
+        el("p", { class: "ask-t", style: "margin:0 0 4px;font-weight:700" }, "⇄ Automatic translation"),
+        el("p", { class: "ask-t", style: "margin:0 0 12px;font-size:12.5px;color:var(--muted)" }, "Write in one language and the other fills itself. Your key is saved only in this browser — it never goes on the website or into GitHub."),
+        el("div", { class: "f" }, el("label", {}, "Claude API key"), inp), msg,
+        el("div", { class: "ask-btns", style: "margin-top:14px" }, el("button", { class: "btn", type: "button", onclick: close }, "Close"), el("button", { class: "btn primary", type: "button", onclick: save }, "Save"))));
+    document.body.append(wrap); requestAnimationFrame(() => { wrap.classList.add("in"); inp.focus(); });
+  };
+
+  /* ---------------------------------------------------------- voice typing in the dashboard */
+  // focus any text box → a 🎤 appears at its end; it listens in the box's language (Chrome / Edge / Safari)
+  (() => {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition; if (!SR) return;
+    const b = el("button", { class: "dash-mic", type: "button", title: "Type with your voice" }, "🎤");
+    let target = null, rec = null, on = false, hideT = 0;
+    const place = () => { if (!target || !b.isConnected) return; const r = target.getBoundingClientRect(); const rtl = target.dir === "rtl"; b.style.left = `${Math.round(rtl ? r.left + 6 : r.right - 34)}px`; b.style.top = `${Math.round(r.top + Math.min(r.height, 44) / 2 - 14)}px`; requestAnimationFrame(place); };
+    const stop = () => { on = false; b.classList.remove("on"); try { rec && rec.stop(); } catch (_) {} };
+    b.addEventListener("pointerdown", (e) => e.preventDefault());
+    b.addEventListener("click", () => {
+      if (on) return stop(); if (!target) return;
+      rec = new SR(); rec.lang = target.dir === "rtl" ? "ar-JO" : "en-US"; rec.continuous = true; rec.interimResults = false;
+      rec.onresult = (e) => { for (let i = e.resultIndex; i < e.results.length; i++) if (e.results[i].isFinal) { const t = e.results[i][0].transcript.trim(), v = target.value, s = target.selectionStart ?? v.length; const sp = s > 0 && !/\s$/.test(v.slice(0, s)) ? " " : ""; target.setRangeText(sp + t, s, target.selectionEnd ?? s, "end"); target.dispatchEvent(new Event("input", { bubbles: true })); } };
+      rec.onerror = (e) => { stop(); if (e.error === "not-allowed") toast("Allow the microphone for this page to type with your voice", "bad", 6000); };
+      rec.onend = () => { if (on) stop(); };
+      on = true; b.classList.add("on"); rec.start();
+    });
+    addEventListener("focusin", (e) => {
+      const t = e.target; if (!t.matches || !t.matches('textarea, input[type="text"], input:not([type])')) return;
+      clearTimeout(hideT); if (target !== t && on) stop(); target = t; if (!b.isConnected) document.body.append(b); place();
+    });
+    addEventListener("focusout", () => { hideT = setTimeout(() => { if (on) return; b.remove(); target = null; }, 200); });
+  })();
+
   /* ---------------------------------------------------------- GitHub */
   const b64enc = (str) => { const b = new TextEncoder().encode(str); let s = ""; for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode(...b.subarray(i, i + 0x8000)); return btoa(s); };
   const b64dec = (b) => new TextDecoder().decode(Uint8Array.from(atob(String(b).replace(/\s/g, "")), (c) => c.charCodeAt(0)));
@@ -355,9 +451,7 @@
     }
     if (isBi(v)) {
       const long = ((v.en || "") + (v.ar || "")).length > 70;
-      return wrap(el("div", { class: "bi" },
-        el("div", {}, el("div", { class: "lang" }, "ENGLISH"), input(v.en, (x) => (v.en = x), { long })),
-        el("div", { class: "ar" }, el("div", { class: "lang" }, "العربي"), input(v.ar, (x) => (v.ar = x), { long, dir: "rtl" }))));
+      return wrap(biPair({ id: v, get: (l) => v[l], set: (l, x) => (v[l] = x), long }));
     }
     if (Array.isArray(v)) return listEditor(v, key, label);
     if (isImgObj(v)) {
@@ -729,7 +823,7 @@
       seg([["en", "EN"], ["ar", "عربي"]], lng, (k2) => { lng = k2; root.replaceChild(makeBar(), root.firstChild); load(); }),
       el("button", { class: "btn small lv-show", type: "button", title: "Refresh the preview", onclick: show }, "↻"));
     const build = () => {
-      frame = el("iframe", { title: "Live preview of your site" });
+      frame = el("iframe", { title: "Live preview of your site", allow: "microphone" });
       dev = el("div", { class: `lv-dev ${device}` }, frame);
       stage = el("div", { class: "lv-stage" }, dev);
       side = el("aside", { class: "lv-side" });
@@ -834,8 +928,7 @@
         open("Text", () => {
           const send = () => post({ type: "mm-text", key, en: D.text.en[key] ?? STR.en[key] ?? "", ar: D.text.ar[key] ?? STR.ar[key] ?? "" });
           return [el("code", { class: "lp-key" }, key),
-            el("div", { class: "f" }, el("label", {}, "English"), input(D.text.en[key] ?? STR.en[key] ?? "", (x) => { D.text.en[key] = x; send(); }, { long: true })),
-            el("div", { class: "f" }, el("label", {}, "العربي"), input(D.text.ar[key] ?? STR.ar[key] ?? "", (x) => { D.text.ar[key] = x; send(); }, { long: true, dir: "rtl" })),
+            el("div", { class: "f" }, biPair({ id: `t:${key}`, get: (l) => D.text[l][key] ?? STR[l]?.[key] ?? "", set: (l, x) => { D.text[l][key] = x; }, long: true, onSet: send })),
             note("Words like <em>this</em> show in the accent style — keep the &lt;em&gt;&lt;/em&gt; around them."),
             el("button", { class: "btn small", type: "button", onclick: () => { delete D.text.en[key]; delete D.text.ar[key]; markDirty(); send(); drawPanel(); } }, "Back to the original text")];
         });
@@ -862,7 +955,47 @@
         arr.push(t); markDirty(); editCamp(t);
       },
       loaded: () => {},
+
+      /* ---- edited in place on the site (already visible there, so no "Show my changes" needed) */
+      field: ({ path, value, lang }) => {
+        const keys = String(path || "").split("."), last = keys.pop();
+        const obj = keys.reduce((o, k2) => (o == null ? o : o[k2]), D.site); if (!obj || typeof obj !== "object") return;
+        const cur = obj[last];
+        if (isBi(cur) || BI_F.test(last)) {
+          const v = isBi(cur) ? cur : (obj[last] = { en: String(cur || ""), ar: String(cur || "") });
+          v[lang] = value; touch(v, lang);
+          autoFill(v, lang, (l) => v[l], (l, x) => { v[l] = x; });
+        } else obj[last] = value;
+        quiet();
+      },
+      textkey: ({ key, html, lang }) => {
+        if (!key || !D.text[lang]) return;
+        D.text[lang][key] = html; touch(`t:${key}`, lang);
+        autoFill(`t:${key}`, lang, (l) => D.text[l][key] ?? STR[l]?.[key] ?? "", (l, x) => { D.text[l][key] = x; });
+        quiet();
+      },
+      "row-add": ({ list }) => {
+        const arr = D.site[list] = D.site[list] || [];
+        const row = list === "education" ? { years: { en: "", ar: "" }, school: { en: "", ar: "" }, degree: { en: "", ar: "" } } : { years: { en: "", ar: "" }, place: { en: "", ar: "" }, role: { en: "", ar: "" } };
+        arr.unshift(row); quiet();
+        post({ type: "mm-site", site: D.site, focus: `${list}.0.${list === "education" ? "school" : "place"}` });
+      },
+      "row-del": async ({ list, i }) => {
+        const arr = D.site[list] || [], x = arr[i]; if (!x) return;
+        const name = [x.place, x.school, x.role].map((v) => (isBi(v) ? v.en || v.ar : v)).find(Boolean) || "this line";
+        if (!(await ask(`Delete “${name}”?`, DEL))) return;
+        arr.splice(i, 1); quiet();
+        post({ type: "mm-site", site: D.site });
+      },
+      img: async ({ key, file }) => {
+        if (!file || !["portrait", "cv"].includes(key)) return;
+        try { const p = await upload(file); D.site[key] = p; quiet(); post({ type: "mm-img", key, url: previews.get(p) }); }
+        catch (err) { post({ type: "mm-img", key }); toast(`Upload failed: ${err.msg || err.message}`, "bad", 6000); }
+      },
     };
+    const BI_F = /^(name|location|years|place|role|school|degree)$/;
+    // the change is already on the preview: mark it unsaved without asking for "Show my changes"
+    const quiet = () => { const was = pending; markDirty(); pending = was; paintPending(); if (side && side.classList.contains("open")) drawPanel(); };
     const editClient = (c) => open("Client", () => {
       const j = at("clients", c); if (j < 0) return [note("This client was deleted.")];
       return [itemBody(D.content.clients, j), note("Upload the logo — the site shows the logo only. The name is used when there is no logo."), delBtnFor("clients", c, "client")];
@@ -936,8 +1069,7 @@
         box.replaceChildren(...keys.filter((k2) => !q || k2.toLowerCase().includes(q) || (STR.en[k2] || "").toLowerCase().includes(q) || (STR.ar[k2] || "").includes(q) || (D.text.en[k2] || "").toLowerCase().includes(q)).map((k2) => {
           const changed = k2 in D.text.en || k2 in D.text.ar;
           const row = el("div", { class: `txt${changed ? " changed" : ""}` }, el("code", {}, k2),
-            input(D.text.en[k2] ?? STR.en[k2] ?? "", (x) => { D.text.en[k2] = x; row.classList.add("changed"); }, { long: true }),
-            el("div", { class: "ar" }, input(D.text.ar[k2] ?? STR.ar[k2] ?? "", (x) => { D.text.ar[k2] = x; row.classList.add("changed"); }, { long: true, dir: "rtl" })),
+            biPair({ id: `t:${k2}`, get: (l) => D.text[l][k2] ?? STR[l]?.[k2] ?? "", set: (l, x) => { D.text[l][k2] = x; }, long: true, onSet: () => row.classList.add("changed") }),
             el("button", { class: "btn small", type: "button", title: "Back to the original text", onclick: () => { delete D.text.en[k2]; delete D.text.ar[k2]; markDirty(); draw(); } }, "Reset"));
           return row;
         }));
@@ -966,6 +1098,8 @@
       el("header", { class: "top" },
         el("div", { class: "logo" }, el("img", { src: "../assets/img/logo.svg", alt: "" }), "Dashboard", el("small", {}, cfg.repo)),
         el("span", { id: "pill", class: "pill" }),
+        el("span", { id: "trpill", class: "pill tr", hidden: true }),
+        el("button", { id: "trbtn", class: "btn", type: "button", title: "Automatic English ⇄ Arabic translation", onclick: () => aiSettings() }, aiKey() ? "⇄ Translation ✓" : "⇄ Translation"),
         el("a", { class: "btn", href: "../", target: "_blank", rel: "noopener" }, "View site ↗"),
         el("button", { id: "save", class: "btn primary", type: "button", onclick: save }, "Save & publish"),
         DEMO ? null : el("button", { class: "btn", type: "button", onclick: async () => { if (dirty && !(await ask("You have unsaved changes. Sign out anyway?", { ok: "Sign out", danger: true }))) return; localStorage.removeItem(LS); location.reload(); } }, "Sign out")),

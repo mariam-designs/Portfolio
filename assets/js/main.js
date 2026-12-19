@@ -209,6 +209,7 @@
   /* ======================= HERO ======================= */
   const hero = $("#hero");
   $("[data-hero-name]").textContent = tv(S.name);
+  if (window.__MM_EDIT) $("[data-hero-name]").dataset.f = "name";      // editable in the dashboard's live preview
   const pf = $("[data-pf]");
   pf.innerHTML = [..."Portfolio"].map((c, i) => `<span class="ch" style="--i:${i}">${c}</span>`).join("");
   $(".hero-cta").classList.add("hero-fade", "d2");
@@ -749,6 +750,33 @@
   const yrs = (v) => { const p = String(tv(v) || "").split(/\s+[—–-]\s+/); return p.length === 2 ? `<span>${esc(p[0])} —</span> <span>${esc(p[1])}</span>` : `<span>${esc(p[0])}</span>`; };
   // ID badge: the name on two lines
   const bdLines = (v, wrap) => String(v || "").trim().split(/\s+/).map((w, i) => wrap ? `<span style="--i:${i}"><b>${esc(w)}</b></span>` : esc(w)).join(wrap ? "" : "<br>");
+  // In the dashboard's live preview (window.__MM_EDIT) every text here is tagged so it can be edited in place:
+  // data-f = a field of your details, data-tk = a site text, data-row = one line of a list.
+  const EDIT = !!window.__MM_EDIT;
+  const ef = (path) => (EDIT ? ` data-f="${path}"` : "");
+  // a line left empty is not shown on the real site
+  if (!EDIT) { const filled = (x) => [x.years, x.place, x.role, x.school, x.degree].some((v) => String(tv(v) || "").trim()); S.experience = (S.experience || []).filter(filled); S.education = (S.education || []).filter(filled); }
+  const abText = () => `
+        <div class="ab-head" data-reveal>
+          <p class="ab-lead" data-tk="about.lead">${t("about.lead")}</p>
+          <p class="ab-loc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12Z"/><circle cx="12" cy="10" r="2.6"/></svg><span data-tk="about.basedV">${t("about.basedV")}</span></p>
+        </div>
+        <p class="ab-p" data-reveal data-tk="about.p">${t("about.p")}</p>
+        ${(S.education || []).length || EDIT ? `<div class="xp2 edu" data-reveal data-list="education">
+            <p class="label xp2-h"><span data-tk="about.edu">${t("about.edu")}</span></p>
+            <div class="edu-box"><ol class="xp2-list">${(S.education || []).map((x, i) => `<li style="--d:${i}"${EDIT ? ` data-row="education:${i}"` : ""}><span class="xp2-y"${ef(`education.${i}.years`)}>${EDIT ? esc(tv(x.years)) : yrs(x.years)}</span><span class="xp2-r"><b${ef(`education.${i}.school`)}>${esc(tv(x.school))}</b>${tv(x.degree) || EDIT ? `<small${ef(`education.${i}.degree`)}>${esc(tv(x.degree))}</small>` : ""}</span></li>`).join("")}</ol></div>
+          </div>` : ""}
+        ${(() => {
+          const real = (S.experience || []).length > 0;
+          const rows = real ? S.experience : [0, 1, 2, 3, 4].map(() => ({ years: "20XX — 20XX", role: t("xp.role"), place: t("xp.place") }));
+          const live = EDIT && real;
+          return `<div class="xp2${real ? "" : " is-ph"}" data-reveal data-list="experience">
+            <p class="label xp2-h"><span data-tk="about.exp">${t("about.exp")}</span>${real ? "" : ` <span class="xp2-tag">${t("xp.sample")}</span>`}</p>
+            <ol class="xp2-list">${rows.map((x, i) => { const pl = tv(x.place) || "", ro = tv(x.role) || ""; return live
+              ? `<li style="--d:${i}" data-row="experience:${i}"><span class="xp2-y"${ef(`experience.${i}.years`)}>${esc(tv(x.years))}</span><span class="xp2-r"><b${ef(`experience.${i}.place`)}>${esc(pl)}</b><small${ef(`experience.${i}.role`)}>${esc(ro)}</small></span></li>`
+              : `<li style="--d:${i}"><span class="xp2-y">${yrs(x.years)}</span><span class="xp2-r"><b>${esc(pl || ro)}</b>${pl && ro ? `<small>${esc(ro)}</small>` : ""}</span></li>`; }).join("")}</ol>
+          </div>`;
+        })()}`;
   $("[data-about]").innerHTML = `
     <div class="about">
       <figure class="ab-photo id-wrap" data-reveal>
@@ -756,32 +784,16 @@
           <div class="bd-back" aria-hidden="true"></div>
           <div class="id-card bd">
             <span class="id-slot" aria-hidden="true"></span>
-            <div class="bd-photo">${S.portrait ? `<img src="${esc(S.portrait)}" alt="${esc(tv(S.name))}" loading="lazy">` : ""}</div>
-            <p class="bd-name">${bdLines(tv(S.name), true)}</p>
-            <p class="bd-role">${t("badge.roleV")}</p>
+            <div class="bd-photo"${EDIT ? ' data-img="portrait"' : ""}>${S.portrait ? `<img src="${esc(S.portrait)}" alt="${esc(tv(S.name))}" loading="lazy">` : ""}</div>
+            <p class="bd-name"${ef("name")}>${EDIT ? esc(tv(S.name)) : bdLines(tv(S.name), true)}</p>
+            <p class="bd-role" data-tk="badge.roleV">${t("badge.roleV")}</p>
           </div>
         </div>
       </figure>
-      <div class="ab-text">
-        <div class="ab-head" data-reveal>
-          <p class="ab-lead">${t("about.lead")}</p>
-          <p class="ab-loc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12Z"/><circle cx="12" cy="10" r="2.6"/></svg>${t("about.basedV")}</p>
-        </div>
-        <p class="ab-p" data-reveal>${t("about.p")}</p>
-        ${(S.education || []).length ? `<div class="xp2 edu" data-reveal>
-            <p class="label xp2-h">${t("about.edu")}</p>
-            <div class="edu-box"><ol class="xp2-list">${S.education.map((x, i) => `<li style="--d:${i}"><span class="xp2-y">${yrs(x.years)}</span><span class="xp2-r"><b>${esc(tv(x.school))}</b>${tv(x.degree) ? `<small>${esc(tv(x.degree))}</small>` : ""}</span></li>`).join("")}</ol></div>
-          </div>` : ""}
-        ${(() => {
-          const real = (S.experience || []).length > 0;
-          const rows = real ? S.experience : [0, 1, 2, 3, 4].map(() => ({ years: "20XX — 20XX", role: t("xp.role"), place: t("xp.place") }));
-          return `<div class="xp2${real ? "" : " is-ph"}" data-reveal>
-            <p class="label xp2-h">${t("about.exp")}${real ? "" : ` <span class="xp2-tag">${t("xp.sample")}</span>`}</p>
-            <ol class="xp2-list">${rows.map((x, i) => { const pl = tv(x.place) || "", ro = tv(x.role) || ""; return `<li style="--d:${i}"><span class="xp2-y">${yrs(x.years)}</span><span class="xp2-r"><b>${esc(pl || ro)}</b>${pl && ro ? `<small>${esc(ro)}</small>` : ""}</span></li>`; }).join("")}</ol>
-          </div>`;
-        })()}
-      </div>
+      <div class="ab-text" data-ab-text>${abText()}</div>
     </div>`;
+  // the live preview redraws just the text column after adding or removing a line (the badge keeps swinging)
+  if (EDIT) window.__mmAbout = () => { const el = $("[data-ab-text]"); el.innerHTML = abText(); $$("[data-reveal]", el).forEach((x) => x.classList.add("in")); };
 
   // ID badge on a real lanyard (woven strap + metal swivel clip). Hovering leaves it still;
   // press and drag left/right to swing it — it settles back firmly when you let go.
@@ -889,7 +901,7 @@
       <h2 class="ct5-title" id="contact-t" data-split>${t("contact.title")}</h2>
       <p class="ct5-sub" data-reveal>${t("contact.sub")}</p>
       <ul class="ct5-apps">
-        ${CONTACTS.map((x, i) => `<li data-reveal style="transition-delay:${i * 70}ms"><a class="ct5-app" href="${x.href && x.href !== "cv" ? esc(x.href) : "#contact"}" ${x.href === "cv" ? "data-cv3" : x.href ? (x.k === "mail" ? "" : 'target="_blank" rel="noopener noreferrer"') : "data-missing"} aria-label="${esc(x.label)}">
+        ${CONTACTS.map((x, i) => `<li data-reveal style="transition-delay:${i * 70}ms"><a class="ct5-app" data-link="${x.k}" href="${x.href && x.href !== "cv" ? esc(x.href) : "#contact"}" ${x.href === "cv" ? "data-cv3" : x.href ? (x.k === "mail" ? "" : 'target="_blank" rel="noopener noreferrer"') : "data-missing"} aria-label="${esc(x.label)}">
           <span class="ct5-ic">${ICON[x.k]}</span><span class="ct5-l">${esc(x.label)}</span></a></li>`).join("")}
       </ul>
     </div>`;
@@ -1060,18 +1072,33 @@
     requestAnimationFrame(f);
     setTimeout(() => { countEl.textContent = "100"; lineEl.style.transform = "scaleX(1)"; res(); }, dur + 300);
   });
-  const flyToHeader = () => {
+  // The loader logo flies into the top bar. It follows the top bar's real position on every frame
+  // (the bar slides in at the same time) and resolves only when it has landed, so the swap is seamless.
+  const flyToHeader = () => new Promise((done) => {
+    const img = $("img", headerLogo);
+    logoSvg.style.transition = "filter .6s"; logoSvg.style.transformOrigin = "0 0"; logoSvg.style.transform = "none";
     const from = logoSvg.getBoundingClientRect();
-    const toImg = $("img", headerLogo).getBoundingClientRect();
-    const ink = $$(".lg-body path", logoSvg).map((p) => p.getBoundingClientRect());
-    const il = Math.min(...ink.map((r) => r.left)), ir = Math.max(...ink.map((r) => r.right)), it = Math.min(...ink.map((r) => r.top)), ib = Math.max(...ink.map((r) => r.bottom));
-    const s = ink.length ? toImg.width / (ir - il) : toImg.width / from.width;
-    const tx = ink.length ? toImg.left + toImg.width / 2 - (from.left + ((il + ir) / 2 - from.left) * s) : toImg.left - from.left;
-    const ty = ink.length ? toImg.top + toImg.height / 2 - (from.top + ((it + ib) / 2 - from.top) * s) : toImg.top - from.top;
-    logoSvg.style.transformOrigin = "0 0";
-    logoSvg.style.transition = "transform 1s cubic-bezier(.65,0,.35,1), filter .6s";
-    logoSvg.style.transform = `translate(${tx}px, ${ty}px) scale(${s})`;
-  };
+    const vb = logoSvg.viewBox && logoSvg.viewBox.baseVal;
+    const sameArt = !!(vb && vb.width && /logo\.svg/.test(img.getAttribute("src") || ""));
+    // where the drawing sits inside the loader box: the whole viewBox (same file in the top bar), or just the ink
+    let ox, oy, ow;
+    if (sameArt) { const k0 = Math.min(from.width / vb.width, from.height / vb.height); ox = (from.width - vb.width * k0) / 2; oy = (from.height - vb.height * k0) / 2; ow = vb.width * k0; }
+    else {
+      const ink = $$(".lg-body path", logoSvg).map((p) => p.getBoundingClientRect());
+      const il = ink.length ? Math.min(...ink.map((r) => r.left)) : from.left, ir = ink.length ? Math.max(...ink.map((r) => r.right)) : from.right, it = ink.length ? Math.min(...ink.map((r) => r.top)) : from.top;
+      ox = il - from.left; oy = it - from.top; ow = ir - il;
+    }
+    const ease = (k) => (k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2);
+    const DUR = 1000; let t0 = 0;
+    const step = (now) => {
+      if (!t0) t0 = now;
+      const k = Math.min(1, (now - t0) / DUR), e = ease(k), to = img.getBoundingClientRect();
+      const s = to.width / ow, tx = to.left - from.left - ox * s, ty = to.top - from.top - oy * s;
+      logoSvg.style.transform = `translate(${(tx * e).toFixed(2)}px, ${(ty * e).toFixed(2)}px) scale(${(1 + (s - 1) * e).toFixed(4)})`;
+      if (k < 1) requestAnimationFrame(step); else done();
+    };
+    requestAnimationFrame(step);
+  });
 
   (async () => {
     await fonts;
@@ -1087,9 +1114,10 @@
     }
     loader.classList.add("exit");           // 4) it flies into the top bar
     document.body.classList.add("is-ready");
-    flyToHeader();
-    await wait(1000);
-    headerLogo.classList.remove("hold");
+    await flyToHeader();
+    headerLogo.classList.add("land"); headerLogo.classList.remove("hold");
+    logoSvg.style.visibility = "hidden";   // the top-bar logo takes over on the exact same pixels
+    setTimeout(() => headerLogo.classList.remove("land"), 120);
     loader.style.transition = "opacity .35s"; loader.style.opacity = "0";
     intro();
     await wait(400);

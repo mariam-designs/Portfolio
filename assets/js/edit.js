@@ -42,13 +42,38 @@
     .mm-sec .mm-b.add{box-shadow:0 8px 22px -8px rgba(0,0,0,.7)}
     .mm-top{top:16px;inset-inline-end:auto;inset-inline-start:16px;position:sticky;display:inline-flex;margin:0 0 -40px}
     .mm-hl{outline:2px dashed rgba(250,204,21,.9)!important;outline-offset:4px;border-radius:6px}
+    /* edit in place */
+    .mm-ed{cursor:text;outline:1px dashed transparent;outline-offset:3px;border-radius:4px;transition:outline-color .15s,background .15s;-webkit-user-select:text;user-select:text}
+    .mm-ed:hover{outline-color:rgba(192,132,252,.65)}
+    .mm-ed:focus{outline:2px solid #c084fc;background:rgba(168,85,247,.10)}
+    .mm-ed:empty::before{content:attr(data-ph);opacity:.45}
+    .mm-add{display:flex;justify-content:flex-start;margin:14px 0 0}
+    .mm-edit [data-row]{position:relative}
+    .mm-b.mm-rowx{position:absolute;inset-inline-start:-58px;top:50%;transform:translateY(-50%);min-width:26px;height:26px;padding:0;opacity:0;transition:opacity .15s}
+    .mm-edit [data-row]:hover>.mm-rowx,.mm-edit [data-row]:focus-within>.mm-rowx{opacity:1}
+    @media (hover:none){.mm-b.mm-rowx{opacity:.85;inset-inline-start:auto;inset-inline-end:-4px}}
+    .mm-drop{cursor:pointer;position:relative;outline:2px dashed rgba(192,132,252,.55);outline-offset:-6px}
+    .mm-drop::after{content:attr(data-tip);position:absolute;inset:auto 8px 8px;padding:6px 8px;border-radius:10px;background:rgba(20,10,30,.78);color:#fff;font:700 11px/1.2 Manrope,"IBM Plex Sans Arabic",sans-serif;text-align:center;opacity:0;transition:opacity .2s;pointer-events:none}
+    .mm-drop:hover::after,.mm-drop.mm-over::after{opacity:1}
+    .mm-drop.mm-over{outline-color:#facc15;outline-style:solid}
+    .mm-drop.mm-busy{opacity:.55;filter:grayscale(.4)}
+    #mm-layer .mm-pop{position:absolute;pointer-events:auto;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px;border-radius:16px;background:linear-gradient(180deg,#1d1229,#120c1a);border:1px solid rgba(196,181,253,.26);box-shadow:0 20px 50px -14px rgba(0,0,0,.85);color:#f3edff;font:600 12.5px Manrope,"IBM Plex Sans Arabic",sans-serif}
+    #mm-layer .mm-pop b{flex:1 1 100%;font-size:12px;color:#c4b5fd}
+    #mm-layer .mm-pop small{flex:1 1 100%;opacity:.6}
+    #mm-layer .mm-pop input{flex:1;min-width:0;height:34px;padding:0 10px;border-radius:10px;border:1px solid rgba(196,181,253,.3);background:#1a1124;color:#fff;font:inherit;outline:0}
+    #mm-layer .mm-pop input:focus{border-color:#a855f7;box-shadow:0 0 0 3px rgba(168,85,247,.2)}
+    #mm-layer .mm-pop .x{position:absolute;top:-10px;inset-inline-end:-10px;min-width:26px;height:26px;padding:0}
+    #mm-layer .mm-note{left:50%;bottom:24px;transform:translateX(-50%);max-width:320px}
+    #mm-layer .mm-b.mic{position:absolute;top:0;left:0;pointer-events:auto;min-width:30px;padding:0}
+    #mm-layer .mm-b.mic.on{background:#f87171;color:#fff;animation:mmMic 1.2s infinite}
+    @keyframes mmMic{0%{box-shadow:0 0 0 0 rgba(248,113,113,.6)}70%{box-shadow:0 0 0 10px rgba(248,113,113,0)}100%{box-shadow:0 0 0 0 rgba(248,113,113,0)}}
   ` }));
 
   const btn = (label, title, act, d = {}, cls = "") => {
     const b = document.createElement("button");
     b.type = "button"; b.className = `mm-b ${cls}`; b.textContent = label; b.title = title;
     ["pointerdown", "mousedown", "touchstart"].forEach((ev) => b.addEventListener(ev, (e) => e.stopPropagation(), { passive: true }));
-    b.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); typeof act === "function" ? act() : send(act, d); });
+    b.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); if (typeof flushAll === "function") flushAll(); typeof act === "function" ? act() : send(act, d); });
     return b;
   };
   // section buttons sit in the page; item buttons float in a layer above everything,
@@ -122,12 +147,10 @@
       panel.prepend(w);
     }
     // whole sections: one button that opens the full editor of that part
-    [["hero", [["✎ Home cards", "✎ كروت الواجهة", "home"]]],
-     ["about", [["✎ About & contact", "✎ نبذة وتواصل", "about"]]],
-     ["branding", [["✎ All branding", "✎ كل البراندنج", "branding"], ["＋ New brand", "＋ براند جديد", "brand-new"]]],
+    // (home, about and contact are edited in place — no section button)
+    [["branding", [["✎ All branding", "✎ كل البراندنج", "branding"], ["＋ New brand", "＋ براند جديد", "brand-new"]]],
      ["print", [["✎ Print", "✎ الطباعة", "print"]]],
      ["campaigns", [["✎ Campaigns", "✎ الحملات", "campaigns"], ["＋ New campaign", "＋ حملة جديدة", "camp-new"]]],
-     ["contact", [["✎ Contact details", "✎ بيانات التواصل", "about"]]],
     ].forEach(([id, list]) => {
       const s = document.getElementById(id); if (!s) return;
       bar(s, list.map(([en, ar, k]) => /-new$/.test(k) ? btn(L(en, ar), "", k, {}, "add") : btn(L(en, ar), "", "sec", { k })), "mm-sec mm-bar");
@@ -147,21 +170,148 @@
     // featured posts on the home page
     const fh = document.querySelector("#social .so-feat-h");
     if (fh && !fh.querySelector(".mm-gh")) { const w = document.createElement("span"); w.className = "mm-gh"; w.append(btn(L("☆ Choose featured", "☆ اختيار المميّز"), L("Open all posts and tap ☆", "افتحي كل البوستات واضغطي ☆"), () => window.__mmOpenAll && window.__mmOpenAll("posts"))); fh.append(w); }
+
+    // ---- edit in place: texts, your details, list lines, photo, contact links
+    document.querySelectorAll("[data-f],[data-tk],[data-i18n]").forEach((el) => { if (!el.closest(".loader,#mm-layer,.mm-pop")) (inLink(el) ? null : editable(el)); });
+    document.querySelectorAll("[data-row]").forEach((li) => {
+      if (li.querySelector(":scope > .mm-rowx")) return;
+      const [list, i] = li.dataset.row.split(":"), x = btn("✕", L("Delete this line", "حذف هالسطر"), "row-del", { list, i: +i }, "del mm-rowx");
+      x.contentEditable = "false"; li.append(x);
+    });
+    document.querySelectorAll("[data-list]").forEach((box) => {
+      if (box.querySelector(":scope > .mm-add")) return;
+      const list = box.dataset.list, w = document.createElement("div"); w.className = "mm-add";
+      w.append(btn(list === "experience" ? L("＋ Add experience", "＋ أضف خبرة") : L("＋ Add education", "＋ أضف دراسة"), "", "row-add", { list }, "add"));
+      box.append(w);
+    });
+    document.querySelectorAll("[data-img]").forEach(photoSpot);
+    document.querySelectorAll("[data-link]").forEach((a) => { if (a.dataset.mmLink) return; a.dataset.mmLink = 1; a.addEventListener("click", (e) => { e.preventDefault(); e.stopImmediatePropagation(); linkPop(a); }, true); });
   };
 
-  // texts: hover any sentence → one floating "edit text" button
-  const tb = btn(L("✎ Edit text", "✎ تعديل النص"), "", () => { if (cur) send("text", { key: cur.dataset.i18n || cur.dataset.tk }); }, {}, "mm-txt");
+  /* ---------------- edit in place ---------------- */
+  const escH = (s) => String(s).replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+  const inLink = (el) => !!el.closest("a,button,label,select");
+  // keep only <em>, <b>, <strong> and <br> (the accent words); everything else becomes plain text
+  const clean = (el) => {
+    const walk = (n) => [...n.childNodes].map((c) => c.nodeType === 3 ? escH(c.textContent) : c.nodeType !== 1 ? "" : c.tagName === "BR" ? "<br>" : /^(EM|B|STRONG)$/.test(c.tagName) ? `<${c.tagName.toLowerCase()}>${walk(c)}</${c.tagName.toLowerCase()}>` : walk(c)).join("");
+    return walk(el).replace(/\s+/g, " ").replace(/<(em|b|strong)>\s*<\/\1>/g, "").trim();
+  };
+  const plainOf = (el) => el.innerText.replace(/\s+/g, " ").trim();
+  const timers = new Map();
+  const flushAll = () => [...timers.keys()].forEach((el) => flush(el));
+  const flush = (el) => {
+    clearTimeout(timers.get(el)); timers.delete(el);
+    if (el.dataset.f) {
+      const value = plainOf(el);
+      document.querySelectorAll(`[data-f="${CSS.escape(el.dataset.f)}"]`).forEach((o) => { if (o !== el) o.textContent = value; });
+      send("field", { path: el.dataset.f, value, lang: AR ? "ar" : "en" });
+    } else {
+      const key = el.dataset.tk || el.dataset.i18n, html = clean(el);
+      document.querySelectorAll(`[data-tk="${CSS.escape(key)}"],[data-i18n="${CSS.escape(key)}"]`).forEach((o) => { if (o !== el) o.innerHTML = html; });
+      send("textkey", { key, html, lang: AR ? "ar" : "en" });
+    }
+  };
+  const editable = (el) => {
+    if (el.dataset.mmEd) return; el.dataset.mmEd = "1";
+    try { el.contentEditable = el.dataset.f ? "plaintext-only" : "true"; } catch (_) { el.contentEditable = "true"; }
+    el.spellcheck = false; el.classList.add("mm-ed");
+    if (!plainOf(el)) el.dataset.ph = L("Type here…", "اكتبي هون…");
+    ["pointerdown", "mousedown", "touchstart"].forEach((ev) => el.addEventListener(ev, (e) => e.stopPropagation(), { passive: true }));
+    el.addEventListener("click", (e) => e.stopPropagation());
+    el.addEventListener("input", () => { clearTimeout(timers.get(el)); timers.set(el, setTimeout(() => flush(el), 450)); });
+    el.addEventListener("blur", () => { if (timers.has(el)) flush(el); });
+    el.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); el.blur(); }
+      if (e.key === "Escape") el.blur();
+    });
+    el.addEventListener("paste", (e) => { e.preventDefault(); document.execCommand("insertText", false, (e.clipboardData || window.clipboardData).getData("text/plain")); });
+    el.addEventListener("focus", () => mic.show(el));
+    el.addEventListener("blur", () => mic.hide(el));
+  };
+
+  // texts inside buttons and links: a small ✎ opens the text panel (clicking them still works as usual)
+  const tb = btn("✎", L("Edit this text", "تعديل النص"), () => { if (cur) send("text", { key: cur.dataset.i18n || cur.dataset.tk }); }, {}, "mm-txt");
   document.body.append(tb);
   let cur = null, hideT = 0;
   const showFor = (el) => {
-    clearTimeout(hideT); if (cur && cur !== el) cur.classList.remove("mm-hl");
-    cur = el; el.classList.add("mm-hl");
+    clearTimeout(hideT); cur = el;
     const r = el.getBoundingClientRect();
-    tb.style.display = "inline-flex"; tb.style.top = `${Math.max(6, r.top - 34)}px`;
-    tb.style.left = `${Math.min(innerWidth - 130, Math.max(6, AR ? r.left : r.right - 120))}px`;
+    tb.style.display = "inline-flex"; tb.style.top = `${Math.max(6, r.top - 30)}px`;
+    tb.style.left = `${Math.min(innerWidth - 40, Math.max(6, AR ? r.left - 8 : r.right - 22))}px`;
   };
-  document.addEventListener("mouseover", (e) => { const el = e.target.closest && e.target.closest("[data-i18n],[data-tk]"); if (el) showFor(el); else if (!e.target.closest(".mm-txt")) { clearTimeout(hideT); hideT = setTimeout(() => { tb.style.display = "none"; if (cur) cur.classList.remove("mm-hl"); cur = null; }, 400); } });
+  document.addEventListener("mouseover", (e) => { const el = e.target.closest && e.target.closest("[data-i18n],[data-tk]"); if (el && inLink(el)) showFor(el); else if (!e.target.closest(".mm-txt")) { clearTimeout(hideT); hideT = setTimeout(() => { tb.style.display = "none"; cur = null; }, 500); } });
   addEventListener("scroll", () => { if (cur) showFor(cur); }, { passive: true, capture: true });
+
+  // the photo: click to choose one, or drop a picture on it
+  const pickFile = (accept) => new Promise((res) => { const i = document.createElement("input"); i.type = "file"; i.accept = accept; i.style.display = "none"; i.addEventListener("change", () => { res(i.files[0] || null); i.remove(); }); document.body.append(i); i.click(); });
+  const photoSpot = (box) => {
+    if (box.dataset.mmImg) return; box.dataset.mmImg = "1"; box.classList.add("mm-drop");
+    box.dataset.tip = L("📷 Click or drop a photo", "📷 اضغطي أو اسحبي صورة");
+    const sendFile = (f) => { if (!f || !/^image\//.test(f.type)) return; box.classList.add("mm-busy"); send("img", { key: box.dataset.img, file: f }); };
+    ["pointerdown", "mousedown", "touchstart"].forEach((ev) => box.addEventListener(ev, (e) => e.stopPropagation(), { passive: true }));
+    box.addEventListener("click", async (e) => { e.preventDefault(); e.stopPropagation(); sendFile(await pickFile("image/*")); });
+    box.addEventListener("dragover", (e) => { e.preventDefault(); box.classList.add("mm-over"); });
+    box.addEventListener("dragleave", () => box.classList.remove("mm-over"));
+    box.addEventListener("drop", (e) => { e.preventDefault(); box.classList.remove("mm-over"); sendFile(e.dataTransfer.files[0]); });
+  };
+
+  // contact links: click an icon → a small box to paste the link (the CV takes a PDF)
+  const LINKS = { mail: ["email", L("Email address", "الإيميل"), "name@example.com"], whatsapp: ["links.whatsapp", L("WhatsApp link", "رابط واتساب"), "https://wa.me/9627…"],
+    instagram: ["links.instagram", L("Instagram link", "رابط إنستغرام"), "https://instagram.com/…"], behance: ["links.behance", L("Behance link", "رابط بيهانس"), "https://behance.net/…"],
+    linkedin: ["links.linkedin", L("LinkedIn link", "رابط لينكدإن"), "https://linkedin.com/in/…"] };
+  let pop = null;
+  const closePop = () => { if (pop) { pop.remove(); pop = null; } };
+  const linkPop = (a) => {
+    closePop();
+    const k = a.dataset.link, r = a.getBoundingClientRect();
+    pop = document.createElement("div"); pop.className = "mm-pop";
+    const S = window.SITE || {}, get = (p) => p.split(".").reduce((o, x) => (o || {})[x], S) || "";
+    if (k === "cv") {
+      const b = btn(L("⬆ Upload your CV (PDF)", "⬆ ارفعي السيرة الذاتية (PDF)"), "", async () => { const f = await pickFile("application/pdf"); if (f) { send("img", { key: "cv", file: f }); closePop(); } }, {}, "add");
+      pop.append(Object.assign(document.createElement("b"), { textContent: L("CV", "السيرة الذاتية") }), b, Object.assign(document.createElement("small"), { textContent: L("…or drop the PDF here", "…أو اسحبي الملف هون") }));
+      pop.addEventListener("dragover", (e) => e.preventDefault());
+      pop.addEventListener("drop", (e) => { e.preventDefault(); const f = e.dataTransfer.files[0]; if (f && /pdf/i.test(f.type)) { send("img", { key: "cv", file: f }); closePop(); } });
+    } else if (LINKS[k]) {
+      const [path, label, ph] = LINKS[k];
+      const inp = Object.assign(document.createElement("input"), { type: k === "mail" ? "email" : "url", value: get(path), placeholder: ph, dir: "ltr" });
+      const save = () => { const v = inp.value.trim(); send("field", { path, value: v, lang: AR ? "ar" : "en" }); if (k !== "mail") a.href = v || "#contact"; closePop(); };
+      inp.addEventListener("keydown", (e) => { if (e.key === "Enter") save(); if (e.key === "Escape") closePop(); });
+      pop.append(Object.assign(document.createElement("b"), { textContent: label }), inp, btn(L("Save ✓", "حفظ ✓"), "", save, {}, "add"));
+      setTimeout(() => inp.focus(), 30);
+    } else return;
+    pop.append(btn("✕", L("Close", "إغلاق"), closePop, {}, "x"));
+    layer.append(pop);
+    const pw = Math.min(300, innerWidth - 16);
+    pop.style.width = `${pw}px`; pop.style.left = `${Math.max(8, Math.min(innerWidth - pw - 8, r.left + r.width / 2 - pw / 2))}px`;
+    pop.style.top = `${r.bottom + 10 + 150 > innerHeight ? Math.max(8, r.top - 160) : r.bottom + 10}px`;
+  };
+  addEventListener("pointerdown", (e) => { if (pop && !pop.contains(e.target) && !e.target.closest("[data-link]")) closePop(); }, true);
+
+  // voice typing: a 🎤 next to the text you are editing (Chrome / Edge / Safari)
+  const mic = (() => {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const b = btn("🎤", L("Type with your voice", "اكتبي بصوتك"), () => toggle(), {}, "mic");
+    b.addEventListener("pointerdown", (e) => e.preventDefault());   // keep the text focused
+    b.addEventListener("mousedown", (e) => e.preventDefault());
+    b.style.display = "none"; layer.append(b);
+    let target = null, rec = null, on = false, hideT2 = 0;
+    const place = () => { if (!target || b.style.display === "none") return; const r = target.getBoundingClientRect(); b.style.transform = `translate(${Math.round(Math.max(4, Math.min(innerWidth - 40, AR ? r.left - 38 : r.right + 6)))}px, ${Math.round(Math.max(4, r.top + r.height / 2 - 15))}px)`; requestAnimationFrame(place); };
+    const stop = () => { on = false; b.classList.remove("on"); try { rec && rec.stop(); } catch (_) {} };
+    const toggle = () => {
+      if (on) return stop();
+      if (!target) return;
+      rec = new SR(); rec.lang = AR ? "ar-JO" : "en-US"; rec.interimResults = false; rec.continuous = true;
+      rec.onresult = (e) => { for (let i = e.resultIndex; i < e.results.length; i++) if (e.results[i].isFinal) { target.focus(); const sp = target.innerText.trim() && !/\s$/.test(target.innerText) ? " " : ""; document.execCommand("insertText", false, sp + e.results[i][0].transcript.trim()); } };
+      rec.onerror = (e) => { stop(); if (e.error === "not-allowed") alertBox(L("Allow the microphone for this page to type with your voice.", "اسمحي للمايكروفون بهالصفحة عشان تكتبي بصوتك.")); };
+      rec.onend = () => { if (on) stop(); };
+      on = true; b.classList.add("on"); rec.start();
+    };
+    return {
+      show: (el) => { if (!SR) return; clearTimeout(hideT2); if (target !== el && on) stop(); target = el; b.style.display = "inline-flex"; place(); },
+      hide: () => { hideT2 = setTimeout(() => { if (on) return; b.style.display = "none"; target = null; }, 250); },
+    };
+  })();
+  const alertBox = (msg) => { const d = document.createElement("div"); d.className = "mm-pop mm-note"; d.textContent = msg; layer.append(d); setTimeout(() => d.remove(), 4000); };
 
   // messages from the dashboard
   addEventListener("message", (e) => {
@@ -169,6 +319,23 @@
     const m = e.data;
     if (m.type === "mm-text") document.querySelectorAll(`[data-i18n="${CSS.escape(m.key)}"],[data-tk="${CSS.escape(m.key)}"]`).forEach((el) => (el.innerHTML = AR ? m.ar : m.en));
     if (m.type === "mm-open-all" && window.__mmOpenAll) window.__mmOpenAll(m.tab || "posts");
+    // a line was added or removed: redraw the About text column at once, and put the cursor in the new line
+    if (m.type === "mm-site") {
+      Object.assign(window.SITE || {}, m.site || {});
+      if (window.__mmAbout) window.__mmAbout();
+      decorate();
+      if (m.focus) setTimeout(() => { const el = document.querySelector(`[data-f="${CSS.escape(m.focus)}"]`); if (el) { el.scrollIntoView({ block: "center", behavior: "smooth" }); el.focus(); const s = getSelection(), r = document.createRange(); r.selectNodeContents(el); s.removeAllRanges(); s.addRange(r); } }, 60);
+    }
+    // a photo was uploaded: show it straight away
+    if (m.type === "mm-img") {
+      document.querySelectorAll(`[data-img="${CSS.escape(m.key)}"]`).forEach((box) => {
+        box.classList.remove("mm-busy");
+        if (!m.url) return;
+        let img = box.querySelector("img"); if (!img) { img = document.createElement("img"); img.alt = ""; box.append(img); }
+        img.src = m.url;
+      });
+      if (m.key === "cv" && m.url) alertBox(L("CV uploaded ✓", "انرفعت السيرة الذاتية ✓"));
+    }
     if (m.type === "mm-reload") {
       const sheet = document.querySelector("[data-sheet]"), body = document.querySelector("[data-sheet-body]"), p = document.querySelector(".sh-social [data-so-panel]");
       const isOpen = sheet && sheet.classList.contains("open"), bi = isOpen && document.querySelector("[data-sheet-body] article[data-bi]");
