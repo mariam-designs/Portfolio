@@ -597,7 +597,17 @@
 
   // sets (grids, rows, carousels) shown under their client; drag reorders within a client
   const byClientIdx = (arr) => { const m = new Map(); arr.forEach((x, i) => { const k = ((x && x.brand) || "").trim(); if (!m.has(k)) m.set(k, []); m.get(k).push(i); }); return [...m]; };
-  const clientHead = (name, n, what) => el("div", { class: "client-h" }, el("b", {}, name || "No client name yet"), el("span", {}, `${n} ${what}`));
+  // each client's logo (Social): shows next to the client name on the site and inside its stories ring
+  const logoBtn = (name) => {
+    const key = (name || "").trim(); if (!key) return null;
+    const SL = D.content.socialLogos || (D.content.socialLogos = {}), cur = SL[key];
+    const pick = async () => { const f = await pickFiles(); if (!f.length) return; const [p] = await uploadMany(f); if (p) { SL[key] = p; markDirty(); render(); } };
+    return el("span", { class: "lg-wrap" },
+      el("button", { class: `lg-btn${cur ? " has" : ""}`, type: "button", title: cur ? "Change this client’s logo" : "Add this client’s logo — it shows next to the name and in the stories ring", onclick: pick },
+        cur ? el("img", { src: srcURL(cur), alt: "" }) : el("span", {}, "+"), "Logo"),
+      cur ? el("button", { class: "btn icon danger lg-x", type: "button", title: "Remove the logo", onclick: () => { delete SL[key]; markDirty(); render(); } }, "✕") : null);
+  };
+  const clientHead = (name, n, what) => el("div", { class: "client-h" }, logoBtn(name), el("b", {}, name || "No client name yet"), el("span", {}, `${n} ${what}`));
   const setCardsByClient = (arr, bodyFn, what) => byClientIdx(arr).map(([name, list]) => {
     const box = el("div", { class: "sortlist" }, list.map((i) => setCard(arr, i, bodyFn)));
     sortable(box, ".card", (a, b) => { const sub = list.map((i) => arr[i]); moveItem(sub, a, b); list.forEach((i, j) => (arr[i] = sub[j])); }, ".grip");
@@ -692,12 +702,13 @@
     // one group per client, 4 in a row — just like the site
     const groups = new Map(); idx.forEach((i) => { const k = (all[i].brand || "").trim(); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(i); });
     groups.forEach((list, name) => {
-      const nameIn = input(name, (x) => list.forEach((i) => (all[i].brand = x))); nameIn.placeholder = "Client name (shows on the website)";
+      let was = name;   // a renamed client keeps its logo
+      const nameIn = input(name, (x) => { list.forEach((i) => (all[i].brand = x)); const SL = D.content.socialLogos; if (SL && SL[was.trim()] && x.trim()) { SL[x.trim()] = SL[was.trim()]; delete SL[was.trim()]; } was = x; }); nameIn.placeholder = "Client name (shows on the website)";
       const grid = el("div", { class: `postcards c4${story ? " story" : ""}` }, list.map(card));
       sortable(grid, ".postcard", (a, b) => { const sub = list.map((i) => all[i]); moveItem(sub, a, b); list.forEach((i, j) => (all[i] = sub[j])); });
       fileDrop(grid, (files) => addFiles(files, name, list[list.length - 1]));
       out.push(el("section", { class: "client" },
-        el("div", { class: "client-h" }, el("div", { class: "grow" }, nameIn), el("span", {}, `${list.length} ${story ? "stories" : "posts"}`),
+        el("div", { class: "client-h" }, logoBtn(name), el("div", { class: "grow" }, nameIn), el("span", {}, `${list.length} ${story ? "stories" : "posts"}`),
           el("button", { class: "btn small", type: "button", onclick: async () => { const files = await pickFiles({ multiple: true }); if (files.length) addFiles(files, name, list[list.length - 1]); } }, story ? "+ Add stories" : "+ Add posts")),
         grid));
     });
@@ -1253,6 +1264,7 @@
       text: { en: { ...(remote && remote.text && remote.text.en) }, ar: { ...(remote && remote.text && remote.text.ar) } },
     };
     ["social", "socialGrids", "socialRows", "socialCarousels", "branding", "campaigns", "clients", "heroCards"].forEach((k2) => { if (!Array.isArray(D.content[k2])) D.content[k2] = []; });
+    if (!D.content.socialLogos || typeof D.content.socialLogos !== "object" || Array.isArray(D.content.socialLogos)) D.content.socialLogos = {};
     // clients: just a name and an optional small logo
     D.content.clients = D.content.clients.map((c) => (typeof c === "string" ? { name: c, logo: "" } : { name: c.name || "", logo: c.logo || c.src || "" }));
     // every single post is 4:5 now (1080 × 1350)

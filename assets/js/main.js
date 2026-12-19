@@ -167,6 +167,7 @@
   sNext.addEventListener("click", () => showSheet(sheetList, sheetIdx + 1, sheetRender, sKind.textContent));
   const closeSheet = () => { if (!sheet.classList.contains("open")) return; if (history.state && history.state.mmSheet) history.back(); else closeModal(sheet); };
   addEventListener("popstate", () => {
+    if (window.__mmPop && window.__mmPop()) return;      // story viewer / full-screen grid close first
     if (viewer.classList.contains("open")) closeModal(viewer);
     if (sheet.classList.contains("open")) closeModal(sheet);
   });
@@ -477,6 +478,66 @@
     const io = new IntersectionObserver((ents) => ents.forEach((en) => { if (en.isIntersecting) { en.target.classList.add("is-in"); io.unobserve(en.target); } }), { root: sBody, threshold: 0.14, rootMargin: "0px 0px -6% 0px" });
     els.forEach((e) => io.observe(e));
   };
+  // the framed picture hangs on a nail: grab it and swing it left / right like the ID badge — it swings back and settles
+  const bcSwing = () => {
+    const f = $(".bc-frame", sBody), img = f && $("img", f); if (!img) return;
+    const NAIL = 34;                                     // the nail sits this far above the frame
+    img.style.transformOrigin = `50% -${NAIL}px`;
+    let th = 0, w = 0, drag = false, raf = 0, last = 0, acc = 0, a0 = 0, th0 = 0, lt = 0;
+    const len = () => img.offsetHeight * 0.55 + NAIL;
+    const pivot = () => { const r = f.getBoundingClientRect(); return [r.left + r.width / 2, r.top - NAIL]; };
+    const draw = () => { img.style.transform = th ? `rotate(${(th * 180 / Math.PI).toFixed(3)}deg)` : ""; };
+    const sim = () => { if (!drag) { w += -Math.sin(th) * (9.8 / len()) * 0.5 - w * 0.035; th += w; } };
+    const step = (now) => {
+      const dt = last ? Math.min(100, now - last) : 16.7; last = now; acc += dt;
+      let n = 0; while (acc >= 16.7 && n < 6) { acc -= 16.7; n++; sim(); } if (n === 6) acc = 0;
+      draw();
+      if (!drag && Math.abs(th) < 0.0006 && Math.abs(w) < 0.0003) { th = w = 0; draw(); raf = 0; }
+      else raf = requestAnimationFrame(step);
+    };
+    const kick = () => { if (!raf) { last = 0; acc = 0; raf = requestAnimationFrame(step); } };
+    const ang = (e) => { const [ax, ay] = pivot(); return Math.atan2(e.clientX - ax, Math.max(60, e.clientY - ay)); };
+    const move = (e) => {
+      if (!drag) return;
+      const nt = Math.max(-0.32, Math.min(0.32, th0 + (ang(e) - a0) * 0.9));
+      const now = performance.now(), d = Math.max(8, now - lt) / 16.7; lt = now;
+      w = w * 0.5 + ((nt - th) / d) * 0.5; th = nt;
+    };
+    const up = () => {
+      if (!drag) return; drag = false; f.classList.remove("grabbing"); w = Math.max(-0.03, Math.min(0.03, w));
+      removeEventListener("pointermove", move); removeEventListener("pointerup", up); removeEventListener("pointercancel", up); kick();
+    };
+    img.addEventListener("pointerdown", (e) => {
+      if (e.button > 0) return;
+      e.preventDefault(); drag = true; a0 = ang(e); th0 = th; lt = performance.now(); f.classList.add("grabbing");
+      addEventListener("pointermove", move); addEventListener("pointerup", up); addEventListener("pointercancel", up); kick();
+    });
+    img.addEventListener("dragstart", (e) => e.preventDefault());
+  };
+  // the colours: on a laptop each swatch widens smoothly with the mouse (a soft wave that follows it, not a jump from one to the next)
+  const bcFluid = () => {
+    const pal = $(".bc-pal", sBody); if (!pal || !fine) return;
+    const sws = $$(".bc-sw", pal); if (sws.length < 2) return;
+    pal.classList.add("fluid");
+    const base = sws.map((_, i) => (i ? 1 : 1.7)), cur = base.slice();
+    let mx = null, raf = 0;
+    const frame = () => {
+      raf = 0;
+      if (getComputedStyle(pal).flexDirection === "column") { sws.forEach((s) => (s.style.flexGrow = "")); return; }
+      const r = pal.getBoundingClientRect(); let moving = false;
+      const cx = sws.map((s) => { const b = s.getBoundingClientRect(); return (b.left + b.width / 2 - r.left) / r.width; });
+      sws.forEach((s, i) => {
+        const tg = mx == null ? base[i] : 1 + 1.6 * Math.exp(-(((mx - cx[i]) / 0.17) ** 2));
+        cur[i] += (tg - cur[i]) * 0.11;
+        if (Math.abs(tg - cur[i]) > 0.002) moving = true;
+        s.style.flexGrow = cur[i].toFixed(4);
+      });
+      if (moving) raf = requestAnimationFrame(frame);
+    };
+    const go = () => { if (!raf) raf = requestAnimationFrame(frame); };
+    pal.addEventListener("pointermove", (e) => { const r = pal.getBoundingClientRect(); mx = (e.clientX - r.left) / r.width; go(); });
+    pal.addEventListener("pointerleave", () => { mx = null; go(); });
+  };
   // vision board: photos (ivory border + tape) and cut-outs placed by "x,y,w,rotate,z" (desktop: p, phone: m) in percent of the board
   const bcBoard = (items) => `<div class="bc-board">${items.filter(has).map((it, i) => {
       const [x, y, w, r, z] = String(it.p || "0,0,30,0,1").split(",").map(Number), [mx, my, mw, mr, mz] = String(it.m || it.p || "0,0,40,0,1").split(",").map(Number);
@@ -507,7 +568,7 @@
     const ROT = [-2.4, 1.8, -1.2];
     const note = (f, i) => `<figure class="bc-note" data-a="note" style="--d:${i * 130}ms;--r:${ROT[i % 3]}deg"><span class="bc-tape" aria-hidden="true"></span><figcaption dir="ltr">${esc(f.family)}</figcaption>${bcImg(f, "", false)}</figure>`;
     const arF = fonts.filter((f) => f.script === "ar"), enF = fonts.filter((f) => f.script !== "ar");
-    setTimeout(bcAnimate, 40);
+    setTimeout(() => { bcAnimate(); bcSwing(); bcFluid(); }, 40);
     return `
     <article class="sh bc" style="--brand:${b.accent}" data-bi="${brands.indexOf(b)}">
       <header class="bc-hero" data-a="rise">
@@ -569,17 +630,39 @@
   const cars = C.socialCarousels || [];
   const FMT = { story: ["9/16", "1080 × 1920"], post: ["4/5", "1080 × 1350"], square: ["1/1", "1080 × 1080"] };
   const handle = (b) => (b || "").toLowerCase().replace(/\s+/g, ".");
-  const igHead = (brand, n) => `<div class="ig-head"><i class="ig-av">${esc((brand || "?").trim()[0])}</i><div><b>${esc(handle(brand))}</b>${n ? `<span>${num(n)} ${t("so.postsN")}</span>` : ""}</div></div>`;
+  // each client's logo: the one set for it in Social (dashboard), else its logo in Previous clients / Branding, else its first letter
+  const normName = (x) => String(x || "").trim().toLowerCase();
+  const logoOf = (name) => {
+    const n = normName(name); if (!n) return "";
+    const SL = C.socialLogos || {};
+    for (const k in SL) if (normName(k) === n && SL[k]) return SL[k];
+    const c = (C.clients || []).find((x) => normName(x.name) === n && (x.logo || x.src)); if (c) return c.logo || c.src;
+    const b = brands.find((x) => (normName(x.name) === n || normName(x.nameAr) === n) && x.logo && x.logo.src);
+    return b ? b.logo.src : "";
+  };
+  const avatar = (name, cls = "ig-av") => {
+    const lg = logoOf(name);
+    if (lg) return `<i class="${cls} has-lg"><img src="${esc(lg)}" alt="" loading="lazy" decoding="async"></i>`;
+    if (!String(name || "").trim() && S.logo) return `<i class="${cls} has-lg is-me"><img src="${esc(S.logo)}" alt=""></i>`;
+    return `<i class="${cls}">${esc((name || "?").trim()[0] || "?")}</i>`;
+  };
+  const igHead = (brand, n) => `<div class="ig-head">${avatar(brand)}<div><b>${esc(handle(brand))}</b>${n ? `<span>${num(n)} ${t("so.postsN")}</span>` : ""}</div></div>`;
+  // stories are plain 9:16 frames (the story look lives in the stories bar / viewer)
   const socItem = (s, frameAr) => `
     <figure class="so ${s.format}" style="--ar:${frameAr || FMT[s.format][0]}" data-si="${soc.indexOf(s)}">
-      <div class="so-frame" data-zoom='${zoomData(s, FMT[s.format][0])}' data-cursor="view">
-        ${imgHtml(s)}
-        ${s.format === "story" && !frameAr ? `<div class="story-ui"><div class="bars"><i></i><i></i><i></i></div><div class="who"><i></i>${esc(handle(s.brand))}</div></div>` : ""}
-      </div>
+      <div class="so-frame" data-zoom='${zoomData(s, FMT[s.format][0])}' data-cursor="view">${imgHtml(s)}</div>
       <figcaption><span>${esc(s.brand || "")}</span><span>${t("social." + s.format)}</span></figcaption>
     </figure>`;
-  const IG_ACTS = `<div class="ig-actions" aria-hidden="true"><span class="ig-acts"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 0 1-11.8 7L4 20l1-4.2A8 8 0 1 1 20 12z"/></svg><svg viewBox="0 0 24 24"><path d="M21 3L10 14M21 3l-7 18-4-7-7-4z"/></svg></span><span></span><svg class="ig-save" viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg></div>`;
-  const igPost = (s) => `
+  const ACT3 = `<span class="ig-acts"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 0 1-11.8 7L4 20l1-4.2A8 8 0 1 1 20 12z"/></svg><svg viewBox="0 0 24 24"><path d="M21 3L10 14M21 3l-7 18-4-7-7-4z"/></svg></span>`;
+  const IG_ACTS = `<div class="ig-actions" aria-hidden="true">${ACT3}<span></span><svg class="ig-save" viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg></div>`;
+  // bare: inside the gallery the client's logo and name sit in the group title, so the post keeps only like · comment · share
+  const igPost = (s, bare) => bare ? `
+    <figure class="so igp igp--bare ${s.format}" data-si="${soc.indexOf(s)}">
+      <div class="ig-card ig-post">
+        <div class="so-frame" style="--ar:${FMT[s.format][0]}" data-zoom='${zoomData(s, FMT[s.format][0])}' data-cursor="view">${imgHtml(s)}</div>
+        <div class="ig-actions" aria-hidden="true">${ACT3}</div>
+      </div>
+    </figure>` : `
     <figure class="so igp ${s.format}" data-si="${soc.indexOf(s)}">
       <div class="ig-card ig-post">${igHead(s.brand)}<span class="ig-more" aria-hidden="true"><i></i><i></i><i></i></span>
         <div class="so-frame" style="--ar:${FMT[s.format][0]}" data-zoom='${zoomData(s, FMT[s.format][0])}' data-cursor="view">${imgHtml(s)}</div>
@@ -588,10 +671,11 @@
       <figcaption><span>${esc(s.brand || "")}</span><span>${t("social." + s.format)}</span></figcaption>
     </figure>`;
   const tileHtml = (a, z = true) => z ? `<div class="ig-t" data-zoom='${zoomData(pic(a), "4/5")}' data-cursor="view">${imgHtml(pic(a))}</div>` : `<div class="ig-t">${imgHtml(pic(a))}</div>`;
+  // a grid: the whole card opens it full screen (data-grid-open), then a tile opens as a photo you can swipe through
   const igGrid = (g, open) => `
     <figure data-gi="${grids.indexOf(g)}" class="ig${open != null ? " ig--open" : ""}"${open != null ? ` data-grid-open="${open}" data-cursor="view" role="button" tabindex="0" aria-label="${esc(g.brand || "")}"` : ""}>
       <div class="ig-card">${igHead(g.brand, g.tiles.length)}<div class="ig-tiles">${g.tiles.map((a) => tileHtml(a, open == null)).join("")}</div></div>
-      <figcaption><span>${esc(g.brand || "")}</span><span>${t("social.grid")}</span></figcaption>
+      ${open != null ? "" : `<figcaption><span>${esc(g.brand || "")}</span><span>${t("social.grid")}</span></figcaption>`}
     </figure>`;
   const igRow = (g) => `
     <figure class="ig ig--row" data-ri="${rows.indexOf(g)}">
@@ -602,9 +686,9 @@
       </div>
       <figcaption><span>${esc(g.brand || "")}</span><span>${t("social.row")}</span></figcaption>
     </figure>`;
-  const carousel = (c, i) => `
-    <figure data-cxi="${cars.indexOf(c)}" class="car${typeof i === "number" ? " car--open" : ""}"${typeof i === "number" ? ` data-car-open="${i}" data-cursor="view"` : ""}>
-      <div class="ig-card ig-post">${igHead(c.brand)}<span class="ig-more" aria-hidden="true"><i></i><i></i><i></i></span>
+  const carousel = (c, i, bare) => `
+    <figure data-cxi="${cars.indexOf(c)}" class="car${typeof i === "number" ? " car--open" : ""}${bare ? " car--bare" : ""}"${typeof i === "number" ? ` data-car-open="${i}" data-cursor="view"` : ""}>
+      <div class="ig-card ig-post">${bare ? "" : `${igHead(c.brand)}<span class="ig-more" aria-hidden="true"><i></i><i></i><i></i></span>`}
         <div class="car-view">
           <div class="car-track">${c.slides.map((a) => `<div class="car-s">${imgHtml(pic(a))}</div>`).join("")}</div>
           <button class="car-btn prev" type="button" data-car="-1" aria-label="${t("social.prev")}"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
@@ -614,10 +698,10 @@
         <div class="ig-actions" aria-hidden="true">
           <span class="ig-acts"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 0 1-11.8 7L4 20l1-4.2A8 8 0 1 1 20 12z"/></svg><svg viewBox="0 0 24 24"><path d="M21 3L10 14M21 3l-7 18-4-7-7-4z"/></svg></span>
           <div class="car-dots">${c.slides.map((_, i) => `<i${i ? "" : ' class="on"'}></i>`).join("")}</div>
-          <svg class="ig-save" viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg>
+          ${bare ? "<span></span>" : '<svg class="ig-save" viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg>'}
         </div>
       </div>
-      <figcaption><span>${esc(c.brand || "")}</span><span>${t("social.carousel")} · ${num(c.slides.length)} ${t("so.slides")}</span></figcaption>
+      ${bare ? "" : `<figcaption><span>${esc(c.brand || "")}</span><span>${t("social.carousel")} · ${num(c.slides.length)} ${t("so.slides")}</span></figcaption>`}
     </figure>`;
   // single posts and stories keep the dashboard order; the home page shows only the featured posts
   const singles = soc.filter((s) => s.format !== "story");
@@ -631,14 +715,25 @@
   const soTabs = (cur) => `<div class="so-tabs so-tabs--5" role="tablist">${SO_TABS.map((k) => `<button type="button" role="tab" class="so-tab${k === cur ? " on" : ""}" aria-selected="${k === cur}" data-so-tab="${k}">${t(SO_LABEL[k])}<b>${pad2(SO_LIST[k].length)}</b></button>`).join("")}</div>`;
   // clients in the order they first appear in the dashboard; each keeps its items' order
   const byClient = (list) => { const m = new Map(); list.forEach((x, i) => { const k = (x.brand || "").trim(); if (!m.has(k)) m.set(k, []); m.get(k).push([x, i]); }); return [...m]; };
+  // a client title: logo + name (+ how many)
+  const ghLabel = (name, n) => `<span class="so-gl">${avatar(name, "so-lg")}<span>${esc(name || t("so.other"))}</span></span>${n ? `<b>${pad2(n)}</b>` : ""}`;
   const clientGroups = (list, cls, item, kind = "") => byClient(list).map(([name, xs]) =>
-    `<section class="so-group so-client" data-client="${esc(name)}" data-kind="${kind}"><h3 class="so-gh"><span>${esc(name || t("so.other"))}</span><b>${pad2(xs.length)}</b></h3><div class="${cls}">${xs.map(([x, i]) => item(x, i)).join("")}</div></section>`).join("");
+    `<section class="so-group so-client" data-client="${esc(name)}" data-kind="${kind}"><h3 class="so-gh">${ghLabel(name, xs.length)}</h3><div class="${cls}">${xs.map(([x, i]) => item(x, i)).join("")}</div></section>`).join("");
+
+  /* ---------- stories bar: one ring per client, like Instagram ---------- */
+  const storyClients = byClient(stories);
+  let seenSt = []; try { seenSt = JSON.parse(localStorage.getItem("mm-seen-st") || "[]"); } catch (e) {}
+  const storyBar = () => storyClients.length ? `<div class="sty-bar" role="list" aria-label="${isAr ? "القصص" : "Stories"}">${storyClients.map(([name, xs], k) =>
+    `<button type="button" class="sty-b${seenSt.includes(name) ? " seen" : ""}" role="listitem" data-story="${k}" aria-label="${esc((name || t("so.other")) + " · " + num(xs.length))}"><span class="sty-ring">${avatar(name, "sty-av")}</span><span class="sty-nm">${esc(name || t("so.other"))}</span></button>`).join("")}</div>` : "";
+
   const soPanel = (k) => {
-    if (k === "grids") return clientGroups(grids, "so-grids", (g) => igGrid(g), "grids");
+    // grids: one per client, side by side on a laptop (stacked on a phone); a grid opens full screen
+    if (k === "grids") return `<div class="so-grid-row">${grids.map((g, i) => [g, i]).filter(([g]) => (g.tiles || []).length).map(([g, i]) =>
+      `<section class="so-client so-gcol" data-client="${esc((g.brand || "").trim())}" data-kind="grids"><h3 class="so-gh">${ghLabel((g.brand || "").trim())}</h3>${igGrid(g, i)}</section>`).join("")}</div>`;
     if (k === "rows") return clientGroups(rows, "so-grids so-rowsl", (r) => igRow(r), "rows");
-    if (k === "carousels") return clientGroups(cars, "so-cars", (c, i) => carousel(c, i), "carousels");
+    if (k === "carousels") return clientGroups(cars, "so-cars", (c, i) => carousel(c, i, true), "carousels");
     if (k === "stories") return clientGroups(stories, "so-stories", (s) => socItem(s), "stories");
-    return clientGroups(singles, "so-posts", (s) => igPost(s), "posts");
+    return storyBar() + clientGroups(singles, "so-posts", (s) => igPost(s, true), "posts");
   };
   // carousels: arrows, dots and counter follow the swipe
   const wireCars = (root) => $$(".car-view", root).forEach((v) => {
@@ -646,30 +741,272 @@
     const upd = () => { const i = Math.round(tr.scrollLeft / tr.clientWidth); dots.forEach((d, j) => d.classList.toggle("on", j === i)); n.textContent = i + 1; v.dataset.i = i; v.classList.toggle("first", i === 0); v.classList.toggle("last", i === dots.length - 1); };
     tr.addEventListener("scroll", upd, { passive: true }); upd();
   });
-  document.addEventListener("click", (e) => {
-    const b = e.target.closest("[data-car]"); if (!b) return;
-    const tr = $(".car-track", b.closest(".car-view")); if (tr._gl) return;
-    const w = tr.clientWidth, dir = (getComputedStyle(tr).direction === "rtl" ? -1 : 1) * +b.dataset.car;
-    const from = tr.scrollLeft, to = Math.round(from / w) * w + dir * w;
+  // glide a swipe track to a scroll position (soft start, soft landing)
+  const glide = (tr, to, D = 620) => {
+    if (tr._gl) return;
     if (reduce) { tr.scrollLeft = to; return; }
-    const ease = (k) => k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;   // soft start, soft landing
-    tr.style.scrollSnapType = "none"; tr._gl = true; const t0 = performance.now(), D = 620;
+    const from = tr.scrollLeft, ease = (k) => k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+    tr.style.scrollSnapType = "none"; tr._gl = true; const t0 = performance.now();
     const f = (now) => {
       const k = Math.min(1, (now - t0) / D); tr.scrollLeft = from + (to - from) * ease(k);
       if (k < 1) requestAnimationFrame(f); else { tr.style.scrollSnapType = ""; tr._gl = false; }
     };
     requestAnimationFrame(f);
+  };
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-car]"); if (!b) return;
+    const tr = $(".car-track", b.closest(".car-view")); if (tr._gl) return;
+    const w = tr.clientWidth, dir = (getComputedStyle(tr).direction === "rtl" ? -1 : 1) * +b.dataset.car;
+    glide(tr, Math.round(tr.scrollLeft / w) * w + dir * w);
+    const car = b.closest(".car"); if (car && car === autoCar) autoRestart();
   });
+
+  // carousels play by themselves: on a laptop while the mouse is over one, on a phone while it sits in the middle of the screen.
+  // Only one plays at a time; it loops back to the first slide after the last.
+  const AUTO_MS = 2800;
+  let autoCar = null, autoT = 0;
+  const autoStep = () => {
+    const car = autoCar, tr = car && $(".car-track", car);
+    if (!tr || !car.isConnected) return autoStop();
+    if (tr._gl || tr._touch) return;
+    const w = tr.clientWidth, n = tr.children.length; if (n < 2 || !w) return;
+    const i = Math.round(Math.abs(tr.scrollLeft) / w), nx = (i + 1) % n;
+    glide(tr, (getComputedStyle(tr).direction === "rtl" ? -1 : 1) * nx * w, nx ? 700 : 900);
+  };
+  const autoRestart = () => { clearInterval(autoT); autoT = setInterval(autoStep, AUTO_MS); };
+  const autoStart = (car) => {
+    if (car === autoCar) return;
+    autoStop(); if (!car || $$(".car-s", car).length < 2) return;
+    autoCar = car; car.classList.add("is-auto"); autoRestart();
+  };
+  const autoStop = () => { clearInterval(autoT); autoT = 0; if (autoCar) autoCar.classList.remove("is-auto"); autoCar = null; };
+  document.addEventListener("touchstart", (e) => { const tr = e.target.closest && e.target.closest(".car-track"); if (tr) tr._touch = true; }, { passive: true });
+  document.addEventListener("touchend", (e) => { const tr = e.target.closest && e.target.closest(".car-track"); if (tr) { tr._touch = false; if (autoCar && autoCar.contains(tr)) autoRestart(); } }, { passive: true });
+  const covered = () => $(".stv.open, .gv.open, .viewer.open, .modal.open");
+  if (fine) {
+    document.addEventListener("pointerover", (e) => { const car = e.target.closest && e.target.closest(".car"); if (car && !covered()) autoStart(car); });
+    document.addEventListener("pointerout", (e) => { const car = e.target.closest && e.target.closest(".car"); if (car && car === autoCar && !(e.relatedTarget && car.contains(e.relatedTarget))) autoStop(); });
+  } else {
+    let q = 0;
+    const pickCar = () => {
+      q = 0; if (covered()) return autoStop();
+      const mid = innerHeight / 2; let best = null, bd = 1e9;
+      $$(".car").forEach((c) => {
+        if (c.closest(".sheet") && !sheet.classList.contains("open")) return;
+        const r = c.getBoundingClientRect(); if (!r.height || r.bottom < 0 || r.top > innerHeight || r.right < 0 || r.left > innerWidth) return;
+        const d = Math.abs(r.top + r.height / 2 - mid); if (d < r.height * 0.45 && d < bd) { bd = d; best = c; }
+      });
+      best ? autoStart(best) : autoStop();
+    };
+    window.__mmPickCar = () => { if (!q) q = requestAnimationFrame(pickCar); };
+    document.addEventListener("scroll", (e) => { if (e.target.classList && e.target.classList.contains("car-track")) return; window.__mmPickCar(); }, true);
+    addEventListener("resize", window.__mmPickCar);
+  }
+  const pickCarSoon = () => window.__mmPickCar && setTimeout(window.__mmPickCar, 400);
+
+  /* ---------- overlays of their own (story viewer, full-screen grid): the phone's back button closes them ---------- */
+  const ovPush = () => { try { history.pushState({ mmOv: 1 }, ""); } catch (e) {} };
+  const ovUnlock = () => { if (!$(".sheet.open, .modal.open, .viewer.open, .stv.open, .gv.open")) doc.classList.remove("locked"); };
+  const ovClose = (fn) => { if (history.state && history.state.mmOv) history.back(); else fn(); };
+
+  /* ---------- story viewer: each client's stories play one after another, then the next client's ---------- */
+  const stv = document.createElement("div");
+  stv.className = "stv"; stv.setAttribute("role", "dialog"); stv.setAttribute("aria-modal", "true"); stv.setAttribute("aria-label", isAr ? "القصص" : "Stories");
+  stv.innerHTML = `<div class="stv-bg" data-stv-x></div>
+    <button class="stv-arw prev" type="button" data-stv-go="-1" aria-label="${t("social.prev")}">${isAr ? ICON.next : ICON.prev}</button>
+    <div class="stv-card">
+      <div class="stv-media"></div>
+      <div class="stv-shade" aria-hidden="true"></div>
+      <div class="stv-bars"></div>
+      <div class="stv-top"><span class="stv-who"></span><button class="stv-x" type="button" data-stv-x aria-label="${t("sheet.close")}">✕</button></div>
+    </div>
+    <button class="stv-arw next" type="button" data-stv-go="1" aria-label="${t("social.next")}">${isAr ? ICON.prev : ICON.next}</button>`;
+  document.body.append(stv);
+  const stCard = $(".stv-card", stv), stMedia = $(".stv-media", stv), stBars = $(".stv-bars", stv), stWho = $(".stv-who", stv);
+  const ST_MS = 5000;
+  let stC = 0, stI = 0, stEl = 0, stLast = 0, stRaf = 0, stHold = false, stLoad = false, stFrom = null;
+  const stList = (c) => storyClients[c][1].map(([s]) => s);
+  const stSeen = (c) => {
+    const name = storyClients[c][0]; if (!seenSt.includes(name)) { seenSt.push(name); try { localStorage.setItem("mm-seen-st", JSON.stringify(seenSt)); } catch (e) {} }
+    $$(`.sty-b[data-story="${c}"]`).forEach((b) => b.classList.add("seen"));
+  };
+  const stShow = (c, i, anim) => {
+    stC = c; stI = i; stEl = 0; stLast = performance.now();
+    const list = stList(c), s = list[i], name = storyClients[c][0];
+    stWho.innerHTML = `${avatar(name, "stv-av")}<b>${esc(name || t("so.other"))}</b><span>${num(i + 1)}/${num(list.length)}</span>`;
+    stBars.innerHTML = list.map((_, j) => `<i><b style="transform:scaleX(${j < i ? 1 : 0})"></b></i>`).join("");
+    stMedia.innerHTML = imgHtml(s);
+    const v = $("video", stMedia), im = $("img", stMedia);
+    if (v) { v.loop = false; v.currentTime = 0; v.play().catch(() => {}); }
+    stLoad = !!(im && !im.complete); if (im) { im.loading = "eager"; im.onload = im.onerror = () => { stLoad = false; stLast = performance.now(); }; }
+    // the next picture loads while this one plays
+    const nx = list[i + 1] || (storyClients[c + 1] && stList(c + 1)[0]); if (nx && nx.src) { const p = new Image(); p.src = nx.src; }
+    if (i === list.length - 1) stSeen(c);
+    if (anim && !reduce) stCard.animate(anim > 0
+      ? [{ transform: "translateX(18%) rotateY(-28deg) scale(.92)", opacity: 0 }, { transform: "none", opacity: 1 }]
+      : [{ transform: "translateX(-18%) rotateY(28deg) scale(.92)", opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 380, easing: "cubic-bezier(.2,.8,.2,1)" });
+  };
+  const stNext = () => {
+    const n = stList(stC).length;
+    if (stI + 1 < n) stShow(stC, stI + 1);
+    else if (stC + 1 < storyClients.length) stShow(stC + 1, 0, 1);
+    else stClose();
+  };
+  const stPrev = () => {
+    if (stI > 0) stShow(stC, stI - 1);
+    else if (stC > 0) stShow(stC - 1, 0, -1);
+    else stShow(stC, 0);
+  };
+  const stTick = (now) => {
+    stRaf = requestAnimationFrame(stTick);
+    const dt = now - stLast; stLast = now;
+    if (stHold || stLoad || document.hidden) return;
+    const v = $("video", stMedia);
+    let p;
+    if (v) { p = v.duration ? v.currentTime / v.duration : 0; if (v.ended) p = 1; }
+    else { stEl += Math.min(dt, 100); p = stEl / ST_MS; }
+    const bar = stBars.children[stI] && stBars.children[stI].firstChild;
+    if (bar) bar.style.transform = `scaleX(${Math.min(1, p).toFixed(4)})`;
+    if (p >= 1) stNext();
+  };
+  const stOpen = (c, from) => {
+    if (!storyClients[c]) return;
+    stFrom = from || null; autoStop();
+    stv.classList.add("open"); doc.classList.add("locked"); ovPush();
+    stShow(c, 0);
+    cancelAnimationFrame(stRaf); stLast = performance.now(); stRaf = requestAnimationFrame(stTick);
+    // grows out of the ring that was tapped
+    if (from && !reduce) {
+      const a = from.getBoundingClientRect(), b = stCard.getBoundingClientRect();
+      stCard.animate([{ transform: `translate(${a.left + a.width / 2 - (b.left + b.width / 2)}px, ${a.top + a.height / 2 - (b.top + b.height / 2)}px) scale(${(a.width / b.width).toFixed(3)})`, borderRadius: "50%", opacity: 0.4 }, { transform: "none", borderRadius: getComputedStyle(stCard).borderRadius, opacity: 1 }], { duration: 460, easing: "cubic-bezier(.2,.8,.2,1)" });
+    }
+    $(".stv-x", stv).focus({ preventScroll: true });
+  };
+  const stShut = () => {
+    if (!stv.classList.contains("open")) return;
+    cancelAnimationFrame(stRaf); stRaf = 0;
+    const v = $("video", stMedia); if (v) v.pause();
+    stv.classList.remove("open"); stHold = false; stv.classList.remove("hold");
+    setTimeout(() => { if (!stv.classList.contains("open")) stMedia.innerHTML = ""; }, 400);
+    ovUnlock(); pickCarSoon();
+    if (stFrom && stFrom.isConnected) stFrom.focus({ preventScroll: true });
+  };
+  const stClose = () => ovClose(stShut);
+  document.addEventListener("click", (e) => { const b = e.target.closest("[data-story]"); if (b) { e.preventDefault(); stOpen(+b.dataset.story, b); } });
+  stv.addEventListener("click", (e) => {
+    if (e.target.closest("[data-stv-x]")) return stClose();
+    const g = e.target.closest("[data-stv-go]"); if (g) { const d = +g.dataset.stvGo; d > 0 ? stNext() : stPrev(); }
+  });
+  // hold to pause · tap the start side for back, the rest for next · swipe sideways for the next client · swipe down to close
+  {
+    let x0 = 0, y0 = 0, tDown = 0, down = false;
+    stCard.addEventListener("pointerdown", (e) => {
+      if (e.target.closest("button") || e.button > 0) return;
+      down = true; x0 = e.clientX; y0 = e.clientY; tDown = performance.now();
+      stHold = true; stv.classList.add("hold"); const v = $("video", stMedia); if (v) v.pause();
+      try { stCard.setPointerCapture(e.pointerId); } catch (er) {}
+    });
+    const up = (e) => {
+      if (!down) return; down = false;
+      stHold = false; stv.classList.remove("hold"); const v = $("video", stMedia); if (v) v.play().catch(() => {});
+      if (e.type === "pointercancel") return;
+      const dx = e.clientX - x0, dy = e.clientY - y0, held = performance.now() - tDown;
+      if (dy > 90 && Math.abs(dy) > Math.abs(dx)) return stClose();
+      if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy)) {            // a swipe moves to the next / previous client
+        const fwd = isAr ? dx > 0 : dx < 0;
+        if (fwd) { if (stC + 1 < storyClients.length) stShow(stC + 1, 0, 1); else stClose(); }
+        else if (stC > 0) stShow(stC - 1, 0, -1);
+        return;
+      }
+      if (held > 260 || Math.hypot(dx, dy) > 12) return;                  // a long press only paused
+      const r = stCard.getBoundingClientRect(), k = (e.clientX - r.left) / r.width;
+      (isAr ? k > 0.66 : k < 0.34) ? stPrev() : stNext();
+    };
+    stCard.addEventListener("pointerup", up); stCard.addEventListener("pointercancel", up);
+  }
+
+  /* ---------- a grid full screen: the whole feed fits the screen; tap a post to swipe through them ---------- */
+  const gv = document.createElement("div");
+  gv.className = "gv"; gv.setAttribute("role", "dialog"); gv.setAttribute("aria-modal", "true");
+  gv.innerHTML = `<div class="gv-top"><span class="gv-who"></span><button class="gv-x" type="button" data-gv-x>${t("sheet.close")}</button></div>
+    <div class="gv-body"><div class="gv-grid"></div></div>
+    <div class="gv-ph" aria-hidden="true">
+      <button class="gv-back" type="button" data-gv-back>${isAr ? ICON.next : ICON.prev}<span>${isAr ? "الجريد" : "Grid"}</span></button>
+      <div class="gv-track"></div>
+      <button class="gv-arw prev" type="button" data-gv-go="-1" aria-label="${t("social.prev")}">${ICON.prev}</button>
+      <button class="gv-arw next" type="button" data-gv-go="1" aria-label="${t("social.next")}">${ICON.next}</button>
+      <span class="gv-n"></span>
+    </div>`;
+  document.body.append(gv);
+  const gvGrid = $(".gv-grid", gv), gvTrack = $(".gv-track", gv), gvPh = $(".gv-ph", gv), gvN = $(".gv-n", gv);
+  let gvTiles = [];
+  const gvFit = () => {
+    const rows = Math.ceil(gvTiles.length / 3) || 1, top = $(".gv-top", gv).offsetHeight;
+    const W = Math.min(innerWidth - 28, 1100), H = innerHeight - top - 36;
+    gvGrid.style.width = `${Math.round(Math.min(W, Math.max(H * 3 / (rows * 1.25), Math.min(W, 300))))}px`;
+  };
+  const gvAt = () => Math.round(gvTrack.scrollLeft / (gvTrack.clientWidth || 1));
+  const gvCount = () => { const i = gvAt(); gvN.textContent = `${num(i + 1)} / ${num(gvTiles.length)}`; gvPh.classList.toggle("first", i === 0); gvPh.classList.toggle("last", i === gvTiles.length - 1); };
+  gvTrack.addEventListener("scroll", gvCount, { passive: true });
+  const gvPhoto = (i) => {
+    gv.classList.add("ph"); gvPh.setAttribute("aria-hidden", "false");
+    requestAnimationFrame(() => { gvTrack.style.scrollSnapType = "none"; gvTrack.scrollLeft = i * gvTrack.clientWidth; gvTrack.style.scrollSnapType = ""; gvCount(); });
+    $(".gv-back", gv).focus({ preventScroll: true });
+  };
+  const gvGridMode = () => { gv.classList.remove("ph"); gvPh.setAttribute("aria-hidden", "true"); $$("video", gvTrack).forEach((v) => v.pause()); };
+  const gvOpen = (i, from) => {
+    const g = grids[i]; if (!g) return;
+    gvTiles = (g.tiles || []).map(pic); autoStop();
+    gv.setAttribute("aria-label", g.brand || t("social.grid"));
+    $(".gv-who", gv).innerHTML = `${avatar((g.brand || "").trim(), "gv-av")}<b>${esc((g.brand || "").trim() || t("so.other"))}</b><span>${num(gvTiles.length)} ${t("so.postsN")}</span>`;
+    gvGrid.innerHTML = gvTiles.map((a, j) => `<button type="button" class="gv-t" data-gv-i="${j}" style="--j:${j}" aria-label="${num(j + 1)}">${imgHtml(a)}</button>`).join("");
+    gvTrack.innerHTML = gvTiles.map((a) => `<div class="gv-s">${imgHtml(a)}</div>`).join("");
+    gvGridMode(); gv.classList.add("open"); doc.classList.add("locked"); ovPush(); gvFit();
+    $(".gv-x", gv).focus({ preventScroll: true });
+  };
+  const gvShut = () => { if (!gv.classList.contains("open")) return; gv.classList.remove("open", "ph"); $$("video", gv).forEach((v) => v.pause()); ovUnlock(); pickCarSoon(); };
+  const gvClose = () => ovClose(gvShut);
+  gv.addEventListener("click", (e) => {
+    if (e.target.closest("[data-gv-x]")) return gvClose();
+    if (e.target.closest("[data-gv-back]")) return gvGridMode();
+    const tl = e.target.closest("[data-gv-i]"); if (tl) return gvPhoto(+tl.dataset.gvI);
+    const go = e.target.closest("[data-gv-go]"); if (go) { const w = gvTrack.clientWidth; glide(gvTrack, Math.max(0, Math.min(gvTiles.length - 1, gvAt() + +go.dataset.gvGo)) * w, 480); return; }
+    if (gv.classList.contains("ph") && !e.target.closest(".gv-s img, .gv-s video, .gv-s svg")) return gvGridMode();   // a tap beside the photo goes back to the grid
+    if (!gv.classList.contains("ph") && (e.target === gv || e.target.classList.contains("gv-body"))) gvClose();
+  });
+  addEventListener("resize", () => { if (gv.classList.contains("open")) { gvFit(); if (gv.classList.contains("ph")) { const i = Math.round(+gvN.textContent.split("/")[0].replace(/[^\d]/g, "") || 1) - 1; gvTrack.scrollLeft = i * gvTrack.clientWidth; } } });
+
+  // the phone's back button and the Esc / arrow keys reach these first
+  window.__mmPop = () => {
+    if (stv.classList.contains("open")) { stShut(); return true; }
+    if (gv.classList.contains("open")) { gvShut(); return true; }
+    return false;
+  };
+  addEventListener("keydown", (e) => {
+    const L = isAr ? "ArrowRight" : "ArrowLeft", R = isAr ? "ArrowLeft" : "ArrowRight";
+    if (stv.classList.contains("open")) {
+      if (e.key === "Escape") stClose(); else if (e.key === R) stNext(); else if (e.key === L) stPrev();
+      else if (e.key === " ") { stHold = !stHold; stv.classList.toggle("hold", stHold); } else return;
+      e.preventDefault(); e.stopImmediatePropagation(); return;
+    }
+    if (gv.classList.contains("open")) {
+      if (e.key === "Escape") { gv.classList.contains("ph") ? gvGridMode() : gvClose(); }
+      else if (gv.classList.contains("ph") && (e.key === "ArrowLeft" || e.key === "ArrowRight")) { const w = gvTrack.clientWidth; glide(gvTrack, Math.max(0, Math.min(gvTiles.length - 1, gvAt() + (e.key === "ArrowRight" ? 1 : -1))) * w, 480); }
+      else return;
+      e.preventDefault(); e.stopImmediatePropagation();
+    }
+  }, true);
   const soSwitch = (root, k) => {
     root.querySelectorAll("[data-so-tab]").forEach((b) => { const on = b.dataset.soTab === k; b.classList.toggle("on", on); b.setAttribute("aria-selected", on); });
     const panel = root.querySelector("[data-so-panel]");
     panel.classList.add("swap");
-    setTimeout(() => { panel.innerHTML = soPanel(k); panel.dataset.k = k; panel.classList.remove("swap"); wireCars(panel); }, reduce ? 0 : 220);
+    setTimeout(() => { panel.innerHTML = soPanel(k); panel.dataset.k = k; panel.classList.remove("swap"); wireCars(panel); pickCarSoon(); }, reduce ? 0 : 220);
   };
   const soHome = $("[data-social]");
   soHome.innerHTML = `
+    ${storyClients.length ? `<div class="sty-home" data-reveal>${storyBar()}</div>` : ""}
     ${featured.length ? `<h3 class="so-gh so-feat-h" data-reveal><span data-tk="so.featured">${t("so.featured")}</span></h3>
-    <div class="so-posts so-feat">${featured.map(igPost).join("")}</div>` : ""}
+    <div class="so-posts so-feat">${featured.map((s) => igPost(s)).join("")}</div>` : ""}
     <div class="so-more" data-reveal><button class="so-all-btn" type="button" data-all><span class="so-all-ic">${ICON.grid}</span><span data-tk="social.all">${t("social.all")}</span><b>${pad2(soTotal)}</b><i>${ICON.arrow}</i></button></div>`;
   // the full gallery — opens on Single posts
   const openAll = async (tab = SO_TABS[0] || "posts") => {
@@ -699,14 +1036,9 @@
     dots.forEach((d, j) => d.classList.toggle("on", j === i)); const n = $(".car-n b", v); if (n) n.textContent = i + 1;
     v.classList.toggle("first", i === 0); v.classList.toggle("last", i === dots.length - 1);
   }, true);
-  // a grid on the page opens as one whole grid (never a single post)
-  const openGrid = (i) => showSheet(grids, i, (g) => `
-    <article class="sh sh-grid">
-      <header class="sh-head"><p class="label sh-kicker">${t("social.grid")} · ${num(g.tiles.length)} ${t("so.postsN")}</p><h2 class="sh-title" id="sheet-t" data-split>${esc(g.brand || "")}</h2></header>
-      <div class="so-grids is-one">${igGrid(g)}</div>
-    </article>`, t("sec.social"));
-  document.addEventListener("click", (e) => { const g = e.target.closest("[data-grid-open]"); if (g) { e.preventDefault(); openGrid(+g.dataset.gridOpen); } });
-  document.addEventListener("keydown", (e) => { const g = e.target.closest && e.target.closest("[data-grid-open]"); if (g && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); openGrid(+g.dataset.gridOpen); } });
+  // a grid opens full screen as one whole grid (never a single post)
+  document.addEventListener("click", (e) => { if (e.target.closest(".mm-bar, .mm-b")) return; const g = e.target.closest("[data-grid-open]"); if (g) { e.preventDefault(); gvOpen(+g.dataset.gridOpen, g); } });
+  document.addEventListener("keydown", (e) => { const g = e.target.closest && e.target.closest("[data-grid-open]"); if (g && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); gvOpen(+g.dataset.gridOpen, g); } });
   sBody.addEventListener("click", (e) => {
     const b = e.target.closest("[data-so-tab]"); if (!b) return;
     const art = b.closest(".sh-social"); if (!art) return;
