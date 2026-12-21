@@ -327,16 +327,17 @@
 
   /* ======================= PREVIOUS CLIENTS — a curved frame; the names fall in and pile up like real objects ======================= */
   const cl = C.clients || [];
+  const shown = cl.map((c, i) => [c, i]).filter(([c]) => c && ((c.logo || c.src) || String(c.name || "").trim()));   // a client with no logo and no name is not drawn
   // each client: its logo alone when there is one, otherwise the written name
   const clLogo = (c) => c.logo || c.src || "";
   const clientHtml = (c) => { const lg = clLogo(c); if (lg) return `<span class="client c-logo"><img class="cl-lg" src="${esc(lg)}" alt="${esc(c.name || "Client logo")}" draggable="false"></span>`; const ar = /[\u0600-\u06FF]/.test(c.name || ""); return `<span class="client c-plain"${ar ? ' lang="ar"' : ""}><span class="cl-nm">${esc(c.name || "")}</span></span>`; };
   const clEl = $("[data-clients]");
-  const allLogos = cl.length > 0 && cl.every((c) => clLogo(c));
+  const allLogos = shown.length > 0 && shown.every(([c]) => clLogo(c));
   clEl.innerHTML = `
     <div class="wrap">
       <div class="cf" data-cf>
         <p class="cf-plate"><span class="label" id="clients-t" data-tk="clients.title2">${t("clients.title2")}</span>${allLogos ? "" : `<span class="cl-note">${t("clients.note")}</span>`}</p>
-        <div class="cf-box" role="list">${cl.map((c, i) => `<span class="cf-tile ${i % 3 === 1 ? "v1" : "v0"}${clLogo(c) ? " is-logo" : ""}" role="listitem" data-ci="${i}">${clientHtml(c)}</span>`).join("")}</div>
+        <div class="cf-box" role="list">${shown.map(([c, i], k) => `<span class="cf-tile ${k % 3 === 1 ? "v1" : "v0"}${clLogo(c) ? " is-logo" : ""}" role="listitem" data-ci="${i}">${clientHtml(c)}</span>`).join("")}</div>
         <p class="cf-hint" aria-hidden="true">${isAr ? (allLogos ? "✦ اسحب الشعارات وارمِها ✦" : "✦ اسحب الأسماء وارمِها ✦") : (allLogos ? "✦ Grab a logo and toss it ✦" : "✦ Grab a name and toss it ✦")}</p>
       </div>
     </div>`;

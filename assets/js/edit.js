@@ -98,6 +98,14 @@
     const w = document.createElement("div"); w.className = `mm-fl${host.matches("[data-ci]") ? " sm" : ""}`; w.append(...buttons);
     layer.append(w); FL.set(host, { w, clips: clipsOf(host) });
   };
+  // client logos pile up in their frame: a logo's ✎ shows only while the mouse is on that logo (or on the ✎ itself),
+  // so no button floats over the pile where its logo is hidden
+  let hotTile = null, hotAt = 0;
+  document.addEventListener("pointermove", (e) => {
+    const t = e.target.closest && e.target.closest("[data-ci]");
+    if (t) { hotTile = t; hotAt = performance.now(); }
+    else if (e.target.closest && e.target.closest("#mm-layer .mm-fl.sm")) hotAt = performance.now();
+  }, { passive: true });
   const place = () => {
     const sheetEl = document.querySelector("[data-sheet]"), sheet = sheetEl && sheetEl.classList.contains("open") ? sheetEl : null, modal = document.querySelector("[data-viewer].open,[data-cv-modal].open");
     const VW = innerWidth, VH = innerHeight;
@@ -106,7 +114,8 @@
       const r = host.getBoundingClientRect();
       let t = Math.max(r.top, 0), b = Math.min(r.bottom, VH), l = Math.max(r.left, 0), rt = Math.min(r.right, VW);
       clips.forEach((c) => { const q = c.getBoundingClientRect(); t = Math.max(t, q.top); b = Math.min(b, q.bottom); l = Math.max(l, q.left); rt = Math.min(rt, q.right); });
-      const hide = modal || (sheet ? !sheet.contains(host) : sheetEl && sheetEl.contains(host)) || b - t < 24 || rt - l < 28 || !r.width || (!host.matches("[data-ci]") && rt - l < r.width * 0.6);   // mostly swiped away → no buttons
+      const cold = host.matches("[data-ci]") && (host !== hotTile || performance.now() - hotAt > 900);
+      const hide = cold || modal ||(sheet ? !sheet.contains(host) : sheetEl && sheetEl.contains(host)) || b - t < 24 || rt - l < 28 || !r.width || (!host.matches("[data-ci]") && rt - l < r.width * 0.6);   // mostly swiped away → no buttons
       w.classList.toggle("off", !!hide); if (hide) return;
       const bw = w.offsetWidth, bh = w.offsetHeight, sm = w.classList.contains("sm");
       let y = sm ? r.top - bh / 2 : r.top >= t - 1 ? r.top - bh - 6 : t + 6;   // above the design; inside it only when its top is scrolled away
