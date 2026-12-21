@@ -67,6 +67,16 @@
     #mm-layer .mm-b.mic{position:absolute;top:0;left:0;pointer-events:auto;min-width:30px;padding:0}
     #mm-layer .mm-b.mic.on{background:#f87171;color:#fff;animation:mmMic 1.2s infinite}
     @keyframes mmMic{0%{box-shadow:0 0 0 0 rgba(248,113,113,.6)}70%{box-shadow:0 0 0 10px rgba(248,113,113,0)}100%{box-shadow:0 0 0 0 rgba(248,113,113,0)}}
+    .mm-drag{cursor:grab}
+    .mm-drag:active{cursor:grabbing}
+    .mm-dragging{opacity:.35;transform:scale(.96);transition:opacity .2s,transform .2s}
+    .mm-dragmode #mm-layer .mm-fl{opacity:0!important;pointer-events:none!important}
+    .mm-dz-b,.mm-dz-a{position:relative}
+    .mm-dz-b{box-shadow:-10px 0 0 -6px #a855f7,-14px 0 22px -8px rgba(168,85,247,.9)}
+    .mm-dz-a{box-shadow:10px 0 0 -6px #a855f7,14px 0 22px -8px rgba(168,85,247,.9)}
+    [dir=rtl] .mm-dz-b{box-shadow:10px 0 0 -6px #a855f7,14px 0 22px -8px rgba(168,85,247,.9)}
+    [dir=rtl] .mm-dz-a{box-shadow:-10px 0 0 -6px #a855f7,-14px 0 22px -8px rgba(168,85,247,.9)}
+    .mm-dz-g{outline:2px dashed #a855f7;outline-offset:10px;border-radius:18px;background:rgba(168,85,247,.06)}
   ` }));
 
   const btn = (label, title, act, d = {}, cls = "") => {
@@ -109,6 +119,38 @@
   };
   requestAnimationFrame(place);
 
+  /* ---- drag a design (gallery): drop it before / after another design, or anywhere on a client's group to move it there ---- */
+  const DRAG_SEL = ".so-client[data-kind] [data-si]";
+  let dragEl = null, dropAt = null;
+  const clearMarks = () => document.querySelectorAll(".mm-dz-b,.mm-dz-a,.mm-dz-g").forEach((x) => x.classList.remove("mm-dz-b", "mm-dz-a", "mm-dz-g"));
+  document.addEventListener("dragstart", (e) => {
+    const f = e.target.closest && e.target.closest(DRAG_SEL); if (!f) return;
+    dragEl = f; f.classList.add("mm-dragging"); e.dataTransfer.effectAllowed = "move";
+    try { e.dataTransfer.setData("text/plain", f.dataset.si); } catch (er) {}
+    document.body.classList.add("mm-dragmode");
+  });
+  document.addEventListener("dragover", (e) => {
+    if (!dragEl) return;
+    const g = e.target.closest && e.target.closest(".so-client[data-kind]"), home = dragEl.closest(".so-client[data-kind]");
+    if (!g || !home || g.dataset.kind !== home.dataset.kind) { clearMarks(); dropAt = null; return; }
+    e.preventDefault(); e.dataTransfer.dropEffect = "move"; clearMarks();
+    const t = e.target.closest("[data-si]");
+    if (t && t !== dragEl && g.contains(t)) {
+      const r = t.getBoundingClientRect(), after = (e.clientX > r.left + r.width / 2) !== AR;
+      t.classList.add(after ? "mm-dz-a" : "mm-dz-b"); dropAt = { t, after, g };
+    } else if (t === dragEl) dropAt = null;
+    else { g.classList.add("mm-dz-g"); dropAt = { t: null, after: true, g }; }
+  });
+  document.addEventListener("drop", (e) => {
+    if (!dragEl) return; e.preventDefault();
+    const d = dropAt; clearMarks(); if (!d) return;
+    const from = dragEl.closest(".so-client[data-kind]"), box = d.g.querySelector(".so-posts, .so-stories");
+    if (d.t) d.t.insertAdjacentElement(d.after ? "afterend" : "beforebegin", dragEl); else if (box) box.append(dragEl);
+    send("post-move", { si: +dragEl.dataset.si, to: d.t ? +d.t.dataset.si : null, after: !!d.after, client: d.g.dataset.client || "" });
+    if (from && from !== d.g && !from.querySelector("[data-si]")) from.remove();
+  });
+  document.addEventListener("dragend", () => { if (dragEl) dragEl.classList.remove("mm-dragging"); dragEl = null; dropAt = null; clearMarks(); document.body.classList.remove("mm-dragmode"); });
+
   const decorate = () => {
     // previous clients
     document.querySelectorAll("[data-ci]").forEach((t) => bar(t, [btn("✎", L("Edit this client", "تعديل الكلاينت"), "client-edit", { i: +t.dataset.ci })]));
@@ -124,6 +166,12 @@
         btn("✎", L("Client name", "اسم الكلاينت"), "post-edit", { si }),
         btn("✕", L("Delete", "حذف"), "post-del", { si }, "del"),
       ].filter(Boolean));
+    });
+    // in the full gallery a post / story can be dragged to another place or another client
+    document.querySelectorAll(DRAG_SEL).forEach((f) => {
+      if (f.draggable) return;
+      f.draggable = true; f.classList.add("mm-drag"); f.title = L("Drag to move it — to another place or another client", "اسحبيه لتنقليه — لمكان ثاني أو لكلاينت ثاني");
+      f.querySelectorAll("img, video, svg").forEach((m) => { m.draggable = false; });
     });
     // grids, rows, carousels
     [["gi", "grids"], ["ri", "rows"], ["cxi", "carousels"]].forEach(([a, list]) => document.querySelectorAll(`[data-${a}]`).forEach((f) => {

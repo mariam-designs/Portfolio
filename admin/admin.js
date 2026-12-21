@@ -974,6 +974,24 @@
       "post-feat": ({ si }) => { const s = ref("social", si); if (s) toggleFeat(s); },
       "post-replace": ({ si }) => { const s = ref("social", si); if (s) replaceObj(s); },
       "post-del": ({ si }) => delNow("social", si, "design"),
+      // dragged on the site: it already sits in its new place there — move it in the data and give it its new client
+      "post-move": ({ si, to, after, client }) => {
+        const s = ref("social", si); if (!s) return;
+        const all = D.content.social, story = s.format === "story", name = (client || "").trim();
+        const t = to != null ? ref("social", to) : null; if (to != null && !t) return;
+        const same = (x) => (x.format === "story") === story, nm = (x) => (x.brand || "").trim();
+        const order = []; all.forEach((x) => { if (same(x) && !order.includes(nm(x))) order.push(nm(x)); });   // the clients' order stays as it was
+        all.splice(at("social", s), 1); s.brand = name;
+        if (t) { const j = at("social", t); all.splice(after ? j + 1 : j, 0, s); }
+        else {
+          const mine = all.map((x, i) => [x, i]).filter(([x]) => (x.format === "story") === story && (x.brand || "").trim() === name);
+          all.splice(mine.length ? mine[mine.length - 1][1] + 1 : all.length, 0, s);
+        }
+        const slots = all.map((x, i) => (same(x) ? i : -1)).filter((i) => i >= 0);
+        const items = slots.map((i, k) => [all[i], k]).sort((a, b) => (order.indexOf(nm(a[0])) - order.indexOf(nm(b[0]))) || a[1] - b[1]);
+        slots.forEach((i, k) => (all[i] = items[k][0]));
+        quiet(); toast(name ? `Moved to “${name}” ✓` : "Moved ✓", "ok", 2500);
+      },
       "post-edit": ({ si }) => {
         const s = ref("social", si); if (!s) return;
         open("Design", () => {
