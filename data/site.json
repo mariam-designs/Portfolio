@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-21T07:24:44.948Z",
+  "updated": "2026-12-21T07:28:44.171Z",
   "site": {
     "name": {
       "en": "Mariam Mustafa",
@@ -1258,6 +1258,31 @@
         "src": "images/2026-12/hamasat-post-08-22kei.jpg"
       },
       {
+        "src": "images/2026-12/artboard-1-copy-5qls8.jpg",
+        "format": "story",
+        "brand": "Soft"
+      },
+      {
+        "src": "images/2026-12/artboard-1-copy-5-2-5inng.webp",
+        "format": "story",
+        "brand": "Soft"
+      },
+      {
+        "src": "images/2026-12/artboard-1-copy-8-3-0c2bk.webp",
+        "format": "story",
+        "brand": "Soft"
+      },
+      {
+        "src": "images/2026-12/artboard-1-copy-28-v0yod.webp",
+        "format": "story",
+        "brand": "Soft"
+      },
+      {
+        "src": "images/2026-12/soft-st-05-kbq16.jpg",
+        "format": "story",
+        "brand": "Soft"
+      },
+      {
         "src": "images/2026-12/artboard-1-copy-10-2-xjtat.webp",
         "format": "story",
         "brand": ""
@@ -1279,31 +1304,6 @@
       },
       {
         "src": "images/2026-12/artboard-1-copy-5-3-g5kbi.webp",
-        "format": "story",
-        "brand": ""
-      },
-      {
-        "src": "images/2026-12/artboard-1-copy-1-aly42.jpg",
-        "format": "story",
-        "brand": ""
-      },
-      {
-        "src": "images/2026-12/artboard-1-copy-5-2-a7gq5.webp",
-        "format": "story",
-        "brand": ""
-      },
-      {
-        "src": "images/2026-12/artboard-1-copy-8-3-sus9o.webp",
-        "format": "story",
-        "brand": ""
-      },
-      {
-        "src": "images/2026-12/artboard-1-copy-28-kn4pd.webp",
-        "format": "story",
-        "brand": ""
-      },
-      {
-        "src": "images/2026-12/soft-st-05-imu83.jpg",
         "format": "story",
         "brand": ""
       },
@@ -1349,11 +1349,6 @@
         "featured": 2
       },
       {
-        "format": "story",
-        "brand": "Nabd Festival",
-        "src": "images/2026-12/route-story-30-y1vrg.jpg"
-      },
-      {
         "src": "images/2026-12/artboard-1-copy-4-1-52vsv.webp",
         "format": "story",
         "brand": "Nabd Festival"
@@ -1367,6 +1362,11 @@
         "src": "images/2026-12/analoge-08-yl1wd.jpg",
         "format": "story",
         "brand": "Nabd Festival"
+      },
+      {
+        "format": "story",
+        "brand": "Nabd Festival",
+        "src": "images/2026-12/route-story-30-y1vrg.jpg"
       },
       {
         "format": "story",
