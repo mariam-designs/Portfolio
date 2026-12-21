@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-21T17:26:29.072Z",
+  "updated": "2026-12-21T17:31:35.280Z",
   "site": {
     "name": {
       "en": "Mariam Mustafa",
@@ -1311,6 +1311,51 @@
         "src": "images/2026-12/hamasat-post-08-22kei.jpg"
       },
       {
+        "src": "images/2026-12/fatty-dabs-crazy-cow-jpg-qddh6.jpg",
+        "format": "story",
+        "brand": "Fatty Dabs"
+      },
+      {
+        "src": "images/2026-12/monday-offers-fasss-28-g6uq0.jpg",
+        "format": "story",
+        "brand": "Fatty Dabs"
+      },
+      {
+        "src": "images/2026-12/monday-offers-fasss-29-h2d5j.jpg",
+        "format": "story",
+        "brand": "Fatty Dabs"
+      },
+      {
+        "src": "images/2026-12/monday-offers-fatty-dabsee-s6nu2.jpg",
+        "format": "story",
+        "brand": "Fatty Dabs"
+      },
+      {
+        "src": "images/2026-12/monday-offers-fatty-dabsww-rdctz.jpg",
+        "format": "story",
+        "brand": "Fatty Dabs"
+      },
+      {
+        "src": "images/2026-12/error-story-16-jpg-v4cfc.jpg",
+        "format": "story",
+        "brand": "Error"
+      },
+      {
+        "src": "images/2026-12/error-story-17-jpg-s6zyf.jpg",
+        "format": "story",
+        "brand": "Error"
+      },
+      {
+        "src": "images/2026-12/error-story-18-w39g5.jpg",
+        "format": "story",
+        "brand": "Error"
+      },
+      {
+        "src": "images/2026-12/error-story-19-672lz.jpg",
+        "format": "story",
+        "brand": "Error"
+      },
+      {
         "src": "images/2026-12/artboard-1-copy-5qls8.jpg",
         "format": "story",
         "brand": "Soft"
@@ -1464,18 +1509,18 @@
       },
       {
         "format": "post",
-        "brand": "Nabd Festival",
+        "brand": "Rewaq - رواق",
         "src": "images/2026-12/artboard-3-copy-4-v3myx.webp"
       },
       {
         "format": "post",
-        "brand": "Nabd Festival",
+        "brand": "Rewaq - رواق",
         "src": "images/2026-12/artboard-3-copy-5-hai40.webp"
       },
       {
         "src": "images/2026-12/artboard-3-copy-8-jye2v.webp",
         "format": "post",
-        "brand": "Nabd Festival"
+        "brand": "Rewaq - رواق"
       }
     ],
     "socialGrids": [
@@ -1619,12 +1664,12 @@
     "print": {
       "posters": [
         {
-          "name": "Wadi Water",
+          "name": "B Hungry",
           "label": {
             "en": "Drink the horizon",
             "ar": "اشرب الأفق"
           },
-          "src": "images/2026-12/free-dl-flyer-c-fold-mockup-1cc-niwy8.webp"
+          "src": "images/2026-12/05-hskjm.webp"
         },
         {
           "name": "Wadi Water",
@@ -1632,15 +1677,15 @@
             "en": "Every dune remembers rain",
             "ar": "كل كثيب يتذكر المطر"
           },
-          "src": "images/2026-12/c2b197235290155-68d40b4b8a5bf-zk9ib.webp"
+          "src": "images/2026-12/04-hqb6g.webp"
         },
         {
-          "art": "wadi.poster3",
-          "name": "Wadi Water",
+          "name": "B Hungry",
           "label": {
             "en": "An oasis to go",
             "ar": "واحة على الطريق"
-          }
+          },
+          "src": "images/2026-12/poster-b-hungry-04-xuu2q.webp"
         }
       ],
       "more": [
