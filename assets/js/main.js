@@ -1088,75 +1088,40 @@
   const ef = (path) => (EDIT ? ` data-f="${path}"` : "");
   // a line left empty is not shown on the real site
   if (!EDIT) { const filled = (x) => [x.years, x.place, x.role, x.school, x.degree].some((v) => String(tv(v) || "").trim()); S.experience = (S.experience || []).filter(filled); S.education = (S.education || []).filter(filled); }
-  // ---- About: you (location · name · role · a few words) beside your photo, your logo faint behind the words,
-  //      then one path that runs down from it: education, then experience (it draws itself as you scroll)
-  const isNow = (v) => /present|now|current|الآن|حالي/i.test(String(tv(v) || ""));
-  const yr1 = (v) => esc(String(tv(v) || ""));
-  const abText = () => {
-    const edu = S.education || [];
-    const real = (S.experience || []).length > 0;
-    const rows = real ? S.experience : [0, 1, 2, 3, 4].map(() => ({ years: "20XX — 20XX", role: t("xp.role"), place: t("xp.place") }));
-    const live = EDIT && real;
-    return `
-      ${edu.length || EDIT ? `<div class="jr-sec jr-edu" data-list="education">
-        <p class="jr-h"><i class="jr-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5"/></svg></i><span data-tk="about.edu">${t("about.edu")}</span></p>
-        <ol class="jr-elist">${edu.map((x, i) => `<li class="jr-e" style="--i:${i}"${EDIT ? ` data-row="education:${i}"` : ""}>
-            <div class="jr-e1"><b${ef(`education.${i}.school`)}>${esc(tv(x.school))}</b><span class="jr-y"${ef(`education.${i}.years`)}>${yr1(x.years)}</span></div>
-            ${tv(x.degree) || EDIT ? `<small${ef(`education.${i}.degree`)}>${esc(tv(x.degree))}</small>` : ""}
-          </li>`).join("")}</ol>
-      </div>` : ""}
-      <div class="jr-sec jr-xp${real ? "" : " is-ph"}" data-list="experience">
-        <p class="jr-h"><i class="jr-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18"/></svg></i><span data-tk="about.exp">${t("about.exp")}</span>${real ? "" : ` <span class="xp2-tag">${t("xp.sample")}</span>`}</p>
-        <div class="jr-track"><span class="jr-spine" aria-hidden="true"><i class="jr-fill"></i><i class="jr-head"></i></span>
-        <ol class="jr-list">${rows.map((x, i) => { const pl = tv(x.place) || "", ro = tv(x.role) || "", now = isNow(x.years);
-          return `<li class="jr-i${now ? " is-now" : ""}" style="--i:${i}"${live ? ` data-row="experience:${i}"` : ""}>
-            <span class="jr-dot" aria-hidden="true"></span>
-            <div class="jr-card">
-              <span class="jr-top"><span class="jr-y"${live ? ef(`experience.${i}.years`) : ""}>${yr1(x.years)}</span>${now ? `<span class="jr-now">${document.documentElement.lang === "ar" ? "حاليًا" : "Now"}</span>` : ""}</span>
-              <b${live ? ef(`experience.${i}.place`) : ""}>${esc(live ? pl : pl || ro)}</b>
-              ${live || (pl && ro) ? `<small${live ? ef(`experience.${i}.role`) : ""}>${esc(ro)}</small>` : ""}
-              <span class="jr-num" aria-hidden="true">${String(i + 1).padStart(2, "0")}</span>
-            </div>
-          </li>`; }).join("")}</ol></div>
-      </div>`;
-  };
-  const meSrc = S.aboutPhoto || "assets/img/about-me.png";
-  const markUrl = new URL(S.logo || "assets/img/logo.svg", location.href).href.replace(/["\\\n']/g, "");
-  $("[data-about]").innerHTML = `
-    <div class="ab3">
-      <div class="ab3-top">
-        <div class="ab3-tx" data-reveal>
-          <span class="ab3-mark" aria-hidden="true" style="--mark:url('${markUrl}')"></span>
-          <p class="ab3-loc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12Z"/><circle cx="12" cy="10" r="2.6"/></svg><span data-tk="about.basedV">${t("about.basedV")}</span></p>
-          <h3 class="ab3-name"${ef("name")}>${EDIT ? esc(tv(S.name)) : String(tv(S.name) || "").trim().split(/\s+/).map((w, i) => `<span style="--w:${i}">${esc(w)}</span>`).join(" ")}</h3>
-          <p class="ab3-role" data-tk="badge.roleV">${t("badge.roleV")}</p>
-          <p class="ab3-p" data-tk="about.p">${t("about.p")}</p>
+  // the About photo: wide, melting into the page; the intro sits in its dark side (mirrored in Arabic)
+  const abHero = () => `
+    <div class="ab-hero" data-reveal>
+      <div class="ab-hero-ph"${EDIT ? ' data-img="aboutPhoto"' : ""}><img src="${esc(S.aboutPhoto || "assets/img/about-photo.jpg")}" alt="${esc(tv(S.name) || "")}" loading="lazy" decoding="async"></div>
+      <div class="ab-hero-tx">
+        <div class="ab-head">
+          <p class="ab-lead" data-tk="about.lead">${t("about.lead")}</p>
+          <p class="ab-loc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12Z"/><circle cx="12" cy="10" r="2.6"/></svg><span data-tk="about.basedV">${t("about.basedV")}</span></p>
         </div>
-        <figure class="ab3-ph" data-reveal${EDIT ? ' data-img="aboutPhoto"' : ""}><img src="${esc(meSrc)}" alt="${esc(tv(S.name) || "")}" loading="lazy" decoding="async"></figure>
+        <p class="ab-p" data-tk="about.p">${t("about.p")}</p>
       </div>
-      <div class="jr" data-ab-text>${abText()}</div>
     </div>`;
-  // the path draws itself as you scroll; each line arrives when it comes into view
-  {
-    const jrInit = (root = document) => {
-      const items = $$(".jr-e, .jr-i, .jr-h", root);
-      if (reduce || !("IntersectionObserver" in window)) { items.forEach((x) => x.classList.add("in")); return; }
-      const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { rootMargin: "0px 0px -10% 0px", threshold: 0.12 });
-      items.forEach((x) => io.observe(x));
-    };
-    const jrDraw = () => {
-      const tr = $(".jr-track"); if (!tr) return;
-      const r = tr.getBoundingClientRect(), vh = innerHeight, line = vh * 0.62;
-      tr.style.setProperty("--p", Math.max(0, Math.min(1, (line - r.top) / Math.max(1, r.height))).toFixed(4));
-      $$(".jr-i", tr).forEach((li) => { const q = li.getBoundingClientRect(); li.classList.toggle("lit", q.top + 18 < line); });
-    };
-    let jrRaf = 0;
-    addEventListener("scroll", () => { if (!jrRaf) jrRaf = requestAnimationFrame(() => { jrRaf = 0; jrDraw(); }); }, { passive: true });
-    addEventListener("resize", jrDraw);
-    jrInit(); jrDraw();
-    // the live preview redraws just the path after adding or removing a line
-    if (EDIT) window.__mmAbout = () => { const el = $("[data-ab-text]"); el.innerHTML = abText(); $$(".jr-e, .jr-i, .jr-h", el).forEach((x) => x.classList.add("in")); jrDraw(); };
-  }
+  const abText = () => `
+        ${(S.education || []).length || EDIT ? `<div class="xp2 edu" data-reveal data-list="education">
+            <p class="label xp2-h"><span data-tk="about.edu">${t("about.edu")}</span></p>
+            <div class="edu-box"><ol class="xp2-list">${(S.education || []).map((x, i) => `<li style="--d:${i}"${EDIT ? ` data-row="education:${i}"` : ""}><span class="xp2-y"${ef(`education.${i}.years`)}>${EDIT ? esc(tv(x.years)) : yrs(x.years)}</span><span class="xp2-r"><b${ef(`education.${i}.school`)}>${esc(tv(x.school))}</b>${tv(x.degree) || EDIT ? `<small${ef(`education.${i}.degree`)}>${esc(tv(x.degree))}</small>` : ""}</span></li>`).join("")}</ol></div>
+          </div>` : ""}
+        ${(() => {
+          const real = (S.experience || []).length > 0;
+          const rows = real ? S.experience : [0, 1, 2, 3, 4].map(() => ({ years: "20XX — 20XX", role: t("xp.role"), place: t("xp.place") }));
+          const live = EDIT && real;
+          return `<div class="xp2${real ? "" : " is-ph"}" data-reveal data-list="experience">
+            <p class="label xp2-h"><span data-tk="about.exp">${t("about.exp")}</span>${real ? "" : ` <span class="xp2-tag">${t("xp.sample")}</span>`}</p>
+            <ol class="xp2-list">${rows.map((x, i) => { const pl = tv(x.place) || "", ro = tv(x.role) || ""; return live
+              ? `<li style="--d:${i}" data-row="experience:${i}"><span class="xp2-y"${ef(`experience.${i}.years`)}>${esc(tv(x.years))}</span><span class="xp2-r"><b${ef(`experience.${i}.place`)}>${esc(pl)}</b><small${ef(`experience.${i}.role`)}>${esc(ro)}</small></span></li>`
+              : `<li style="--d:${i}"><span class="xp2-y">${yrs(x.years)}</span><span class="xp2-r"><b>${esc(pl || ro)}</b>${pl && ro ? `<small>${esc(ro)}</small>` : ""}</span></li>`; }).join("")}</ol>
+          </div>`;
+        })()}`;
+  $("[data-about]").innerHTML = `${abHero()}
+    <div class="about about--nobadge">
+      <div class="ab-text" data-ab-text>${abText()}</div>
+    </div>`;
+  // the live preview redraws just the text column after adding or removing a line (the badge keeps swinging)
+  if (EDIT) window.__mmAbout = () => { const el = $("[data-ab-text]"); el.innerHTML = abText(); $$("[data-reveal]", el).forEach((x) => x.classList.add("in")); };
 
   // ID badge on a real lanyard (woven strap + metal swivel clip). Hovering leaves it still;
   // press and drag left/right to swing it — it settles back firmly when you let go.
