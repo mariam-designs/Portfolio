@@ -301,7 +301,7 @@
   };
   /* a client logo, ready for the clients frame: its background taken away, the empty edges cut off,
      every colour turned white (like all the other client logos) and made big and sharp */
-  const whiteLogo = async (file) => {
+  const whiteLogo = async (file, { solid = false } = {}) => {   // solid: full white (a profile picture), else a soft 75% white (previous clients)
     const url = URL.createObjectURL(file);
     try {
       const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = url; });
@@ -375,7 +375,7 @@
       const hist = new Float64Array(256); let tot = 0;
       for (let j = 0; j < w * h; j++) if (p[j * 4 + 3] > 200 && !ring[j]) { hist[Math.round(lum[j])]++; tot++; }
       if (tot > 50) { let acc = 0; lo = 0; for (; lo < 255 && (acc += hist[lo]) < tot * 0.02; lo++); acc = 0; hi = 255; for (; hi > 0 && (acc += hist[hi]) < tot * 0.02; hi--); if (hi < lo) hi = lo; }
-      const span = Math.max(1, hi - lo), darkMain = wt && (sum / wt - lo) < span / 2, OP = 0.75;
+      const span = Math.max(1, hi - lo), darkMain = wt && (sum / wt - lo) < span / 2, OP = solid ? 1 : 0.75;
       for (let j = 0, i = 0; j < w * h; j++, i += 4) {
         const t = (lum[j] - lo) / span, k = darkMain ? 1 - t : t;         // 1 = the logo's main tone
         const v = ring[j] || hi - lo < 18 ? 255 : Math.round(150 + 105 * Math.max(0, Math.min(1, k)));
@@ -392,11 +392,11 @@
     } finally { URL.revokeObjectURL(url); }
   };
   let queue = Promise.resolve(), pending = 0;
-  const upload = (file, { logo = false } = {}) => {
+  const upload = (file, { logo = false, solid = false } = {}) => {
     pending++;
     const job = queue.then(async () => {
       if (file.size > 45e6) throw new Error(`${file.name} is too big (max 45 MB)`);
-      const { blob, ext } = logo && /^image\//.test(file.type) ? await whiteLogo(file) : await prepare(file);
+      const { blob, ext } = logo && /^image\//.test(file.type) ? await whiteLogo(file, { solid }) : await prepare(file);
       const d = new Date(), base = (file.name.replace(/\.[^.]+$/, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40)) || "image";
       const path = `images/${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}/${base}-${Math.random().toString(36).slice(2, 7)}.${ext}`;
       toast(`Uploading ${file.name}…`, "", 0);
@@ -559,6 +559,7 @@
     menus: () => ({ name: "", src: "" }),
     posters: () => ({ name: "", src: "" }),
     packaging: () => ({ name: "", src: "" }),
+    more: () => ({ name: "", src: "" }),
     heroCards: () => ({ src: "" }),
     palette: () => ({ hex: "#7c3aed", name: { en: "", ar: "" } }),
     applications: () => ({ src: "", label: { en: "", ar: "" } }),
@@ -1122,6 +1123,20 @@
         arr.splice(pos, 0, s); markDirty(); openSetObj(kind, s); render();
       },
       "group-rename": ({ kind, client }) => renameIn(kind, client),
+      "story-order": ({ order }) => {   // the stories circles were dragged: the clients' stories follow that order
+        const all = D.content.social, isSt = (x) => x.format === "story", nm = (x) => (x.brand || "").trim(), ord = (order || []).map((x) => String(x).trim());
+        const slots = all.map((x, i) => (isSt(x) ? i : -1)).filter((i) => i >= 0);
+        const rank = (x) => { const r = ord.indexOf(nm(x)); return r < 0 ? ord.length : r; };
+        const items = slots.map((i, k) => [all[i], k]).sort((a, b) => (rank(a[0]) - rank(b[0])) || a[1] - b[1]);
+        slots.forEach((i, k) => (all[i] = items[k][0]));
+        quiet(); toast("Order changed ✓", "ok", 2000);
+      },
+      "soc-mark": async ({ client }) => {   // grids and rows: the client's logo turned white, on a purple circle
+        const key = (client || "").trim(); if (!key) return toast("Give this client a name first.", "bad");
+        const SM = D.content.socialMarks || (D.content.socialMarks = {});
+        const [f] = await pickFiles(); if (!f) return;
+        try { const p = await upload(f, { logo: true, solid: true }); SM[key] = p; markDirty(); render(); } catch (e) { toast(`Upload failed: ${e.msg || e.message}`, "bad", 6000); }
+      },
       "soc-logo": async ({ client }) => {   // a client's picture: the Instagram profile picture on its sets and its stories circle
         const key = (client || "").trim(); if (!key) return toast("Give this client a name first.", "bad");
         const SL = D.content.socialLogos || (D.content.socialLogos = {});
@@ -1283,7 +1298,7 @@
     ],
     live: () => [LIVE.root()],
     branding: () => brandView(),
-    print: () => [...head("Print", "Menus, posters and packaging — each design is just the client’s name and its picture. Hold ⠿ to drag one to another place."), listEditor(D.content.print.menus, "menus", "Menus"), listEditor(D.content.print.posters, "posters", "Posters"), listEditor(D.content.print.packaging, "packaging", "Packaging")],
+    print: () => [...head("Print", "Posters and other printed work — each design is just the client’s name and its picture. Hold ⠿ to drag one to another place."), listEditor(D.content.print.posters, "posters", "Posters"), listEditor(D.content.print.more, "more", "More print work")],
     campaigns: () => [...head("Campaigns", "One block per campaign: a main visual and supporting images."), listEditor(D.content.campaigns, "campaigns", "Campaigns")],
     clients: () => [...head("Previous clients", "The logos that fall into the frame. Just pick the logo pictures — each one is turned white, trimmed and sized for the frame by itself. A name is optional (used when there is no logo, and for Google / screen readers)."), el("div", { class: "list-add" }, el("button", { class: "btn", type: "button", onclick: addClientLogos }, "＋ Add client logos")), listEditor(D.content.clients, "clients", "Clients")],
     home: () => [...head("Home screen", "The small work cards that float on the first screen."), listEditor(D.content.heroCards, "heroCards", "Cards", { open: true })],
@@ -1424,6 +1439,7 @@
     };
     ["social", "socialGrids", "socialRows", "socialCarousels", "branding", "campaigns", "clients", "heroCards"].forEach((k2) => { if (!Array.isArray(D.content[k2])) D.content[k2] = []; });
     if (!D.content.socialLogos || typeof D.content.socialLogos !== "object" || Array.isArray(D.content.socialLogos)) D.content.socialLogos = {};
+    if (!D.content.socialMarks || typeof D.content.socialMarks !== "object" || Array.isArray(D.content.socialMarks)) D.content.socialMarks = {};
     // clients: just a name and an optional small logo
     D.content.clients = D.content.clients.map((c) => (typeof c === "string" ? { name: c, logo: "" } : { name: c.name || "", logo: c.logo || c.src || "" }));
     // every single post is 4:5 now (1080 × 1350)
@@ -1433,7 +1449,7 @@
     if (!posts.some((x) => x.featured)) posts.slice(0, 3).forEach((x, j) => (x.featured = j + 1));
     D.content.print = D.content.print || {}; ["menus", "posters", "packaging", "more"].forEach((k2) => { if (!Array.isArray(D.content.print[k2])) D.content.print[k2] = []; });
     // print designs keep just the client's name and the picture (the old caption is dropped)
-    ["menus", "posters", "packaging"].forEach((k2) => D.content.print[k2].forEach((p) => { if (p && typeof p === "object") { delete p.label; if (typeof p.name !== "string") p.name = p.name && typeof p.name === "object" ? p.name.en || p.name.ar || "" : ""; } }));
+    ["menus", "posters", "packaging", "more"].forEach((k2) => D.content.print[k2].forEach((p) => { if (p && typeof p === "object") { delete p.label; if (typeof p.name !== "string") p.name = p.name && typeof p.name === "object" ? p.name.en || p.name.ar || "" : ""; } }));
     shell();
   };
   addEventListener("keydown", (e) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s" && D) { e.preventDefault(); save(); } });

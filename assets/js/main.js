@@ -647,7 +647,9 @@
     if (!String(name || "").trim() && S.logo) return `<i class="${cls} has-lg is-me"><img src="${esc(S.logo)}" alt=""></i>`;
     return `<i class="${cls}">${esc((name || "?").trim()[0] || "?")}</i>`;
   };
-  const igHead = (brand, n) => `<div class="ig-head">${avatar(brand)}<div><b>${esc(handle(brand))}</b>${n ? `<span>${num(n)} ${t("so.postsN")}</span>` : ""}</div></div>`;
+  // grids and rows: the client's white logo on a purple circle when one is set (dashboard 🖼), else the usual picture
+  const markOf = (name) => { const n = normName(name), SM = C.socialMarks || {}; for (const k in SM) if (normName(k) === n && SM[k]) return SM[k]; return ""; };
+  const igHead = (brand, n, mk) => { const m = mk && markOf(brand); return `<div class="ig-head">${m ? `<i class="ig-av has-lg is-mark"><img src="${esc(m)}" alt="" loading="lazy" decoding="async"></i>` : avatar(brand)}<div><b>${esc(handle(brand))}</b>${n ? `<span>${num(n)} ${t("so.postsN")}</span>` : ""}</div></div>`; };
   // stories are plain 9:16 frames (the story look lives in the stories bar / viewer)
   const socItem = (s, frameAr) => `
     <figure class="so ${s.format}" style="--ar:${frameAr || FMT[s.format][0]}" data-si="${soc.indexOf(s)}">
@@ -675,12 +677,12 @@
   // a grid: the whole card opens it full screen (data-grid-open), then a tile opens as a photo you can swipe through
   const igGrid = (g, open) => `
     <figure data-gi="${grids.indexOf(g)}" class="ig${open != null ? " ig--open" : ""}"${open != null ? ` data-grid-open="${open}" data-cursor="view" role="button" tabindex="0" aria-label="${esc(g.brand || "")}"` : ""}>
-      <div class="ig-card">${igHead(g.brand, g.tiles.length)}<div class="ig-tiles">${g.tiles.map((a) => tileHtml(a, open == null)).join("")}</div></div>
+      <div class="ig-card">${igHead(g.brand, g.tiles.length, true)}<div class="ig-tiles">${g.tiles.map((a) => tileHtml(a, open == null)).join("")}</div></div>
       ${open != null ? "" : `<figcaption><span>${esc(g.brand || "")}</span><span>${t("social.grid")}</span></figcaption>`}
     </figure>`;
   const igRow = (g) => `
     <figure class="ig ig--row" data-ri="${rows.indexOf(g)}">
-      <div class="ig-card">${igHead(g.brand)}
+      <div class="ig-card">${igHead(g.brand, 0, true)}
         ${g.art || g.src
           ? `<div class="ig-pano" data-zoom='${zoomData({ art: g.art, src: g.src }, "12/5")}' data-cursor="view">${imgHtml({ art: g.art, src: g.src })}<i class="cut c1"></i><i class="cut c2"></i></div>`
           : `<div class="ig-tiles">${(g.tiles || []).slice(0, 3).map(tileHtml).join("")}</div>`}
@@ -710,12 +712,13 @@
     const k = cars.indexOf(c), ed = !!window.__MM_EDIT, ar = document.documentElement.lang === "ar", n = c.slides.length;
     return `
     <figure data-cxi="${k}" class="car-strip">
-        <div class="ig-card cs-card">
+        <div class="ig-card cs-card at-start">
           <div class="ig-head">${avatar(c.brand)}<div><b${ed ? ` data-f="c:socialCarousels.${k}.brand"` : ""}>${esc(c.brand || "")}</b><span>${t("social.carousel")} · ${num(n)} ${t("so.slides")}</span></div></div>
           <span class="ig-more" aria-hidden="true"><i></i><i></i><i></i></span>
           <div class="cs-view">
             <div class="cs-track" data-car-open="${i}" data-cursor="view" role="button" tabindex="0" aria-label="${esc((c.brand || "") + " · " + t("social.carousel"))}">${c.slides.map((a) => `<div class="cs-s">${imgHtml(pic(a))}</div>`).join("")}</div>
             <span class="cs-n"><b>${num(1)}</b>/${num(n)}</span>
+            ${n > 1 ? `<button type="button" class="cs-nav prev" data-cs-go="-1" aria-label="${ar ? "السابق" : "Previous"}"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" class="cs-nav next" data-cs-go="1" aria-label="${ar ? "التالي" : "Next"}"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>` : ""}
             ${n > 1 ? `<button type="button" class="cs-swipe" data-cs-next aria-label="${ar ? "السلايد التالي" : "Next slide"}"><svg class="cs-hand" viewBox="0 0 24 24"><path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V10m0-1.5a1.5 1.5 0 0 1 3 0V11m0-1a1.5 1.5 0 0 1 3 0v4.5a6 6 0 0 1-6 6h-.6a6 6 0 0 1-4.9-2.6L4.2 14a1.5 1.5 0 0 1 2.4-1.8L9 15"/></svg><span class="cs-tl">${ar ? "شوف الكاروسيل" : "View carousel"}</span><span class="cs-tp">${ar ? "اسحب" : "Swipe"}</span><svg class="cs-arr" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>` : ""}
           </div>
           <div class="ig-actions" aria-hidden="true">${ACT3}<div class="cs-dots">${c.slides.map((_, j) => `<i${j ? "" : ' class="on"'}></i>`).join("")}</div><svg class="ig-save" viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg></div>
@@ -730,15 +733,16 @@
     const nb = $(".cs-n b", card); if (nb) nb.textContent = num(j + 1);
     $$(".cs-dots i", card).forEach((d, x) => d.classList.toggle("on", x === j));
     if (j > 0) card.classList.add("swiped");
-    card.classList.toggle("at-end", j >= last);
+    card.classList.toggle("at-end", j >= last); card.classList.toggle("at-start", j === 0);
   }, true);
   // the button: next slide (back to the first after the last)
   const csGo = (tr, j) => { const w = tr.clientWidth, rtl = getComputedStyle(tr).direction === "rtl"; glide(tr, (rtl ? -1 : 1) * j * w); };
   document.addEventListener("click", (e) => {
-    const b = e.target.closest("[data-cs-next]"); if (!b) return;
+    const b = e.target.closest("[data-cs-next],[data-cs-go]"); if (!b) return;
+    e.stopPropagation();
     const tr = $(".cs-track", b.closest(".cs-view")); if (!tr || tr._gl) return;
     const j = Math.round(Math.abs(tr.scrollLeft) / tr.clientWidth), n = tr.children.length;
-    csGo(tr, j + 1 < n ? j + 1 : 0);
+    const step = +(b.dataset.csGo || 1); csGo(tr, Math.max(0, Math.min(n - 1, j + step)));
   });
   // a laptop: drag the slides with the mouse; a drag is not a click (it doesn't open the full view)
   document.addEventListener("pointerdown", (e) => {
@@ -1104,33 +1108,21 @@
   });
 
   /* ======================= PRINT ======================= */
-  // three kinds — menus · posters · packaging. Each design: its picture in a frame shaped like the picture itself
-  // (A4 portrait, A3 landscape…), the client's name under it; the frames line up in tidy rows of the same height.
+  // posters as before: the home page shows the first three; "View all print designs" (always there, like Social media) opens everything
   const pr = C.print || {};
-  const prAr = document.documentElement.lang === "ar", prEd = !!window.__MM_EDIT;
-  const PR_KINDS = [["menus", "Menus", "المنيوهات"], ["posters", "Posters", "البوسترات"], ["packaging", "Packaging", "التغليف"]];
-  const prItem = (k, p, i) => {
-    const name = String(tv(p.name) || "").trim();
-    return `<figure class="pr-it" data-reveal data-pi="${k}:${i}" style="--i:${i}">
-      <div class="pr-fr" data-zoom='${zoomData(p, "3/4")}' data-cursor="view">${imgHtml(p)}</div>
-      ${name || prEd ? `<figcaption${prEd ? ` data-f="c:print.${k}.${i}.name"` : ""}>${esc(name)}</figcaption>` : ""}
-    </figure>`;
-  };
-  $("[data-print]").innerHTML = PR_KINDS.map(([k, en, ar]) => {
-    const list = pr[k] || [];
-    return `<section class="pr-sec" data-pk="${k}">
-      <h3 class="pr-h" data-reveal><span>${prAr ? ar : en}</span><b>${pad2(list.length)}</b><i aria-hidden="true"></i></h3>
-      <div class="pr-grid">${list.map((p, i) => prItem(k, p, i)).join("")}${!list.length && !prEd ? `<div class="pr-empty" data-reveal><span>${prAr ? "قريباً" : "Coming soon"}</span></div>` : ""}</div>
-    </section>`;
-  }).join("");
-  // each frame takes its picture's shape once it is known
-  const prShape = (im) => {
-    const f = im.closest && im.closest(".pr-it"); if (!f || !im.naturalWidth) return;
-    f.style.setProperty("--r", (im.naturalWidth / im.naturalHeight).toFixed(4));
-    const z = im.closest(".pr-fr"); try { const d = JSON.parse(z.dataset.zoom); d.ar = `${im.naturalWidth}/${im.naturalHeight}`; z.dataset.zoom = JSON.stringify(d); } catch (_) {}
-  };
-  $$(".pr-fr img").forEach((im) => (im.complete ? prShape(im) : null));
-  document.addEventListener("load", (e) => { if (e.target.tagName === "IMG" && e.target.closest(".pr-fr")) prShape(e.target); }, true);
+  const prCap = (p) => { const lb = String(tv(p.label) || "").trim(), nm = String(tv(p.name) || "").trim(); return lb ? `<b>${esc(lb)}</b><span>${esc(nm)}</span>` : `<b>${esc(nm)}</b>`; };
+  const posterHtml = (p, i) => `<figure class="poster" data-reveal style="--i:${i}" data-pi="posters:${i}"><span class="pin" aria-hidden="true"></span>${media(p, { ar: "600/850" })}<figcaption>${prCap(p)}</figcaption></figure>`;
+  const wideHtml = (p, i) => `<figure data-reveal data-pi="more:${i}">${media(p, { ar: "16/10" })}<figcaption>${prCap(p)}</figcaption></figure>`;
+  const prTotal = (pr.posters || []).length + (pr.more || []).length;
+  $("[data-print]").innerHTML = `
+    <div class="posters">${(pr.posters || []).slice(0, 3).map(posterHtml).join("")}</div>
+    <div class="so-more pr-more" data-reveal><button class="so-all-btn" type="button" data-print-all><span class="so-all-ic">${ICON.grid}</span><span>${t("print.all")}</span><b>${pad2(prTotal)}</b><i>${ICON.arrow}</i></button></div>`;
+  $("[data-print-all]").addEventListener("click", () => showSheet([0], 0, () => `
+    <article class="sh sh-print">
+      <header class="sh-head"><p class="label sh-kicker">${pad2(prTotal)} ${t("sheet.items")}</p><h2 class="sh-title" id="sheet-t" data-split>${t("print.allT")}</h2></header>
+      <div class="posters is-full">${(pr.posters || []).map(posterHtml).join("")}</div>
+      ${pr.more?.length ? `<div class="print-more">${pr.more.map(wideHtml).join("")}</div>` : ""}
+    </article>`, t("sec.print")));
   const posters = $$("[data-par]");
 
   /* ======================= CAMPAIGNS ======================= */
@@ -1332,6 +1324,36 @@
       </ul>
     </div>`;
   $("[data-cv3]").addEventListener("click", (e) => { e.preventDefault(); openCv(); });
+  // the email icon: a small card with the address — write in Gmail (a new message to her opens), the mail app, or copy it
+  const mailA = $('.ct5-app[data-link="mail"]');
+  if (mailA && S.email) mailA.addEventListener("click", (e) => {
+    e.preventDefault();
+    const ar = document.documentElement.lang === "ar", em = S.email;
+    let card = $(".mail-card");
+    if (!card) {
+      card = document.createElement("div"); card.className = "mail-card"; card.setAttribute("role", "dialog"); card.setAttribute("aria-modal", "true");
+      card.innerHTML = `<div class="mc-box">
+        <button type="button" class="mc-x" aria-label="${ar ? "إغلاق" : "Close"}">✕</button>
+        <span class="mc-ic">${ICON.mail}</span>
+        <p class="mc-t">${ar ? "راسليني على الإيميل" : "Send me an email"}</p>
+        <p class="mc-em" dir="ltr">${esc(em)}</p>
+        <div class="mc-acts">
+          <a class="mc-b mc-main" href="https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(em)}" target="_blank" rel="noopener noreferrer">${ar ? "اكتب رسالة بـ Gmail" : "Write in Gmail"}</a>
+          <a class="mc-b" href="mailto:${esc(em)}">${ar ? "تطبيق الإيميل" : "Mail app"}</a>
+          <button type="button" class="mc-b mc-copy">${ar ? "نسخ الإيميل" : "Copy email"}</button>
+        </div></div>`;
+      document.body.append(card);
+      const shut = () => card.classList.remove("open");
+      card.addEventListener("click", (ev) => { if (ev.target === card || ev.target.closest(".mc-x")) shut(); });
+      addEventListener("keydown", (ev) => { if (ev.key === "Escape") shut(); });
+      card.querySelector(".mc-copy").addEventListener("click", async (ev) => {
+        try { await navigator.clipboard.writeText(em); } catch (_) { const t2 = document.createElement("textarea"); t2.value = em; document.body.append(t2); t2.select(); document.execCommand("copy"); t2.remove(); }
+        ev.currentTarget.textContent = ar ? "تم النسخ ✓" : "Copied ✓";
+      });
+    }
+    card.querySelector(".mc-copy").textContent = ar ? "نسخ الإيميل" : "Copy email";
+    requestAnimationFrame(() => card.classList.add("open"));
+  });
   // Floating WhatsApp button — always bottom-right
   const wa = document.createElement("a");
   wa.className = "wa-float"; wa.setAttribute("aria-label", "WhatsApp");

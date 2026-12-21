@@ -160,6 +160,30 @@
   });
   document.addEventListener("dragend", () => { if (dragEl) dragEl.classList.remove("mm-dragging"); dragEl = null; dropAt = null; clearMarks(); document.body.classList.remove("mm-dragmode"); });
 
+  /* ---- drag a stories circle to change the clients' order (first … last) ---- */
+  let stDrag = null, stAt = null;
+  document.addEventListener("dragstart", (e) => {
+    const b = e.target.closest && e.target.closest(".sty-b[data-client]"); if (!b) return;
+    stDrag = b; b.classList.add("mm-dragging"); e.dataTransfer.effectAllowed = "move";
+    try { e.dataTransfer.setData("text/plain", b.dataset.client); } catch (er) {}
+  });
+  document.addEventListener("dragover", (e) => {
+    if (!stDrag) return;
+    const t = e.target.closest && e.target.closest(".sty-b[data-client]"); clearMarks();
+    if (!t || t === stDrag || t.parentElement !== stDrag.parentElement) { stAt = null; return; }
+    e.preventDefault(); e.dataTransfer.dropEffect = "move";
+    const r = t.getBoundingClientRect(), after = (e.clientX > r.left + r.width / 2) !== AR;
+    t.classList.add(after ? "mm-dz-a" : "mm-dz-b"); stAt = { t, after };
+  });
+  document.addEventListener("drop", (e) => {
+    if (!stDrag) return; e.preventDefault();
+    const d = stAt; clearMarks(); if (!d) return;
+    d.t.insertAdjacentElement(d.after ? "afterend" : "beforebegin", stDrag);
+    const order = [...stDrag.parentElement.querySelectorAll(".sty-b[data-client]")].map((x) => x.dataset.client);
+    send("story-order", { order });
+  });
+  document.addEventListener("dragend", () => { if (stDrag) stDrag.classList.remove("mm-dragging"); stDrag = null; stAt = null; clearMarks(); });
+
   /* ---- drag a print design: before / after another one, or into another kind (menus · posters · packaging) ---- */
   const PR_SEL = ".pr-sec[data-pk] [data-pi]";
   let prDrag = null, prAt = null;
@@ -220,12 +244,24 @@
     // the Instagram profile picture on grids, rows and carousels: 🖼 sets the client's picture
     document.querySelectorAll("[data-gi] .ig-head .ig-av, [data-ri] .ig-head .ig-av, [data-cxi] .ig-head .ig-av").forEach((av) => {
       const g = av.closest("[data-client]"), client = g ? g.dataset.client || "" : ""; if (!client) return;
-      bar(av, [btn("🖼", L("Profile picture", "صورة البروفايل"), "soc-logo", { client })]);
+      // grids and rows: the uploaded logo turns white on a purple circle; carousels: the picture as it is
+      const mark = !av.closest("[data-cxi]");
+      bar(av, [btn("🖼", mark ? L("Logo — it turns white on purple", "اللوجو — بيصير أبيض على بنفسجي") : L("Profile picture", "صورة البروفايل"), mark ? "soc-mark" : "soc-logo", { client })]);
+    });
+    // each client's carousels end with an empty frame: ＋ add another carousel for this client
+    document.querySelectorAll('.so-client[data-kind="carousels"] .so-cstrip').forEach((box) => {
+      if (box.querySelector(".mm-car-new")) return;
+      const client = box.closest(".so-client").dataset.client || "";
+      const e = document.createElement("button"); e.type = "button"; e.className = "mm-car-new";
+      e.innerHTML = `<b>＋</b><span>${L("Add a carousel", "أضيفي كاروسيل")}</span>`;
+      e.addEventListener("click", (ev) => { ev.preventDefault(); ev.stopPropagation(); send("group-add", { kind: "carousels", client }); });
+      box.append(e);
     });
     // the stories circles: rename the client, change its picture
     document.querySelectorAll(".sty-b[data-client]").forEach((b) => {
       const client = b.dataset.client || ""; if (!client) return;
       bar(b, [btn("✎", L("Rename this client", "تغيير اسم الكلاينت"), "group-rename", { kind: "stories", client }), btn("🖼", L("Picture", "الصورة"), "soc-logo", { client })]);
+      if (!b.draggable) { b.draggable = true; b.title = L("Drag to change the order", "اسحبيها لتغيّري الترتيب"); b.querySelectorAll("img").forEach((m) => { m.draggable = false; }); }
     });
     // client groups in the full gallery
     document.querySelectorAll(".so-client[data-kind]").forEach((g) => {
