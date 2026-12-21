@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-21T07:16:24.424Z",
+  "updated": "2026-12-21T07:18:31.402Z",
   "site": {
     "name": {
       "en": "Mariam Mustafa",
@@ -1459,7 +1459,7 @@
         ]
       },
       {
-        "brand": "",
+        "brand": "Purity Iraq",
         "tiles": [
           {
             "src": "images/2026-12/artboard-1-copy-4-loihw.webp"
@@ -1491,7 +1491,7 @@
         ]
       },
       {
-        "brand": "Lune Skin",
+        "brand": "Pollo",
         "tiles": [
           {
             "src": "images/2026-12/artboard-1-copy-10-1w0gj.webp"
@@ -1514,13 +1514,13 @@
         ]
       },
       {
-        "brand": "",
+        "brand": "Purity Iraq",
         "tiles": []
       }
     ],
     "socialRows": [
       {
-        "brand": "",
+        "brand": "Bbrose",
         "tiles": [
           {
             "src": "images/2026-12/artboard-1-copy-2-f28l9.webp"
@@ -1531,18 +1531,6 @@
           {
             "src": "images/2026-12/artboard-1-vlup7.webp"
           }
-        ]
-      },
-      {
-        "brand": "Hayl Coffee",
-        "tiles": []
-      },
-      {
-        "brand": "Samra Chocolate",
-        "tiles": [
-          "samra.bars",
-          "samra.box",
-          "samra.pattern"
         ]
       },
       {
