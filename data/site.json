@@ -1739,6 +1739,98 @@
     },
     "campaigns": [
       {
+        "name": { "en": "World Cup — Al Nashama Box by Hamada", "ar": "كأس العالم — بوكس النشامى من حمادة" },
+        "slogan": { "en": "“Al Nashama Box — enough for everyone”", "ar": "«بوكس النشامى — بكفي الكل»" },
+        "client": { "en": "Hamada", "ar": "حمادة" },
+        "year": 2026,
+        "idea": {
+          "en": "A Hamada campaign inspired by the World Cup mood and the spirit of Jordanian fans, built around the Al Nashama Box. Packaging, social media, content and outdoor ads share one warm, energetic visual identity.",
+          "ar": "حملة لحمادة مستوحاة من أجواء كأس العالم وروح التشجيع الأردنية، محورها بوكس النشامى. التغليف والسوشيال ميديا والمحتوى والإعلانات الخارجية كلها بهوية بصرية وحدة، دافية وحماسية."
+        },
+        "deliverables": {
+          "en": "Packaging & dieline · Billboards · Street screens · Social media posts · Stories · Photoshoot",
+          "ar": "التغليف والداي كت · اللوحات الإعلانية · شاشات الشوارع · بوستات السوشيال ميديا · الستوريز · جلسة تصوير"
+        },
+        "main": { "src": "images/2026-12/hamada/hero-boxes-ball.jpg" },
+        "mainFit": true,
+        "front": [
+          { "src": "images/2026-12/hamada/billboard-street-1.jpg", "ar": "4/3" },
+          { "src": "images/2026-12/hamada/shoot-fans.jpg", "ar": "3/2" },
+          { "src": "images/2026-12/hamada/post-box-price.jpg", "ar": "4/5" }
+        ],
+        "more": [
+          { "src": "images/2026-12/hamada/shoot-open-box.jpg" },
+          { "src": "images/2026-12/hamada/shoot-box-stack.jpg" }
+        ],
+        "logo": "images/2026-12/hamada/hamada-logo.png",
+        "sloganImg": "images/2026-12/hamada/slogan.png",
+        "sections": [
+          {
+            "t": { "en": "Packaging — the Al Nashama Box", "ar": "التغليف — بوكس النشامى" },
+            "k": "pack", "ar": "5/4",
+            "items": [
+              { "src": "images/2026-12/hamada/box-stack.jpg" },
+              { "src": "images/2026-12/hamada/box-closed.jpg" },
+              { "src": "images/2026-12/hamada/box-dieline.jpg", "w": "dieline", "ar": "1215/1600" },
+              { "src": "images/2026-12/hamada/box-open-top.jpg" },
+              { "src": "images/2026-12/hamada/box-open-side.jpg" }
+            ]
+          },
+          {
+            "t": { "en": "Billboards & street screens", "ar": "اللوحات الإعلانية وشاشات الشوارع" },
+            "k": "outdoor", "ar": "4/3",
+            "items": [
+              { "src": "images/2026-12/hamada/billboard-street-1.jpg", "w": "big" },
+              { "src": "images/2026-12/hamada/billboard-street-2.jpg" },
+              { "src": "images/2026-12/hamada/billboard-1.jpg" },
+              { "src": "images/2026-12/hamada/screen-street.jpg", "w": "tall", "ar": "9/16" }
+            ]
+          },
+          {
+            "t": { "en": "Social media posts", "ar": "بوستات السوشيال ميديا" },
+            "k": "posts", "ar": "4/5",
+            "items": [
+              { "src": "images/2026-12/hamada/post-box-price.jpg" },
+              { "src": "images/2026-12/hamada/post-open-24h.jpg" },
+              { "src": "images/2026-12/hamada/post-favourite-team.jpg" },
+              { "src": "images/2026-12/hamada/post-guess-goals.jpg" },
+              { "src": "images/2026-12/hamada/post-cheer-24h.jpg" },
+              { "src": "images/2026-12/hamada/post-predict-match.jpg" }
+            ]
+          },
+          {
+            "t": { "en": "Feed ads", "ar": "إعلانات الفيد" },
+            "k": "ads", "ar": "4/3",
+            "items": [
+              { "src": "images/2026-12/hamada/ad-fans.jpg" },
+              { "src": "images/2026-12/hamada/ad-box-price.jpg" },
+              { "src": "images/2026-12/hamada/ad-cheer-box.jpg" },
+              { "src": "images/2026-12/hamada/ad-win.jpg" }
+            ]
+          },
+          {
+            "t": { "en": "Stories", "ar": "الستوريز" },
+            "k": "stories", "ar": "9/16",
+            "items": [
+              { "src": "images/2026-12/hamada/story-phone.jpg", "w": "fit", "ar": "2/3" },
+              { "src": "images/2026-12/hamada/story-1.jpg" },
+              { "src": "images/2026-12/hamada/story-price.jpg" }
+            ]
+          },
+          {
+            "t": { "en": "Photoshoot", "ar": "جلسة التصوير" },
+            "k": "shoot", "ar": "4/5",
+            "items": [
+              { "src": "images/2026-12/hamada/shoot-fans.jpg", "w": "wide", "ar": "3/2" },
+              { "src": "images/2026-12/hamada/shoot-food.jpg" },
+              { "src": "images/2026-12/hamada/shoot-ball.jpg" },
+              { "src": "images/2026-12/hamada/shoot-fan-box.jpg" },
+              { "src": "images/2026-12/hamada/shoot-open-box.jpg" }
+            ]
+          }
+        ]
+      },
+      {
         "sample": true,
         "name": "Wadi — Drink the Horizon",
         "client": "Wadi Water",

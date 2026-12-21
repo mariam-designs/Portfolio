@@ -3291,3 +3291,142 @@ body:has(.hero--about) #about{padding-top:clamp(12px,2vw,28px)}
 .sh-camps .camp [data-reveal]{opacity:1;transform:none}
 /* phone: previous-client boxes a touch smaller */
 @media (max-width:760px){.cf-tile.is-logo{width:76px;height:46px;border-radius:13px}.cf-tile .cl-lg{max-width:56px;max-height:32px}}
+
+/* ===== v89 — campaigns: a simple front, the whole campaign inside "View all campaigns" ===== */
+.camp-slogan{margin:2px 0 8px;font:600 clamp(14px,1.1vw,16px)/1.4 inherit;color:#d8b4fe}
+.camp-main .media{background:#f1e9da}
+.sh-camps .camp-wrap + .camp-wrap{margin-top:clamp(90px,10vw,150px);padding-top:clamp(60px,7vw,100px);border-top:1px solid rgba(196,181,253,.14)}
+.cpd{margin-top:clamp(40px,5vw,72px)}
+.cpd-intro{display:flex;align-items:center;justify-content:center;gap:clamp(22px,4vw,60px);flex-wrap:wrap;padding:clamp(26px,3.6vw,48px);border-radius:24px;
+  background:radial-gradient(120% 140% at 50% 0%,#f7f1e6,#ece1cd);box-shadow:inset 0 0 0 1px rgba(255,255,255,.4),0 30px 70px -40px rgba(0,0,0,.8)}
+.cpd-logo{height:clamp(54px,6vw,86px);width:auto}
+.cpd-slogan{height:clamp(70px,8vw,120px);width:auto}
+.cpd-sec{margin-top:clamp(44px,5.4vw,80px)}
+.cpd-h{display:flex;align-items:center;gap:12px;margin:0 0 clamp(16px,2vw,24px);font:600 clamp(17px,1.45vw,21px)/1.2 Syne,sans-serif;color:#f3e8ff}
+.cpd-h b{font:600 11px/1 Manrope,sans-serif;padding:5px 9px;border-radius:999px;background:rgba(168,85,247,.16);border:1px solid rgba(196,181,253,.28);color:#d8b4fe}
+.cpd-h i{flex:1;height:1px;background:linear-gradient(90deg,rgba(168,85,247,.45),transparent)}
+[dir=rtl] .cpd-h i{background:linear-gradient(270deg,rgba(168,85,247,.45),transparent)}
+.cpd-g{display:grid;gap:clamp(12px,1.4vw,20px)}
+.cpd-g .media{border-radius:16px;overflow:hidden;min-height:0;background:#f1e9da;transition:transform .5s var(--ease,ease),box-shadow .5s}
+.cpd-g .media:hover{transform:translateY(-4px);box-shadow:0 30px 60px -30px rgba(124,58,237,.65)}
+.cpd-g .media > img{width:100%;height:100%;object-fit:cover;display:block}
+/* packaging: box shots + the dieline standing on the side */
+.cpd--pack .cpd-g{grid-template-columns:repeat(3,minmax(0,1fr))}
+.cpd--pack .media{aspect-ratio:5/4}
+.cpd--pack .media.is-dieline{grid-column:3;grid-row:1/span 2;aspect-ratio:auto;height:100%;background:#fff;padding:clamp(10px,1.4vw,20px)}
+.cpd--pack .media.is-dieline > img{object-fit:contain}
+/* outdoor: the big street billboard, two more, and the tall street screen */
+.cpd--outdoor .cpd-g{grid-template-columns:1.6fr 1fr .85fr}
+.cpd--outdoor .media{aspect-ratio:4/3}
+.cpd--outdoor .media.is-big{grid-column:1;grid-row:1/span 2;aspect-ratio:auto;height:100%}
+.cpd--outdoor .media.is-tall{grid-column:3;grid-row:1/span 2;aspect-ratio:auto;height:100%}
+.cpd--posts .cpd-g{grid-template-columns:repeat(3,minmax(0,1fr))}
+.cpd--posts .media{aspect-ratio:4/5}
+.cpd--ads .cpd-g{grid-template-columns:repeat(2,minmax(0,1fr))}
+.cpd--ads .media{aspect-ratio:4/3}
+.cpd--stories .cpd-g{grid-template-columns:repeat(3,minmax(0,1fr));max-width:min(860px,100%);margin-inline:auto}
+.cpd--stories .media{aspect-ratio:9/16}
+.cpd--stories .media.is-fit > img{object-fit:contain}
+.cpd--shoot .cpd-g{grid-template-columns:repeat(3,minmax(0,1fr))}
+.cpd--shoot .media{aspect-ratio:4/5}
+.cpd--shoot .media.is-wide{grid-column:span 2;aspect-ratio:auto;height:100%}
+@media (max-width:760px){
+  .cpd-g{gap:10px}
+  .cpd--pack .cpd-g,.cpd--outdoor .cpd-g,.cpd--posts .cpd-g,.cpd--shoot .cpd-g{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .cpd--pack .media.is-dieline{grid-column:1/-1;grid-row:auto;aspect-ratio:1215/1600;height:auto;max-height:none}
+  .cpd--outdoor .media.is-big{grid-column:1/-1;grid-row:auto;aspect-ratio:4/3;height:auto}
+  .cpd--outdoor .media.is-tall{grid-column:auto;grid-row:auto;aspect-ratio:9/16;height:auto}
+  .cpd--ads .cpd-g{grid-template-columns:1fr}
+  .cpd--stories .cpd-g{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .cpd--shoot .media.is-wide{grid-column:1/-1;aspect-ratio:3/2;height:auto}
+  .cpd-g .media{border-radius:12px}
+}
+.camp-main .media.is-fit > img{object-fit:contain;padding:clamp(10px,2vw,28px)}
+/* the front: Hamada's logo + the slogan above the boxes, on cream */
+.camp-main .media.is-fit{background:radial-gradient(120% 90% at 50% 20%,#f8f2e8,#ebdfc9)}
+.camp-main .media.is-fit > img:first-child{object-fit:contain;object-position:50% 88%;padding:0 clamp(14px,2.4vw,34px) clamp(10px,1.6vw,22px);top:auto;height:62%}
+.camp-main .media > img.camp-lg{position:absolute;inset:auto;top:clamp(16px,2.4vw,30px);inset-inline-start:clamp(16px,2.4vw,30px);width:auto;height:clamp(34px,3.6vw,52px);object-fit:contain;padding:0}
+.camp-main .media > img.camp-sl{position:absolute;inset:auto;top:clamp(54px,7vw,104px);left:50%;translate:-50% 0;width:min(62%,420px);height:auto;object-fit:contain;padding:0}
+@media (max-width:760px){.camp-main .media.is-fit{aspect-ratio:4/5!important}.camp-main .media.is-fit > img:first-child{height:60%}}
+
+/* ===== v90 — campaign front: a wide banner + a row of pictures in their own shapes, little text ===== */
+.cpf + .cpf{margin-top:clamp(70px,8vw,120px)}
+.cpf-hero{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);align-items:stretch;border-radius:28px;overflow:hidden;
+  background:linear-gradient(150deg,rgba(168,85,247,.12),rgba(20,12,30,.9));border:1px solid rgba(196,181,253,.14);box-shadow:0 40px 90px -50px rgba(0,0,0,.9)}
+.cpf.is-cream .cpf-hero{background:radial-gradient(130% 120% at 75% 40%,#f8f2e8,#ebdfc9);border-color:rgba(255,255,255,.4)}
+.cpf-txt{display:flex;flex-direction:column;justify-content:space-between;gap:clamp(18px,2.4vw,30px);padding:clamp(26px,3.4vw,54px)}
+.cpf-lg{height:clamp(42px,4.4vw,64px);width:auto;align-self:flex-start;object-fit:contain}
+.cpf-sl{width:min(100%,400px);height:auto;object-fit:contain}
+.cpf-num{font:700 1rem/1 Syne,sans-serif;color:var(--accent,#c084fc)}
+.cpf-name{margin:0;font:600 clamp(1.05rem,.8rem + .9vw,1.6rem)/1.15 Syne,sans-serif;color:#fff}
+.cpf-meta p{margin:6px 0 0;font-size:13px;color:var(--faint,#a99bb8)}
+.cpf.is-cream .cpf-name{color:#7a1f1f}
+.cpf.is-cream .cpf-meta p{color:#8c7a62}
+.cpf-key{position:relative;min-height:clamp(280px,30vw,460px)}
+.cpf-key .media{position:absolute;inset:0;border-radius:0;background:transparent}
+.cpf-key .media.is-fit > img{object-fit:contain;padding:clamp(14px,2.4vw,36px)}
+.cpf-hero .sample{position:absolute;top:16px;inset-inline-end:16px}
+.cpf-strip{display:flex;gap:clamp(10px,1.2vw,18px);margin-top:clamp(10px,1.2vw,18px)}
+.cpf-it{flex:var(--r) 1 0;min-width:0}
+.cpf-it .media{aspect-ratio:var(--r);border-radius:18px;transition:transform .5s var(--ease,ease),box-shadow .5s}
+.cpf-it .media:hover{transform:translateY(-5px);box-shadow:0 30px 60px -30px rgba(124,58,237,.7)}
+.cpf-info{margin-top:clamp(26px,3vw,40px);max-width:72ch}
+.cpf-slogan{margin:0 0 10px;font:600 clamp(16px,1.4vw,20px)/1.4 inherit;color:#e9d5ff}
+.cpf-idea{margin:0;color:var(--muted,#cbbfd8);line-height:1.7}
+.cpf-del{margin:14px 0 0;display:grid;gap:4px;font-size:13px;color:#e9d5ff}
+.cpf-del span{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--faint,#a99bb8)}
+@media (max-width:760px){
+  .cpf-hero{grid-template-columns:1fr;border-radius:22px}
+  .cpf-txt{padding:22px 20px 0;gap:14px}
+  .cpf-sl{width:min(78%,300px)}
+  .cpf-key{min-height:0;aspect-ratio:3/2}
+  .cpf-strip{overflow-x:auto;scrollbar-width:none;margin-inline:-20px;padding-inline:20px;scroll-snap-type:x mandatory}
+  .cpf-strip::-webkit-scrollbar{display:none}
+  .cpf-it{flex:0 0 auto;height:210px;width:calc(210px * var(--r));scroll-snap-align:start}
+  .cpf-it .media{height:100%;border-radius:14px}
+}
+.cpf-lg{height:clamp(62px,6.4vw,100px);margin:-10px 0 -12px}
+
+/* ===== v91 — creative campaign front: a cream card + a collage of tilted pictures, moderate sizes ===== */
+.cpf{display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);gap:clamp(22px,3vw,48px);align-items:stretch;max-width:1180px;margin-inline:auto}
+.cpf.flip .cpf-hero{order:2}
+.cpf-hero{display:flex;flex-direction:column;grid-template-columns:none;height:clamp(400px,38vw,500px);border-radius:26px;padding:clamp(20px,2.4vw,32px)}
+.cpf-top{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.cpf-lg{height:clamp(54px,5vw,78px);margin:-8px 0}
+.cpf-sl{width:min(62%,260px)}
+.cpf-key{flex:1;min-height:0;position:relative;margin:clamp(6px,1vw,12px) 0}
+.cpf-key .media{position:absolute;inset:0;border-radius:16px}
+.cpf-key .media.is-fit > img{padding:0}
+.cpf:not(.is-cream) .cpf-key .media{border-radius:16px}
+.cpf-meta{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.cpf-name{font-size:clamp(1rem,.8rem + .6vw,1.3rem)}
+.cpf-meta p{margin:0}
+/* the collage */
+.cpf-col{position:relative;display:block;margin:0;height:clamp(400px,38vw,500px)}
+.cpf-col .cpf-it{position:absolute;flex:none;width:auto;height:auto;transition:transform .7s cubic-bezier(.16,1,.3,1),z-index 0s .2s}
+.cpf-col .cpf-it .media{aspect-ratio:var(--r);border-radius:16px;box-shadow:0 30px 60px -24px rgba(0,0,0,.85),0 0 0 1px rgba(255,255,255,.08);transform:none}
+.cpf-col .c1{top:0;inset-inline-end:0;width:76%;z-index:1;transform:rotate(1.5deg)}
+.cpf-col .c2{bottom:0;inset-inline-start:0;width:54%;z-index:2;transform:rotate(-4deg)}
+.cpf-col .c3{bottom:5%;inset-inline-end:3%;width:29%;z-index:3;transform:rotate(5deg)}
+.cpf-col.n2 .c1{width:58%;top:4%}
+.cpf-col.n2 .c2{width:48%;bottom:2%}
+.cpf-col .cpf-it:hover{transform:rotate(0) translateY(-8px) scale(1.03);z-index:5;transition:transform .7s cubic-bezier(.16,1,.3,1),z-index 0s}
+.cpf-col .cpf-it .media:hover{transform:none}
+/* a soft purple glow behind the collage */
+.cpf-col::before{content:"";position:absolute;inset:12% 10%;border-radius:50%;background:radial-gradient(closest-side,rgba(168,85,247,.35),transparent);filter:blur(30px);z-index:0}
+@media (max-width:900px){
+  .cpf{grid-template-columns:1fr;gap:18px}
+  .cpf.flip .cpf-hero{order:0}
+  .cpf-hero{height:auto;min-height:0}
+  .cpf-key{flex:none;aspect-ratio:3/2}
+  .cpf-col{height:auto;aspect-ratio:1/.82}
+}
+@media (max-width:760px){.cpf-hero{padding:18px;border-radius:22px}.cpf-sl{width:min(58%,220px)}.cpf-lg{height:52px}}
+/* inside: calmer sizes */
+.cpd--posts .cpd-g,.cpd--shoot .cpd-g,.cpd--pack .cpd-g,.cpd--outdoor .cpd-g{max-width:1060px;margin-inline:auto}
+.cpd--ads .cpd-g{grid-template-columns:repeat(4,minmax(0,1fr))}
+.cpd--stories .cpd-g{max-width:min(720px,100%)}
+.cpd-intro,.cpf-info{max-width:1060px;margin-inline:auto}
+.cpd-h{max-width:1060px;margin-inline:auto}
+@media (max-width:760px){.cpd--ads .cpd-g{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.cpf.is-cream .cpf-hero{background:#f1e9da}.cpf.is-cream .cpf-key .media{background:#f1e9da}

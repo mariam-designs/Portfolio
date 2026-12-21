@@ -1151,25 +1151,63 @@
   // the home page shows the first two; "View all campaigns" (always there) opens every one
   const campHtml = (c, i) => `
     <article class="camp ${i % 2 ? "flip" : ""}" data-cmi="${i}">
-      <div class="camp-main" data-reveal>${media(c.main, { ar: "16/10" })}${sampleTag(c.sample)}</div>
+      <div class="camp-main" data-reveal>${media(c.main, { ar: "16/10", cls: c.mainFit ? "is-fit" : "", extra: c.mainFit && (c.sloganImg || c.logo) ? `${c.logo ? `<img class="camp-lg" src="${esc(c.logo)}" alt="">` : ""}${c.sloganImg ? `<img class="camp-sl" src="${esc(c.sloganImg)}" alt="">` : ""}` : "" })}${sampleTag(c.sample)}</div>
       <div class="camp-side">
         <div class="camp-info" data-reveal>
           <p class="camp-num">${pad2(i + 1)}</p>
-          <h3 class="camp-name">${esc(c.name)}</h3>
-          <p class="camp-meta">${esc(c.client)} · ${num(c.year || "")}</p>
+          <h3 class="camp-name">${esc(tv(c.name))}</h3>
+          ${c.slogan ? `<p class="camp-slogan">${esc(tv(c.slogan))}</p>` : ""}
+          <p class="camp-meta">${esc(tv(c.client))} · ${num(c.year || "")}</p>
           <p class="camp-idea">${esc(tv(c.idea))}</p>
           <p class="camp-del"><span>${t("camp.deliv")}</span>${esc(tv(c.deliverables))}</p>
         </div>
         <div class="camp-more" data-reveal>${(c.more || []).map((m) => media(m, { ar: "4/5" })).join("")}</div>
       </div>
     </article>`;
+  // the front of a campaign: one wide banner (logo + slogan + name | the key visual) and a row of picked pictures,
+  // each in its own shape (nothing cropped). Little text: the name, the client and the year.
+  const ratio = (a, d = 0.8) => { const m = String(a || "").split("/").map(Number); return m.length === 2 && m[0] && m[1] ? m[0] / m[1] : d; };
+  const campFront = (c, i) => {
+    const picks = (c.front && c.front.length ? c.front : (c.more || [])).slice(0, 3);
+    return `<article class="cpf${c.mainFit ? " is-cream" : ""}${i % 2 ? " flip" : ""}" data-cmi="${i}">
+      <div class="cpf-hero" data-reveal>
+        <div class="cpf-top">
+          ${c.logo ? `<img class="cpf-lg" src="${esc(c.logo)}" alt="" loading="lazy">` : `<p class="cpf-num">${pad2(i + 1)}</p>`}
+          ${c.sloganImg ? `<img class="cpf-sl" src="${esc(c.sloganImg)}" alt="${esc(tv(c.slogan))}" loading="lazy">` : ""}
+        </div>
+        <div class="cpf-key">${media(c.main, { ar: "3/2", cls: c.mainFit ? "is-fit" : "" })}</div>
+        <div class="cpf-meta"><h3 class="cpf-name">${esc(tv(c.name))}</h3><p>${esc(tv(c.client))} · ${num(c.year || "")}</p></div>
+        ${sampleTag(c.sample)}
+      </div>
+      ${picks.length ? `<div class="cpf-col n${picks.length}" data-reveal>${picks.map((m, k) => `<div class="cpf-it c${k + 1}" style="--r:${ratio(m.ar).toFixed(3)}">${media(m, { ar: m.ar || "4/5" })}</div>`).join("")}</div>` : ""}
+    </article>`;
+  };
+  // inside "View all campaigns": the front, then the idea in short, then the whole campaign section by section
+  const campInfo = (c) => `<div class="cpf-info" data-reveal>
+      ${c.slogan ? `<p class="cpf-slogan">${esc(tv(c.slogan))}</p>` : ""}
+      <p class="cpf-idea">${esc(tv(c.idea))}</p>
+      ${tv(c.deliverables) ? `<p class="cpf-del"><span>${t("camp.deliv")}</span>${esc(tv(c.deliverables))}</p>` : ""}
+    </div>`;
+  // inside "View all campaigns": the whole campaign, section by section (packaging, outdoor, posts, stories, photoshoot…)
+  // each section: { t: {en, ar}, k: layout name, ar: picture ratio, items: [{ src, w: "wide" | "tall" | "fit" }] }
+  const campDetail = (c) => {
+    const secs = (c.sections || []).filter((s) => (s.items || []).length);
+    if (!secs.length) return "";
+    return `<div class="cpd">
+      ${c.logo || c.sloganImg ? `<div class="cpd-intro">${c.logo ? `<img class="cpd-logo" src="${esc(c.logo)}" alt="" loading="lazy">` : ""}${c.sloganImg ? `<img class="cpd-slogan" src="${esc(c.sloganImg)}" alt="${esc(tv(c.slogan))}" loading="lazy">` : ""}</div>` : ""}
+      ${secs.map((s, n) => `<section class="cpd-sec cpd--${esc(s.k || "grid")}">
+        <h4 class="cpd-h"><b>${pad2(n + 1)}</b><span>${esc(tv(s.t))}</span><i aria-hidden="true"></i></h4>
+        <div class="cpd-g">${s.items.map((it) => media(it, { ar: it.ar || s.ar || "", cls: it.w ? `is-${esc(it.w)}` : "" })).join("")}</div>
+      </section>`).join("")}
+    </div>`;
+  };
   const camps = C.campaigns || [], cpAr = document.documentElement.lang === "ar";
-  $("[data-campaigns]").innerHTML = camps.slice(0, 2).map(campHtml).join("") + `
+  $("[data-campaigns]").innerHTML = camps.slice(0, 2).map(campFront).join("") + `
     <div class="so-more camp-all" data-reveal><button class="so-all-btn" type="button" data-camp-all><span class="so-all-ic">${ICON.grid}</span><span>${cpAr ? "عرض كل الحملات" : "View all campaigns"}</span><b>${pad2(camps.length)}</b><i>${ICON.arrow}</i></button></div>`;
   $("[data-camp-all]").addEventListener("click", () => showSheet([0], 0, () => `
     <article class="sh sh-camps">
       <header class="sh-head"><p class="label sh-kicker">${pad2(camps.length)} ${cpAr ? "حملات" : "campaigns"}</p><h2 class="sh-title" id="sheet-t" data-split>${cpAr ? "كل الحملات" : "All campaigns"}</h2></header>
-      <div class="camps-all">${camps.map(campHtml).join("")}</div>
+      <div class="camps-all">${camps.map((c, i) => `<div class="camp-wrap">${campFront(c, i)}${campInfo(c)}${campDetail(c)}</div>`).join("")}</div>
     </article>`, t("sec.campaigns") || (cpAr ? "الحملات" : "Campaigns")));
 
   /* ======================= ABOUT ======================= */
