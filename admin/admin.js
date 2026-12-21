@@ -299,12 +299,46 @@
     }
     return { blob: file, ext: ext0 };
   };
+  /* a client logo, ready for the clients frame: its background taken away, the empty edges cut off,
+     every colour turned white (like all the other client logos) and made big and sharp */
+  const whiteLogo = async (file) => {
+    const url = URL.createObjectURL(file);
+    try {
+      const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = url; });
+      let w = img.naturalWidth || 800, h = img.naturalHeight || 400;
+      const k0 = Math.min(1600 / Math.max(w, h), /svg/.test(file.type) ? 8 : 4); w = Math.max(1, Math.round(w * k0)); h = Math.max(1, Math.round(h * k0));
+      const c = document.createElement("canvas"); c.width = w; c.height = h;
+      const x = c.getContext("2d", { willReadFrequently: true }); x.drawImage(img, 0, 0, w, h);
+      const im = x.getImageData(0, 0, w, h), p = im.data;
+      // the background: the colour all around the edge, if the edge is solid
+      let n = 0, solid = 0, r = 0, g = 0, b = 0;
+      const look = (i) => { n++; if (p[i + 3] > 200) { solid++; r += p[i]; g += p[i + 1]; b += p[i + 2]; } };
+      for (let X = 0; X < w; X += 2) { look(X * 4); look(((h - 1) * w + X) * 4); }
+      for (let Y = 0; Y < h; Y += 2) { look(Y * w * 4); look((Y * w + w - 1) * 4); }
+      const bg = solid > n * 0.6 ? [r / solid, g / solid, b / solid] : null;
+      let x0 = w, y0 = h, x1 = -1, y1 = -1;
+      for (let Y = 0; Y < h; Y++) for (let X = 0; X < w; X++) {
+        const i = (Y * w + X) * 4; let a = p[i + 3];
+        if (bg) { const d = Math.hypot(p[i] - bg[0], p[i + 1] - bg[1], p[i + 2] - bg[2]); a = Math.round(a * Math.max(0, Math.min(1, (d - 24) / 70))); }
+        p[i] = p[i + 1] = p[i + 2] = 255; p[i + 3] = a;
+        if (a > 16) { if (X < x0) x0 = X; if (X > x1) x1 = X; if (Y < y0) y0 = Y; if (Y > y1) y1 = Y; }
+      }
+      if (x1 < 0) throw new Error("This picture looks empty");
+      x.putImageData(im, 0, 0);
+      const cw = x1 - x0 + 1, ch = y1 - y0 + 1, s = 900 / Math.max(cw, ch), pad = 6;
+      const o = document.createElement("canvas"); o.width = Math.round(cw * s) + pad * 2; o.height = Math.round(ch * s) + pad * 2;
+      const ox = o.getContext("2d"); ox.imageSmoothingQuality = "high"; ox.drawImage(c, x0, y0, cw, ch, pad, pad, o.width - pad * 2, o.height - pad * 2);
+      const blob = await new Promise((res) => o.toBlob(res, "image/png"));
+      if (!blob) throw new Error("Could not prepare the logo");
+      return { blob, ext: "png" };
+    } finally { URL.revokeObjectURL(url); }
+  };
   let queue = Promise.resolve(), pending = 0;
-  const upload = (file) => {
+  const upload = (file, { logo = false } = {}) => {
     pending++;
     const job = queue.then(async () => {
       if (file.size > 45e6) throw new Error(`${file.name} is too big (max 45 MB)`);
-      const { blob, ext } = await prepare(file);
+      const { blob, ext } = logo && /^image\//.test(file.type) ? await whiteLogo(file) : await prepare(file);
       const d = new Date(), base = (file.name.replace(/\.[^.]+$/, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40)) || "image";
       const path = `images/${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}/${base}-${Math.random().toString(36).slice(2, 7)}.${ext}`;
       toast(`Uploading ${file.name}…`, "", 0);
@@ -326,6 +360,13 @@
     const out = [];
     for (const f of byName(files)) { try { out.push(await upload(f)); } catch (e) { toast(`Upload failed: ${e.msg || e.message}`, "bad", 6000); } }
     return out;
+  };
+  // add previous clients straight from their logos: pick one or more pictures — each becomes a client, white and sized for the frame
+  const addClientLogos = async () => {
+    const files = await pickFiles({ multiple: true, accept: "image/*" }); if (!files.length) return 0;
+    let n = 0;
+    for (const f of byName(files)) { try { const p = await upload(f, { logo: true }); D.content.clients.push({ name: "", logo: p }); n++; markDirty(); render(); } catch (e) { toast(`Upload failed: ${e.msg || e.message}`, "bad", 6000); } }
+    return n;
   };
 
   /* ---------------------------------------------------------- drag & drop */
@@ -464,7 +505,7 @@
   };
 
   /* ---------------------------------------------------------- generic editors */
-  const imgPicker = (get, set, { accept = "image/*,video/mp4", allowVideo = true } = {}) => {
+  const imgPicker = (get, set, { accept = "image/*,video/mp4", allowVideo = true, logo = false } = {}) => {
     const box = el("div", { class: "pick" });
     const draw = () => {
       const v = get(), o = asImg(v);
@@ -473,7 +514,7 @@
         el("div", { class: "acts" },
           el("button", { class: "btn small", type: "button", onclick: async () => {
             const [f] = await pickFiles({ accept }); if (!f) return;
-            try { const p = await upload(f); set(f.type.startsWith("video/") && allowVideo ? { video: p } : { src: p }); markDirty(); draw(); } catch (e) { toast(`Upload failed: ${e.msg || e.message}`, "bad", 6000); }
+            try { const p = await upload(f, { logo }); set(f.type.startsWith("video/") && allowVideo ? { video: p } : { src: p }); markDirty(); draw(); } catch (e) { toast(`Upload failed: ${e.msg || e.message}`, "bad", 6000); }
           } }, o.src || o.video ? "Replace" : "Upload"),
           (o.src || o.video || o.art) ? el("button", { class: "btn small danger", type: "button", onclick: () => { set(null); markDirty(); draw(); } }, "Remove") : null,
           o.art && !o.src ? el("span", { class: "path" }, "Sample illustration") : el("span", { class: "path" }, o.src || o.video || ""),
@@ -495,7 +536,7 @@
     const wrap = (...kids) => el("div", { class: "f" }, el("label", {}, label), ...kids, hint ? el("span", { class: "hint" }, hint) : null);
 
     if (IMG_STR.has(key) && (typeof v === "string" || v == null))
-      return wrap(imgPicker(() => (obj[key] ? { src: obj[key] } : null), (o) => (obj[key] = o ? o.src || o.video || "" : ""), { allowVideo: false }));
+      return wrap(imgPicker(() => (obj[key] ? { src: obj[key] } : null), (o) => (obj[key] = o ? o.src || o.video || "" : ""), { allowVideo: false, logo: key === "logo" && (D.content.clients || []).includes(obj) }));
     if (key === "cv")
       return wrap(el("div", { class: "pick" },
         el("span", { class: "path" }, obj.cv || "No CV uploaded yet"),
@@ -975,7 +1016,7 @@
       catch (e) { toast(`Upload failed: ${e.msg || e.message}`, "bad", 6000); }
     };
     const ACT = {
-      "client-add": () => { const c = { name: "", logo: "" }; D.content.clients.push(c); markDirty(); editClient(c); },
+      "client-add": () => addClientLogos(),
       "client-edit": ({ i }) => { const c = ref("clients", i); if (c) editClient(c); },
       "post-feat": ({ si }) => { const s = ref("social", si); if (s) toggleFeat(s); },
       "post-replace": ({ si }) => { const s = ref("social", si); if (s) replaceObj(s); },
@@ -1150,7 +1191,7 @@
     branding: () => brandView(),
     print: () => [...head("Print", "Posters and other printed work."), listEditor(D.content.print.posters, "posters", "Posters"), listEditor(D.content.print.more, "more", "More print work")],
     campaigns: () => [...head("Campaigns", "One block per campaign: a main visual and supporting images."), listEditor(D.content.campaigns, "campaigns", "Campaigns")],
-    clients: () => [...head("Previous clients", "The names that fall into the frame. Upload the client logo — the site shows the logo only. The name is used when there is no logo (and for Google / screen readers)."), listEditor(D.content.clients, "clients", "Clients")],
+    clients: () => [...head("Previous clients", "The logos that fall into the frame. Just pick the logo pictures — each one is turned white, trimmed and sized for the frame by itself. A name is optional (used when there is no logo, and for Google / screen readers)."), el("div", { class: "list-add" }, el("button", { class: "btn", type: "button", onclick: addClientLogos }, "＋ Add client logos")), listEditor(D.content.clients, "clients", "Clients")],
     home: () => [...head("Home screen", "The small work cards that float on the first screen."), listEditor(D.content.heroCards, "heroCards", "Cards", { open: true })],
     about: () => {
       const s = D.site;
