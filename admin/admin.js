@@ -316,26 +316,69 @@
       for (let X = 0; X < w; X += 2) { look(X * 4); look(((h - 1) * w + X) * 4); }
       for (let Y = 0; Y < h; Y += 2) { look(Y * w * 4); look((Y * w + w - 1) * 4); }
       const bg = solid > n * 0.6 ? [r / solid, g / solid, b / solid] : null;
+      const N = w * h;
+      // 1) take the background away
+      if (bg) for (let j = 0, i = 0; j < N; j++, i += 4) { const d = Math.hypot(p[i] - bg[0], p[i + 1] - bg[1], p[i + 2] - bg[2]); p[i + 3] = Math.round(p[i + 3] * Math.max(0, Math.min(1, (d - 24) / 70))); }
+
+      // 2) a logo sitting inside a filled shape (a circle, a square, a card…): empty the shape, keep the things inside it,
+      //    and keep only a thin outline of the shape so the logo still reads as itself
+      const ring = new Uint8Array(N);
+      {
+        let opq = 0; const bins = new Map();
+        for (let j = 0, i = 0; j < N; j++, i += 4) if (p[i + 3] > 200) { opq++; const k = ((p[i] >> 4) << 8) | ((p[i + 1] >> 4) << 4) | (p[i + 2] >> 4); bins.set(k, (bins.get(k) || 0) + 1); }
+        if (opq > 200) {
+          let top = 0, best = -1; bins.forEach((v, k) => { if (v > best) { best = v; top = k; } });
+          const c0 = [((top >> 8) & 15) * 16 + 8, ((top >> 4) & 15) * 16 + 8, (top & 15) * 16 + 8];
+          let sr = 0, sg = 0, sb = 0, sn = 0;
+          for (let i = 0; i < N * 4; i += 4) if (p[i + 3] > 200 && Math.hypot(p[i] - c0[0], p[i + 1] - c0[1], p[i + 2] - c0[2]) < 40) { sr += p[i]; sg += p[i + 1]; sb += p[i + 2]; sn++; }
+          const D = sn ? [sr / sn, sg / sn, sb / sn] : c0;
+          const dist = new Float32Array(N); let nD = 0, nO = 0;
+          for (let j = 0, i = 0; j < N; j++, i += 4) { dist[j] = Math.hypot(p[i] - D[0], p[i + 1] - D[1], p[i + 2] - D[2]); if (p[i + 3] > 200) { if (dist[j] < 50) nD++; else if (dist[j] > 80) nO++; } }
+          // what can be reached from outside without crossing the shape's colour is NOT inside it
+          const out = new Uint8Array(N), q = new Int32Array(N); let qh = 0, qt = 0;
+          const pass = (j) => !(p[j * 4 + 3] > 200 && dist[j] < 50);
+          const seed = (j) => { if (!out[j] && pass(j)) { out[j] = 1; q[qt++] = j; } };
+          for (let X = 0; X < w; X++) { seed(X); seed((h - 1) * w + X); }
+          for (let Y = 0; Y < h; Y++) { seed(Y * w); seed(Y * w + w - 1); }
+          while (qh < qt) { const j = q[qh++], X = j % w; if (X > 0) seed(j - 1); if (X < w - 1) seed(j + 1); if (j >= w) seed(j - w); if (j < N - w) seed(j + w); }
+          let enclosed = 0; for (let j = 0; j < N; j++) if (p[j * 4 + 3] > 200 && dist[j] > 80 && !out[j]) enclosed++;
+          const shape = nD > opq * 0.35 && enclosed > opq * 0.015 && enclosed > nO * 0.6;
+          if (shape) {
+            // distance (in px) from the outside, to keep a thin outline along the shape's edge
+            const dt = new Float32Array(N); for (let j = 0; j < N; j++) dt[j] = p[j * 4 + 3] > 100 ? 1e9 : 0;
+            for (let Y = 0; Y < h; Y++) for (let X = 0; X < w; X++) { const j = Y * w + X; if (!dt[j]) continue; let v = dt[j]; if (X > 0) v = Math.min(v, dt[j - 1] + 1); if (Y > 0) v = Math.min(v, dt[j - w] + 1); if (X > 0 && Y > 0) v = Math.min(v, dt[j - w - 1] + 1.414); if (X < w - 1 && Y > 0) v = Math.min(v, dt[j - w + 1] + 1.414); dt[j] = v; }
+            for (let Y = h - 1; Y >= 0; Y--) for (let X = w - 1; X >= 0; X--) { const j = Y * w + X; if (!dt[j]) continue; let v = dt[j]; if (X < w - 1) v = Math.min(v, dt[j + 1] + 1); if (Y < h - 1) v = Math.min(v, dt[j + w] + 1); if (X < w - 1 && Y < h - 1) v = Math.min(v, dt[j + w + 1] + 1.414); if (X > 0 && Y < h - 1) v = Math.min(v, dt[j + w - 1] + 1.414); dt[j] = v; }
+            let bx0 = w, by0 = h, bx1 = 0, by1 = 0; for (let j = 0; j < N; j++) if (p[j * 4 + 3] > 100) { const X = j % w, Y = (j / w) | 0; if (X < bx0) bx0 = X; if (X > bx1) bx1 = X; if (Y < by0) by0 = Y; if (Y > by1) by1 = Y; }
+            const RW = Math.max(2, Math.round(Math.min(bx1 - bx0, by1 - by0) * 0.022));
+            for (let j = 0, i = 0; j < N; j++, i += 4) {
+              const a = p[i + 3]; if (!a) continue;
+              const inner = Math.max(0, Math.min(1, (dist[j] - 35) / 50));            // 0 = the shape's colour, 1 = something inside it
+              const edge = dt[j] <= RW ? 1 : dt[j] <= RW + 1.5 ? (RW + 1.5 - dt[j]) / 1.5 : 0;
+              p[i + 3] = Math.round(a * Math.max(inner, edge)); if (edge > inner) ring[j] = 1;
+            }
+          }
+        }
+      }
+
+      // 3) note how light each part of what is left is, and where it is
       let x0 = w, y0 = h, x1 = -1, y1 = -1;
-      // 1) take the background away and note how light each part of the logo is
-      const lum = new Float32Array(w * h); let lo = 255, hi = 0, sum = 0, wt = 0;
+      const lum = new Float32Array(N); let lo = 255, hi = 0, sum = 0, wt = 0;
       for (let Y = 0; Y < h; Y++) for (let X = 0; X < w; X++) {
-        const j = Y * w + X, i = j * 4; let a = p[i + 3];
-        if (bg) { const d = Math.hypot(p[i] - bg[0], p[i + 1] - bg[1], p[i + 2] - bg[2]); a = Math.round(a * Math.max(0, Math.min(1, (d - 24) / 70))); }
-        p[i + 3] = a; lum[j] = 0.2126 * p[i] + 0.7152 * p[i + 1] + 0.0722 * p[i + 2];
-        if (a > 60) { lo = Math.min(lo, lum[j]); hi = Math.max(hi, lum[j]); sum += lum[j] * a; wt += a; }
+        const j = Y * w + X, i = j * 4, a = p[i + 3];
+        lum[j] = 0.2126 * p[i] + 0.7152 * p[i + 1] + 0.0722 * p[i + 2];
+        if (a > 60 && !ring[j]) { lo = Math.min(lo, lum[j]); hi = Math.max(hi, lum[j]); sum += lum[j] * a; wt += a; }
         if (a > 16) { if (X < x0) x0 = X; if (X > x1) x1 = X; if (Y < y0) y0 = Y; if (Y > y1) y1 = Y; }
       }
       // 2) white logo that keeps its details: the main colour becomes white, the other parts soft lighter / greyer whites,
       //    and the whole logo a little see-through (like the other client logos)
       // the range from the solid parts only (the soft edges blend with the old background and would skew it)
       const hist = new Float64Array(256); let tot = 0;
-      for (let j = 0; j < w * h; j++) if (p[j * 4 + 3] > 200) { hist[Math.round(lum[j])]++; tot++; }
+      for (let j = 0; j < w * h; j++) if (p[j * 4 + 3] > 200 && !ring[j]) { hist[Math.round(lum[j])]++; tot++; }
       if (tot > 50) { let acc = 0; lo = 0; for (; lo < 255 && (acc += hist[lo]) < tot * 0.02; lo++); acc = 0; hi = 255; for (; hi > 0 && (acc += hist[hi]) < tot * 0.02; hi--); if (hi < lo) hi = lo; }
       const span = Math.max(1, hi - lo), darkMain = wt && (sum / wt - lo) < span / 2, OP = 0.75;
       for (let j = 0, i = 0; j < w * h; j++, i += 4) {
         const t = (lum[j] - lo) / span, k = darkMain ? 1 - t : t;         // 1 = the logo's main tone
-        const v = hi - lo < 18 ? 255 : Math.round(150 + 105 * Math.max(0, Math.min(1, k)));
+        const v = ring[j] || hi - lo < 18 ? 255 : Math.round(150 + 105 * Math.max(0, Math.min(1, k)));
         p[i] = p[i + 1] = p[i + 2] = v; p[i + 3] = Math.round(p[i + 3] * OP);
       }
       if (x1 < 0) throw new Error("This picture looks empty");
