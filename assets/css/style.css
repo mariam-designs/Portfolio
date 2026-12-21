@@ -2897,3 +2897,85 @@ html::-webkit-scrollbar-track{background:#0a050f}
 /* About text a little lower */
 @media (min-width:761px){.ab-hero-tx{padding-top:clamp(56px,8vw,120px)}}
 @media (max-width:760px){.ab-hero-tx{margin-top:-12%}}
+
+/* ===== v77 — About is the first screen: photo + name + intro, a "Portfolio" sticker on the name, an entrance animation; only the scroll cue below ===== */
+.hero--about{padding:calc(var(--header-h) + 18px) var(--pad) clamp(96px,13vh,130px)}
+.hero--about .word-wrap,.hero--about .hero-sign,.hero--about .hero-role,.hero--about .hero-cta,
+.hero--about .apps-float,.hero--about .st-comets,.hero--about .ps-tools{display:none!important}
+.hero--about .hero-center{max-width:1240px;margin:0 auto;text-align:start;align-items:stretch}
+.hero--about .ab-hero{margin:0;width:100%}
+
+/* name + the sticker stuck on it */
+.ab-nm{position:relative;width:fit-content}
+.ab-stk{position:absolute;inset-inline-end:-1.4em;top:calc(50% - .2em);z-index:2;pointer-events:none;transform:rotate(-8deg)}
+[dir=rtl] .ab-stk{transform:rotate(8deg)}
+.ab-stk i{display:block;font:700 clamp(11px,.85vw,14px)/1 "Syne",sans-serif;font-style:normal;letter-spacing:.22em;text-transform:uppercase;color:#3b0764;
+  padding:.75em 1.15em .7em 1.35em;border-radius:3px;background:linear-gradient(160deg,#faf5ff,#e9d5ff 60%,#d8b4fe);
+  box-shadow:0 10px 26px -8px rgba(124,58,237,.75),0 2px 0 rgba(255,255,255,.5) inset;position:relative}
+.ab-stk i::before,.ab-stk i::after{content:"";position:absolute;top:-7px;width:34px;height:14px;background:rgba(255,255,255,.28);backdrop-filter:blur(2px);border:1px solid rgba(255,255,255,.18)}
+.ab-stk i::before{left:-12px;transform:rotate(-32deg)}
+.ab-stk i::after{right:-12px;transform:rotate(28deg)}
+
+/* entrance: the photo comes out of the glow, then the words rise one after another, then the sticker is slapped on */
+.hero--about .ab-hero-ph{opacity:0;transform:scale(1.1);filter:blur(16px);transition:opacity 1.4s ease,transform 2.4s cubic-bezier(.16,1,.3,1),filter 1.8s ease}
+.hero--about.stage-type .ab-hero-ph{opacity:1;transform:none;filter:none}
+.hero--about .ab-hero-tx::before,.hero--about .ab-loc,.hero--about .ab-name > span,.hero--about .ab-role,.hero--about .ab-p,.hero--about .ab-edu{
+  opacity:0;transform:translateY(26px);filter:blur(8px);transition:opacity .9s ease,transform 1s cubic-bezier(.16,1,.3,1),filter .9s ease}
+.hero--about .ab-name > span{display:inline-block;transform:translateY(.45em) rotate(2deg)}
+.hero--about.stage-text .ab-hero-tx::before,.hero--about.stage-text .ab-loc,.hero--about.stage-text .ab-name > span,.hero--about.stage-text .ab-role,.hero--about.stage-text .ab-p,.hero--about.stage-text .ab-edu{opacity:1;transform:none;filter:none}
+.hero--about .ab-hero-tx::before{transition-delay:0s}
+.hero--about .ab-loc{transition-delay:.08s}
+.hero--about .ab-name > span:nth-child(1){transition-delay:.2s}
+.hero--about .ab-name > span:nth-child(2){transition-delay:.36s}
+.hero--about .ab-role{transition-delay:.55s}
+.hero--about .ab-p{transition-delay:.7s}
+.hero--about .ab-edu{transition-delay:.85s}
+.hero--about .ab-stk{opacity:0}
+.hero--about.stage-done .ab-stk{animation:abStk .7s cubic-bezier(.2,1.5,.4,1) .15s both}
+[dir=rtl] .hero--about.stage-done .ab-stk{animation-name:abStkR}
+@keyframes abStk{0%{opacity:0;transform:scale(2.4) rotate(-24deg)}55%{opacity:1;transform:scale(.9) rotate(-6deg)}100%{opacity:1;transform:scale(1) rotate(-8deg)}}
+@keyframes abStkR{0%{opacity:0;transform:scale(2.4) rotate(24deg)}55%{opacity:1;transform:scale(.9) rotate(6deg)}100%{opacity:1;transform:scale(1) rotate(8deg)}}
+/* a slow breathing glow behind the photo once it is in */
+.hero--about .ab-hero-ph::before{content:"";position:absolute;inset:10% 18% 10% 38%;border-radius:50%;background:radial-gradient(closest-side,rgba(168,85,247,.35),transparent);z-index:-1;opacity:0;transition:opacity 2s ease 1s}
+[dir=rtl] .hero--about .ab-hero-ph::before{inset:10% 38% 10% 18%}
+.hero--about.stage-done .ab-hero-ph::before{opacity:1;animation:abBreathe 5s ease-in-out infinite}
+@keyframes abBreathe{50%{transform:scale(1.08);opacity:.65}}
+@media (prefers-reduced-motion:reduce){.hero--about .ab-hero-ph,.hero--about .ab-hero-tx *,.hero--about .ab-hero-tx::before{transition:none!important}.hero--about .ab-stk{animation:none!important;opacity:1}}
+@media (max-width:760px){
+  .hero--about{padding-bottom:96px}
+  .ab-stk{inset-inline-end:-.6em;top:auto;bottom:-.35em}
+  .ab-stk i{font-size:10px}
+}
+.ab-stk{inset-inline-end:-.9em;top:auto;bottom:-.55em}
+.hero--about{padding-bottom:clamp(140px,19vh,190px)}
+@media (max-width:760px){.hero--about{padding-bottom:120px}.ab-stk{inset-inline-end:-.4em;bottom:-.6em}}
+.ab-nm .ab-name{width:fit-content}
+@media (min-width:761px){.hero--about .ab-name > span{display:block;width:fit-content}}
+.ab-stk{top:.1em;bottom:auto;inset-inline-end:-2.9em}
+@media (max-width:760px){.ab-stk{top:.05em;bottom:auto;inset-inline-end:-3.4em}}
+.ab-stk,[dir=rtl] .ab-stk{inset-inline-end:auto;inset-inline-start:calc(100% - 1.4em);top:.35em}
+@media (max-width:760px){.ab-stk,[dir=rtl] .ab-stk{inset-inline-start:calc(100% - 1.6em);top:.2em}}
+@media (min-width:761px){.ab-stk,[dir=rtl] .ab-stk{inset-inline-start:calc(100% - .5em);top:.15em}}
+@media (max-width:760px){
+  .hero--about .ab-name > span{display:block;width:fit-content}
+  .hero--about{padding-bottom:150px!important}
+}
+@media (max-width:760px){.hero--about{padding-bottom:196px!important}}
+.hero--about .hero-center{transform:none!important;opacity:1!important}
+/* ===== v78 — "Portfolio" as a tidy label on the location row: a thin line draws in, then the letters appear one by one ===== */
+.hero--about .ab-head{grid-template-columns:auto 1fr;align-items:center;column-gap:16px}
+.hero--about .ab-head > *{grid-column:1/-1}
+.hero--about .ab-head > .ab-loc{grid-column:1;justify-self:start}
+.hero--about .ab-head > .ab-pf{grid-column:2;justify-self:start}
+.ab-pf{display:inline-flex;align-items:center;gap:.08em;font:600 11.5px/1 "Syne",sans-serif;letter-spacing:.32em;text-transform:uppercase}
+.ab-pf i{display:block;width:34px;height:1px;margin-inline-end:12px;background:linear-gradient(90deg,rgba(168,85,247,.2),#c084fc);transform-origin:left;transition:transform 1s cubic-bezier(.16,1,.3,1) .5s}
+[dir=rtl] .ab-pf i{transform-origin:right;background:linear-gradient(270deg,rgba(168,85,247,.2),#c084fc)}
+.ab-pf b{font-weight:600;background:linear-gradient(180deg,#f3e8ff,#c084fc);-webkit-background-clip:text;background-clip:text;color:transparent;transition:opacity .5s ease,transform .6s cubic-bezier(.16,1,.3,1);transition-delay:calc(.9s + var(--k) * .06s)}
+[lang=ar] .ab-pf{direction:ltr}
+.hero--about .ab-pf i{transform:scaleX(0)}
+.hero--about .ab-pf b{opacity:0;transform:translateY(8px)}
+.hero--about.stage-text .ab-pf i{transform:none}
+.hero--about.stage-text .ab-pf b{opacity:1;transform:none}
+@media (max-width:760px){.ab-pf{font-size:10px;letter-spacing:.26em}.ab-pf i{width:22px;margin-inline-end:8px}}
+[lang=ar] .ab-pf i{order:2;margin:0 0 0 12px;transform-origin:left;background:linear-gradient(270deg,rgba(168,85,247,.2),#c084fc)}
+body:has(.hero--about) #about > .sec-head{display:none}

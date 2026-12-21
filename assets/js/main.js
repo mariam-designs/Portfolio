@@ -1090,12 +1090,13 @@
   if (!EDIT) { const filled = (x) => [x.years, x.place, x.role, x.school, x.degree].some((v) => String(tv(v) || "").trim()); S.experience = (S.experience || []).filter(filled); S.education = (S.education || []).filter(filled); }
   // the About photo: wide, melting into the page; the intro sits in its dark side (mirrored in Arabic)
   const abHero = () => `
-    <div class="ab-hero" data-reveal>
-      <div class="ab-hero-ph"${EDIT ? ' data-img="aboutPhoto"' : ""}><img src="${esc(S.aboutPhoto || "assets/img/about-photo.jpg")}" alt="${esc(tv(S.name) || "")}" loading="lazy" decoding="async"></div>
+    <div class="ab-hero">
+      <div class="ab-hero-ph"${EDIT ? ' data-img="aboutPhoto"' : ""}><img src="${esc(S.aboutPhoto || "assets/img/about-photo.jpg")}" alt="${esc(tv(S.name) || "")}" fetchpriority="high" decoding="async"></div>
       <div class="ab-hero-tx">
         <div class="ab-head">
           <p class="ab-loc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12Z"/><circle cx="12" cy="10" r="2.6"/></svg><span data-tk="about.basedV">${t("about.basedV")}</span></p>
-          <h3 class="ab-name"${ef("name")}>${EDIT ? esc(tv(S.name)) : String(tv(S.name) || "").trim().split(/\s+/).map((w) => `<span>${esc(w)}</span>`).join(" ")}</h3>
+          <span class="ab-pf" aria-hidden="true"><i></i>${[..."Portfolio"].map((c, i) => `<b style="--k:${i}">${c}</b>`).join("")}</span>
+          <div class="ab-nm"><h1 class="ab-name"${ef("name")}>${EDIT ? esc(tv(S.name)) : String(tv(S.name) || "").trim().split(/\s+/).map((w) => `<span>${esc(w)}</span>`).join(" ")}</h1></div>
           <p class="ab-role" data-tk="badge.roleV">${t("badge.roleV")}</p>
         </div>
         <p class="ab-p" data-tk="about.p">${t("about.p")}</p>
@@ -1123,6 +1124,8 @@
     <div class="about about--nobadge">
       <div class="ab-text" data-ab-text>${abText()}</div>
     </div>`;
+  // the photo, name and intro are the first screen; education/experience stay in the About section below
+  { const top = $(".ab-hero"), hc = $(".hero-center"); if (top && hc) { hero.classList.add("hero--about"); hc.append(top); } }
   // the live preview redraws just the text column after adding or removing a line (the badge keeps swinging)
   if (EDIT) window.__mmAbout = () => { [["[data-ab-text]", abText], ["[data-ab-edu]", abEdu]].forEach(([s, f]) => { const el = $(s); if (!el) return; el.innerHTML = f(); $$("[data-reveal]", el).forEach((x) => x.classList.add("in")); }); };
 
@@ -1337,6 +1340,7 @@
   document.addEventListener("click", (e) => {
     const a = e.target.closest('a[href^="#"]'); if (!a) return;
     const id = a.getAttribute("href").slice(1);
+    if (a.dataset.nav === "about") { e.preventDefault(); scrollToY(0); return; }   // About now lives on the first screen
     const el = id === "top" ? document.body : document.getElementById(id); if (!el) return;
     e.preventDefault();
     scrollToY(id === "top" ? 0 : el.getBoundingClientRect().top + scrollY - 40);
@@ -1348,7 +1352,7 @@
     $$("[data-nav]", header).forEach((a) => { const m = a.dataset.nav === id; a.classList.toggle("on", m); if (m) on = a; });
     if (on) { ind.style.opacity = 1; ind.style.width = `${on.offsetWidth}px`; ind.style.transform = `translateX(${on.offsetLeft}px)`; } else ind.style.opacity = 0;
   };
-  const navIo = new IntersectionObserver((en) => en.forEach((e) => e.isIntersecting && setActive(e.target.id === "hero" ? "" : e.target.id)), { rootMargin: "-45% 0px -50% 0px" });
+  const navIo = new IntersectionObserver((en) => en.forEach((e) => e.isIntersecting && setActive(e.target.id === "hero" ? "about" : e.target.id)), { rootMargin: "-45% 0px -50% 0px" });
   [hero, ...$$("[data-sec]"), $("#clients")].filter(Boolean).forEach((s) => navIo.observe(s));
 
   let tick = false;
