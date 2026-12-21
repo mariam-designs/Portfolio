@@ -160,6 +160,36 @@
   });
   document.addEventListener("dragend", () => { if (dragEl) dragEl.classList.remove("mm-dragging"); dragEl = null; dropAt = null; clearMarks(); document.body.classList.remove("mm-dragmode"); });
 
+  /* ---- drag a print design: before / after another one, or into another kind (menus · posters · packaging) ---- */
+  const PR_SEL = ".pr-sec[data-pk] [data-pi]";
+  let prDrag = null, prAt = null;
+  document.addEventListener("dragstart", (e) => {
+    const f = e.target.closest && e.target.closest(PR_SEL); if (!f) return;
+    prDrag = f; f.classList.add("mm-dragging"); e.dataTransfer.effectAllowed = "move";
+    try { e.dataTransfer.setData("text/plain", f.dataset.pi); } catch (er) {}
+    document.body.classList.add("mm-dragmode");
+  });
+  document.addEventListener("dragover", (e) => {
+    if (!prDrag) return;
+    const g = e.target.closest && e.target.closest(".pr-sec[data-pk]");
+    if (!g) { clearMarks(); prAt = null; return; }
+    e.preventDefault(); e.dataTransfer.dropEffect = "move"; clearMarks();
+    const t = e.target.closest("[data-pi]");
+    if (t && t !== prDrag && g.contains(t)) {
+      const r = t.getBoundingClientRect(), after = (e.clientX > r.left + r.width / 2) !== AR;
+      t.classList.add(after ? "mm-dz-a" : "mm-dz-b"); prAt = { t, after, g };
+    } else if (t === prDrag) prAt = null;
+    else { g.classList.add("mm-dz-g"); prAt = { t: null, after: true, g }; }
+  });
+  document.addEventListener("drop", (e) => {
+    if (!prDrag) return; e.preventDefault();
+    const d = prAt; clearMarks(); if (!d) return;
+    const box = d.g.querySelector(".pr-grid");
+    if (d.t) d.t.insertAdjacentElement(d.after ? "afterend" : "beforebegin", prDrag); else if (box) box.insertBefore(prDrag, box.querySelector(".mm-pr-new"));
+    send("print-move", { from: prDrag.dataset.pi, to: d.t ? d.t.dataset.pi : null, after: !!d.after, list: d.g.dataset.pk });
+  });
+  document.addEventListener("dragend", () => { if (prDrag) prDrag.classList.remove("mm-dragging"); prDrag = null; prAt = null; clearMarks(); document.body.classList.remove("mm-dragmode"); });
+
   const decorate = () => {
     // previous clients
     document.querySelectorAll("[data-ci]").forEach((t) => bar(t, [btn("✎", L("Edit this client", "تعديل الكلاينت"), "client-edit", { i: +t.dataset.ci })]));
@@ -187,6 +217,16 @@
       const i = +f.dataset[a]; if (i < 0) return;
       bar(f, [btn(L("✎ Edit", "✎ تعديل"), "", "set-edit", { list, i }), btn("✕", L("Delete", "حذف"), "set-del", { list, i }, "del")]);
     }));
+    // the Instagram profile picture on grids, rows and carousels: 🖼 sets the client's picture
+    document.querySelectorAll("[data-gi] .ig-head .ig-av, [data-ri] .ig-head .ig-av, [data-cxi] .ig-head .ig-av").forEach((av) => {
+      const g = av.closest("[data-client]"), client = g ? g.dataset.client || "" : ""; if (!client) return;
+      bar(av, [btn("🖼", L("Profile picture", "صورة البروفايل"), "soc-logo", { client })]);
+    });
+    // the stories circles: rename the client, change its picture
+    document.querySelectorAll(".sty-b[data-client]").forEach((b) => {
+      const client = b.dataset.client || ""; if (!client) return;
+      bar(b, [btn("✎", L("Rename this client", "تغيير اسم الكلاينت"), "group-rename", { kind: "stories", client }), btn("🖼", L("Picture", "الصورة"), "soc-logo", { client })]);
+    });
     // client groups in the full gallery
     document.querySelectorAll(".so-client[data-kind]").forEach((g) => {
       const h = g.querySelector(".so-gh"); if (!h || h.querySelector(".mm-gh")) return;
@@ -221,7 +261,23 @@
     // print and campaigns
     document.querySelectorAll("[data-pi]").forEach((f) => {
       const [list, i] = f.dataset.pi.split(":");
-      bar(f, [btn("✎", L("Edit", "تعديل"), "print-edit", { list, i: +i }), btn("✕", L("Delete", "حذف"), "print-del", { list, i: +i }, "del")]);
+      bar(f, [btn("↺", L("Replace the picture", "تبديل الصورة"), "print-replace", { list, i: +i }), btn("✎", L("Edit", "تعديل"), "print-edit", { list, i: +i }), btn("✕", L("Delete", "حذف"), "print-del", { list, i: +i }, "del")]);
+      if (!f.draggable) {
+        f.draggable = true; f.classList.add("mm-drag"); f.title = L("Drag to move it — to another place or another kind", "اسحبيه لتنقليه — لمكان ثاني أو لنوع ثاني");
+        f.querySelectorAll("img, video, svg").forEach((m) => { m.draggable = false; });
+      }
+    });
+    // each print kind: ＋ Add (pick pictures) and an empty frame to drop new ones on
+    document.querySelectorAll(".pr-sec[data-pk]").forEach((s) => {
+      const list = s.dataset.pk, h = s.querySelector(".pr-h");
+      if (h && !h.querySelector(".mm-gh")) { const w = document.createElement("span"); w.className = "mm-gh"; w.append(btn(L("＋ Add", "＋ أضف"), L("Add designs here", "أضيفي تصاميم هون"), "print-add", { list }, "add")); h.insertBefore(w, h.querySelector("i")); }
+      const g = s.querySelector(".pr-grid");
+      if (g && !g.querySelector(".mm-pr-new")) {
+        const e = document.createElement("button"); e.type = "button"; e.className = "mm-pr-new";
+        e.innerHTML = `<b>＋</b><span>${L("Add", "أضيفي")}</span>`;
+        e.addEventListener("click", (ev) => { ev.preventDefault(); ev.stopPropagation(); send("print-add", { list }); });
+        g.append(e);
+      }
     });
     document.querySelectorAll("[data-cmi]").forEach((c) => bar(c, [btn(L("✎ Edit campaign", "✎ تعديل الحملة"), "", "camp-edit", { i: +c.dataset.cmi }), btn("✕", L("Delete", "حذف"), "camp-del", { i: +c.dataset.cmi }, "del")]));
     // featured posts on the home page

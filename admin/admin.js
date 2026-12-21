@@ -556,6 +556,9 @@
     education: () => ({ years: { en: "", ar: "" }, school: { en: "", ar: "" }, degree: { en: "", ar: "" } }),
     tools: () => ({ short: "", name: "" }),
     clients: () => ({ name: "", logo: "" }),
+    menus: () => ({ name: "", src: "" }),
+    posters: () => ({ name: "", src: "" }),
+    packaging: () => ({ name: "", src: "" }),
     heroCards: () => ({ src: "" }),
     palette: () => ({ hex: "#7c3aed", name: { en: "", ar: "" } }),
     applications: () => ({ src: "", label: { en: "", ar: "" } }),
@@ -974,7 +977,7 @@
     // what the frame is showing: the buttons on it point at these items, even after the lists change here
     let snap = {};
     const LISTS = () => ({ social: D.content.social, clients: D.content.clients, branding: D.content.branding, campaigns: D.content.campaigns,
-      grids: D.content.socialGrids, rows: D.content.socialRows, carousels: D.content.socialCarousels, posters: D.content.print.posters, more: D.content.print.more });
+      grids: D.content.socialGrids, rows: D.content.socialRows, carousels: D.content.socialCarousels, menus: D.content.print.menus, posters: D.content.print.posters, packaging: D.content.print.packaging, more: D.content.print.more });
     const takeSnap = () => { snap = {}; Object.entries(LISTS()).forEach(([k2, a]) => (snap[k2] = a.slice())); };
     const ref = (list, i) => {
       const o = snap[list] && snap[list][i];
@@ -991,8 +994,9 @@
     // every change shows in the preview by itself a moment later — no button to press
     let autoT = 0;
     const typingThere = () => { try { const a = frame.contentDocument.activeElement; return !!(a && (a.isContentEditable || /^(INPUT|TEXTAREA)$/.test(a.tagName))); } catch (_) { return false; } };
-    const autoShow = () => { clearTimeout(autoT); autoT = setTimeout(() => { if (!pending || !frame || view !== "live") return; if (typingThere()) return autoShow(); show(); }, 900); };
-    const paintPending = () => { const b = root && root.querySelector(".lv-show"); if (b) { b.classList.toggle("pending", pending); b.textContent = pending ? "↻ Show my changes" : "↻"; b.title = pending ? "Show the changes you made in the preview" : "Refresh the preview"; } };
+    const typingHere = () => { const a = document.activeElement; return !!(a && (a.isContentEditable || /^(TEXTAREA|SELECT)$/.test(a.tagName) || (a.tagName === "INPUT" && !/^(file|checkbox|radio|button|color)$/.test(a.type)))); };
+    const autoShow = () => { clearTimeout(autoT); autoT = setTimeout(() => { if (!pending || !frame || view !== "live") return; if (typingThere() || typingHere()) return; show(); }, 900); };
+    const paintPending = () => { const b = root && root.querySelector(".lv-show"); if (b) { b.classList.toggle("pending", pending); b.textContent = pending ? "✓ Done — show my changes" : "↻"; b.title = pending ? "Show the changes you made in the preview" : "Refresh the preview"; } };
     const fit = () => {
       if (!stage || !frame) return;
       const W = stage.clientWidth - 24, H = stage.clientHeight - 24;
@@ -1030,7 +1034,8 @@
       panelFn = () => [el("div", { class: "lp-head" }, el("b", {}, title), el("button", { class: "btn small", type: "button", onclick: close }, "Done ✓")), body()];
       drawPanel();
     };
-    const close = () => { panelFn = null; drawPanel(); };
+    // Done ✓: the panel closes and the preview shows what was changed in it
+    const close = () => { panelFn = null; drawPanel(); if (pending) show(); };
     const note = (s) => el("p", { class: "tip", html: s });
     const delBtnFor = (list, o, what) => el("button", { class: "btn danger", type: "button", style: "margin-top:14px", onclick: async () => {
       const j = at(list, o); if (j < 0) return;
@@ -1117,6 +1122,12 @@
         arr.splice(pos, 0, s); markDirty(); openSetObj(kind, s); render();
       },
       "group-rename": ({ kind, client }) => renameIn(kind, client),
+      "soc-logo": async ({ client }) => {   // a client's picture: the Instagram profile picture on its sets and its stories circle
+        const key = (client || "").trim(); if (!key) return toast("Give this client a name first.", "bad");
+        const SL = D.content.socialLogos || (D.content.socialLogos = {});
+        const f = await pickFiles(); if (!f.length) return;
+        const [p] = await uploadMany(f); if (p) { SL[key] = p; markDirty(); render(); }
+      },
       "group-new": ({ kind }) => {
         let name = "";
         open("New client", () => {
@@ -1151,6 +1162,22 @@
         open("Print", () => { const j = at(list, p); if (j < 0) return [note("This one was deleted.")]; return [itemBody(LISTS()[list], j), delBtnFor(list, p, "design")]; });
       },
       "print-del": ({ list, i }) => delNow(list, i, "design"),
+      "print-replace": ({ list, i }) => { const p = ref(list, i); if (p) replaceObj(p); },
+      "print-add": async ({ list }) => {
+        const arr = LISTS()[list]; if (!arr) return;
+        const files = await pickFiles({ multiple: true }); if (!files.length) return;
+        const paths = await uploadMany(files); if (!paths.length) return;
+        arr.push(...paths.map((p) => ({ name: "", src: p }))); markDirty(); render();
+        toast(`${paths.length} added ✓ — type the client’s name under each`, "ok", 3500);
+      },
+      "print-move": ({ from, to, after, list }) => {   // dragged in the preview: to another place, or into another kind
+        const [fl, fi] = String(from).split(":"), o = ref(fl, +fi); if (!o) return;
+        let t = null; if (to) { const [tl, ti] = String(to).split(":"); t = ref(tl, +ti); if (!t) return; }
+        const dest = LISTS()[list]; if (!dest) return;
+        LISTS()[fl].splice(at(fl, o), 1);
+        if (t) { const j = dest.indexOf(t); dest.splice(after ? j + 1 : j, 0, o); } else dest.push(o);
+        markDirty(); render(); setTimeout(show, 250); toast("Moved ✓", "ok", 2000);
+      },
       "camp-edit": ({ i }) => { const c = ref("campaigns", i); if (c) editCamp(c); },
       "camp-del": ({ i }) => delNow("campaigns", i, "campaign"),
       "camp-new": () => {
@@ -1162,6 +1189,12 @@
 
       /* ---- edited in place on the site (already visible there, so no "Show my changes" needed) */
       field: ({ path, value, lang }) => {
+        // "c:" = a plain field in the content (e.g. a carousel's client name typed on its frame)
+        if (String(path || "").startsWith("c:")) {
+          const ks = path.slice(2).split("."), lk = ks.pop(), o = ks.reduce((x, k2) => (x == null ? x : x[k2]), D.content);
+          if (o && typeof o === "object") { o[lk] = String(value || "").trim(); quiet(); }
+          return;
+        }
         const keys = String(path || "").split("."), last = keys.pop();
         const obj = keys.reduce((o, k2) => (o == null ? o : o[k2]), D.site); if (!obj || typeof obj !== "object") return;
         const cur = obj[last];
@@ -1218,7 +1251,9 @@
     return {
       root: () => { if (!root) build(); return root; },
       refresh: () => drawPanel(),
-      changed: () => { pending = true; paintPending(); autoShow(); },
+      // while typing in the panel the preview stays still (no refresh on every letter): it updates on Done ✓ or the ↻ button;
+      // other changes (a picture added, a design deleted…) still show by themselves
+      changed: () => { pending = true; paintPending(); if (!typingHere()) autoShow(); },
       show,
       fit,
     };
@@ -1248,7 +1283,7 @@
     ],
     live: () => [LIVE.root()],
     branding: () => brandView(),
-    print: () => [...head("Print", "Posters and other printed work."), listEditor(D.content.print.posters, "posters", "Posters"), listEditor(D.content.print.more, "more", "More print work")],
+    print: () => [...head("Print", "Menus, posters and packaging — each design is just the client’s name and its picture. Hold ⠿ to drag one to another place."), listEditor(D.content.print.menus, "menus", "Menus"), listEditor(D.content.print.posters, "posters", "Posters"), listEditor(D.content.print.packaging, "packaging", "Packaging")],
     campaigns: () => [...head("Campaigns", "One block per campaign: a main visual and supporting images."), listEditor(D.content.campaigns, "campaigns", "Campaigns")],
     clients: () => [...head("Previous clients", "The logos that fall into the frame. Just pick the logo pictures — each one is turned white, trimmed and sized for the frame by itself. A name is optional (used when there is no logo, and for Google / screen readers)."), el("div", { class: "list-add" }, el("button", { class: "btn", type: "button", onclick: addClientLogos }, "＋ Add client logos")), listEditor(D.content.clients, "clients", "Clients")],
     home: () => [...head("Home screen", "The small work cards that float on the first screen."), listEditor(D.content.heroCards, "heroCards", "Cards", { open: true })],
@@ -1396,7 +1431,9 @@
     // featured posts: the first 3 posts until some are picked
     const posts = D.content.social.filter((x) => x && x.format !== "story");
     if (!posts.some((x) => x.featured)) posts.slice(0, 3).forEach((x, j) => (x.featured = j + 1));
-    D.content.print = D.content.print || {}; ["posters", "more"].forEach((k2) => { if (!Array.isArray(D.content.print[k2])) D.content.print[k2] = []; });
+    D.content.print = D.content.print || {}; ["menus", "posters", "packaging", "more"].forEach((k2) => { if (!Array.isArray(D.content.print[k2])) D.content.print[k2] = []; });
+    // print designs keep just the client's name and the picture (the old caption is dropped)
+    ["menus", "posters", "packaging"].forEach((k2) => D.content.print[k2].forEach((p) => { if (p && typeof p === "object") { delete p.label; if (typeof p.name !== "string") p.name = p.name && typeof p.name === "object" ? p.name.en || p.name.ar || "" : ""; } }));
     shell();
   };
   addEventListener("keydown", (e) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s" && D) { e.preventDefault(); save(); } });

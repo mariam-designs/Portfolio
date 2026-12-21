@@ -313,7 +313,7 @@
     const sc = document.createElement("a");
     sc.className = "sc-ind"; sc.href = "#about"; sc.setAttribute("aria-label", isAr ? "انزلي لتحت" : "Scroll down");
     sc.classList.add("sc2");
-    sc.innerHTML = `<span class="sc2-pill" aria-hidden="true"><i></i></span><span class="sc2-txt">${isAr ? "مرّر" : "Scroll"}</span><span class="sc2-line" aria-hidden="true"><i></i></span>`;
+    sc.innerHTML = `<span class="sc2-txt">${isAr ? "مرّر" : "Scroll"}</span><span class="sc2-line" aria-hidden="true"><i></i></span>`;
     hero.append(sc);
   }
 
@@ -428,9 +428,9 @@
       addEventListener("pointermove", move); addEventListener("pointerup", up); addEventListener("pointercancel", up); kick();
     });
     addEventListener("resize", () => { if (!started) return; const oW = W; W = box.clientWidth; H = box.clientHeight; B.forEach((b) => { b.w = b.el.offsetWidth - b.ins * 2; b.h = b.el.offsetHeight - b.ins * 2; b.x = b.x * W / (oW || W); }); kick(); });
-    // start falling once the frame is well on screen
-    const chk = () => { const r = cf.getBoundingClientRect(); if (r.top < innerHeight * 0.55 && r.bottom > 0) { start(); removeEventListener("scroll", chk); } };
-    new IntersectionObserver((en, ob) => { if (en.some((x) => x.isIntersecting)) { ob.disconnect(); addEventListener("scroll", chk, { passive: true }); chk(); setTimeout(start, 2500); } }, { threshold: 0.1 }).observe(cf);
+    // the logos fall the moment the Previous clients frame comes on screen — not before you reach it
+    const chk = () => { const r = cf.getBoundingClientRect(); if (r.top < innerHeight * 0.6 && r.bottom > innerHeight * 0.2) { start(); removeEventListener("scroll", chk); } };
+    new IntersectionObserver((en, ob) => { if (en.some((x) => x.isIntersecting)) { ob.disconnect(); addEventListener("scroll", chk, { passive: true }); chk(); } }, { threshold: 0.1 }).observe(cf);
   }
 
   /* ======================= BRANDING — teasers → detail ======================= */
@@ -704,6 +704,63 @@
       </div>
       ${bare ? "" : `<figcaption><span>${esc(c.brand || "")}</span><span>${t("social.carousel")} · ${num(c.slides.length)} ${t("so.slides")}</span></figcaption>`}
     </figure>`;
+  // the gallery's carousels: still (no sliding) — inside an Instagram frame, the first slide large and the others smaller beside it in one row.
+  // The client's name sits in the frame's header and can be typed over in the live preview.
+  const carStrip = (c, i) => {
+    const k = cars.indexOf(c), ed = !!window.__MM_EDIT, ar = document.documentElement.lang === "ar", n = c.slides.length;
+    return `
+    <figure data-cxi="${k}" class="car-strip">
+        <div class="ig-card cs-card">
+          <div class="ig-head">${avatar(c.brand)}<div><b${ed ? ` data-f="c:socialCarousels.${k}.brand"` : ""}>${esc(c.brand || "")}</b><span>${t("social.carousel")} · ${num(n)} ${t("so.slides")}</span></div></div>
+          <span class="ig-more" aria-hidden="true"><i></i><i></i><i></i></span>
+          <div class="cs-view">
+            <div class="cs-track" data-car-open="${i}" data-cursor="view" role="button" tabindex="0" aria-label="${esc((c.brand || "") + " · " + t("social.carousel"))}">${c.slides.map((a) => `<div class="cs-s">${imgHtml(pic(a))}</div>`).join("")}</div>
+            <span class="cs-n"><b>${num(1)}</b>/${num(n)}</span>
+            ${n > 1 ? `<button type="button" class="cs-swipe" data-cs-next aria-label="${ar ? "السلايد التالي" : "Next slide"}"><svg class="cs-hand" viewBox="0 0 24 24"><path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V10m0-1.5a1.5 1.5 0 0 1 3 0V11m0-1a1.5 1.5 0 0 1 3 0v4.5a6 6 0 0 1-6 6h-.6a6 6 0 0 1-4.9-2.6L4.2 14a1.5 1.5 0 0 1 2.4-1.8L9 15"/></svg><span class="cs-tl">${ar ? "شوف الكاروسيل" : "View carousel"}</span><span class="cs-tp">${ar ? "اسحب" : "Swipe"}</span><svg class="cs-arr" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>` : ""}
+          </div>
+          <div class="ig-actions" aria-hidden="true">${ACT3}<div class="cs-dots">${c.slides.map((_, j) => `<i${j ? "" : ' class="on"'}></i>`).join("")}</div><svg class="ig-save" viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg></div>
+        </div>
+    </figure>`;
+  };
+  // a carousel's swipe: counter and dots follow; the button hides after the first swipe on a phone and on the last slide
+  document.addEventListener("scroll", (e) => {
+    const tr = e.target; if (!tr.classList || !tr.classList.contains("cs-track")) return;
+    const card = tr.closest(".cs-card"), w = tr.clientWidth; if (!w) return;
+    const j = Math.round(Math.abs(tr.scrollLeft) / w), last = tr.children.length - 1;
+    const nb = $(".cs-n b", card); if (nb) nb.textContent = num(j + 1);
+    $$(".cs-dots i", card).forEach((d, x) => d.classList.toggle("on", x === j));
+    if (j > 0) card.classList.add("swiped");
+    card.classList.toggle("at-end", j >= last);
+  }, true);
+  // the button: next slide (back to the first after the last)
+  const csGo = (tr, j) => { const w = tr.clientWidth, rtl = getComputedStyle(tr).direction === "rtl"; glide(tr, (rtl ? -1 : 1) * j * w); };
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-cs-next]"); if (!b) return;
+    const tr = $(".cs-track", b.closest(".cs-view")); if (!tr || tr._gl) return;
+    const j = Math.round(Math.abs(tr.scrollLeft) / tr.clientWidth), n = tr.children.length;
+    csGo(tr, j + 1 < n ? j + 1 : 0);
+  });
+  // a laptop: drag the slides with the mouse; a drag is not a click (it doesn't open the full view)
+  document.addEventListener("pointerdown", (e) => {
+    if (e.pointerType !== "mouse" || e.button !== 0) return;
+    const tr = e.target.closest && e.target.closest(".cs-track"); if (!tr || tr._gl) return;
+    const x0 = e.clientX, s0 = tr.scrollLeft, w = tr.clientWidth, rtl = getComputedStyle(tr).direction === "rtl", n = tr.children.length;
+    let moved = false; tr.style.scrollSnapType = "none"; tr.classList.add("dragging");
+    const mv = (ev) => { const dx = ev.clientX - x0; if (Math.abs(dx) > 5) moved = true; tr.scrollLeft = s0 - dx; };
+    const up = (ev) => {
+      removeEventListener("pointermove", mv); removeEventListener("pointerup", up); tr.classList.remove("dragging");
+      const dx = ev.clientX - x0, j0 = Math.round(Math.abs(s0) / w);
+      let j = j0; if (Math.abs(dx) > w * 0.15) j = j0 + ((dx < 0) !== rtl ? 1 : -1);
+      j = Math.max(0, Math.min(n - 1, j)); tr.style.scrollSnapType = ""; csGo(tr, j);
+      if (moved) tr._dragged = true;
+    };
+    addEventListener("pointermove", mv); addEventListener("pointerup", up);
+    e.preventDefault();
+  });
+  document.addEventListener("click", (e) => {
+    const tr = e.target.closest && e.target.closest(".cs-track");
+    if (tr && tr._dragged) { tr._dragged = false; e.stopPropagation(); e.preventDefault(); }
+  }, true);
   // single posts and stories keep the dashboard order; the home page shows only the featured posts
   const singles = soc.filter((s) => s.format !== "story");
   const stories = soc.filter((s) => s.format === "story");
@@ -717,7 +774,7 @@
   // clients in the order they first appear in the dashboard; each keeps its items' order
   const byClient = (list) => { const m = new Map(); list.forEach((x, i) => { const k = (x.brand || "").trim(); if (!m.has(k)) m.set(k, []); m.get(k).push([x, i]); }); return [...m]; };
   // a client title: logo + name (+ how many)
-  const ghLabel = (name, n) => `<span class="so-gl">${avatar(name, "so-lg")}<span>${esc(name || t("so.other"))}</span></span>${n ? `<b>${pad2(n)}</b>` : ""}`;
+  const ghLabel = (name, n) => `<span class="so-gl"><span>${esc(name || t("so.other"))}</span></span>${n ? `<b>${pad2(n)}</b>` : ""}`;
   const clientGroups = (list, cls, item, kind = "") => byClient(list).map(([name, xs]) =>
     `<section class="so-group so-client" data-client="${esc(name)}" data-kind="${kind}"><h3 class="so-gh">${ghLabel(name, xs.length)}</h3><div class="${cls}">${xs.map(([x, i]) => item(x, i)).join("")}</div></section>`).join("");
 
@@ -725,14 +782,15 @@
   const storyClients = byClient(stories);
   let seenSt = []; try { seenSt = JSON.parse(localStorage.getItem("mm-seen-st") || "[]"); } catch (e) {}
   const storyBar = () => storyClients.length ? `<div class="sty-bar" role="list" aria-label="${isAr ? "القصص" : "Stories"}">${storyClients.map(([name, xs], k) =>
-    `<button type="button" class="sty-b${seenSt.includes(name) ? " seen" : ""}" role="listitem" data-story="${k}" aria-label="${esc((name || t("so.other")) + " · " + num(xs.length))}"><span class="sty-ring">${avatar(name, "sty-av")}</span><span class="sty-nm">${esc(name || t("so.other"))}</span></button>`).join("")}</div>` : "";
+    `<button type="button" class="sty-b${seenSt.includes(name) ? " seen" : ""}" role="listitem" data-story="${k}" data-client="${esc(name)}" aria-label="${esc((name || t("so.other")) + " · " + num(xs.length))}"><span class="sty-ring">${avatar(name, "sty-av")}</span><span class="sty-nm">${esc(name || t("so.other"))}</span></button>`).join("")}</div>` : "";
 
   const soPanel = (k) => {
     // grids: one per client, side by side on a laptop (stacked on a phone); a grid opens full screen
     if (k === "grids") return `<div class="so-grid-row">${grids.map((g, i) => [g, i]).filter(([g]) => (g.tiles || []).length).map(([g, i]) =>
       `<section class="so-client so-gcol" data-client="${esc((g.brand || "").trim())}" data-kind="grids"><h3 class="so-gh">${ghLabel((g.brand || "").trim())}</h3>${igGrid(g, i)}</section>`).join("")}</div>`;
-    if (k === "rows") return clientGroups(rows, "so-grids so-rowsl", (r) => igRow(r), "rows");
-    if (k === "carousels") return clientGroups(cars, "so-cars", (c, i) => carousel(c, i, true), "carousels");
+    // rows: just the Instagram frames, no client title above them
+    if (k === "rows") return byClient(rows).map(([name, xs]) => `<section class="so-client so-client--bare" data-client="${esc(name)}" data-kind="rows"><div class="so-grids so-rowsl">${xs.map(([r]) => igRow(r)).join("")}</div></section>`).join("");
+    if (k === "carousels") return clientGroups(cars, "so-cstrip", (c, i) => carStrip(c, i), "carousels");
     if (k === "stories") return clientGroups(stories, "so-stories", (s) => socItem(s), "stories");
     return storyBar() + clientGroups(singles, "so-posts", (s) => igPost(s, true), "posts");
   };
@@ -1046,19 +1104,33 @@
   });
 
   /* ======================= PRINT ======================= */
+  // three kinds — menus · posters · packaging. Each design: its picture in a frame shaped like the picture itself
+  // (A4 portrait, A3 landscape…), the client's name under it; the frames line up in tidy rows of the same height.
   const pr = C.print || {};
-  const posterHtml = (p, i) => `<figure class="poster" data-reveal style="--i:${i}" data-pi="posters:${i}"><span class="pin" aria-hidden="true"></span>${media(p, { ar: "600/850" })}<figcaption><b>${esc(tv(p.label))}</b><span>${esc(p.name)}</span></figcaption></figure>`;
-  const wideHtml = (p, i) => `<figure data-reveal data-pi="more:${i}">${media(p, { ar: "16/10" })}<figcaption><b>${esc(tv(p.label))}</b><span>${esc(p.name)}</span></figcaption></figure>`;
-  const prTotal = (pr.posters || []).length + (pr.more || []).length;
-  $("[data-print]").innerHTML = `
-    <div class="posters">${(pr.posters || []).map(posterHtml).join("")}</div>
-    ${prTotal > (pr.posters || []).length ? `<div class="so-more pr-more" data-reveal><button class="so-all-btn" type="button" data-print-all><span class="so-all-ic">${ICON.grid}</span><span>${t("print.all")}</span><b>${pad2(prTotal)}</b><i>${ICON.arrow}</i></button></div>` : ""}`;
-  $("[data-print-all]")?.addEventListener("click", () => showSheet([0], 0, () => `
-    <article class="sh sh-print">
-      <header class="sh-head"><p class="label sh-kicker">${pad2(prTotal)} ${t("sheet.items")}</p><h2 class="sh-title" id="sheet-t" data-split>${t("print.allT")}</h2></header>
-      <div class="posters is-full">${(pr.posters || []).map(posterHtml).join("")}</div>
-      ${pr.more?.length ? `<div class="print-more">${pr.more.map(wideHtml).join("")}</div>` : ""}
-    </article>`, t("sec.print")));
+  const prAr = document.documentElement.lang === "ar", prEd = !!window.__MM_EDIT;
+  const PR_KINDS = [["menus", "Menus", "المنيوهات"], ["posters", "Posters", "البوسترات"], ["packaging", "Packaging", "التغليف"]];
+  const prItem = (k, p, i) => {
+    const name = String(tv(p.name) || "").trim();
+    return `<figure class="pr-it" data-reveal data-pi="${k}:${i}" style="--i:${i}">
+      <div class="pr-fr" data-zoom='${zoomData(p, "3/4")}' data-cursor="view">${imgHtml(p)}</div>
+      ${name || prEd ? `<figcaption${prEd ? ` data-f="c:print.${k}.${i}.name"` : ""}>${esc(name)}</figcaption>` : ""}
+    </figure>`;
+  };
+  $("[data-print]").innerHTML = PR_KINDS.map(([k, en, ar]) => {
+    const list = pr[k] || [];
+    return `<section class="pr-sec" data-pk="${k}">
+      <h3 class="pr-h" data-reveal><span>${prAr ? ar : en}</span><b>${pad2(list.length)}</b><i aria-hidden="true"></i></h3>
+      <div class="pr-grid">${list.map((p, i) => prItem(k, p, i)).join("")}${!list.length && !prEd ? `<div class="pr-empty" data-reveal><span>${prAr ? "قريباً" : "Coming soon"}</span></div>` : ""}</div>
+    </section>`;
+  }).join("");
+  // each frame takes its picture's shape once it is known
+  const prShape = (im) => {
+    const f = im.closest && im.closest(".pr-it"); if (!f || !im.naturalWidth) return;
+    f.style.setProperty("--r", (im.naturalWidth / im.naturalHeight).toFixed(4));
+    const z = im.closest(".pr-fr"); try { const d = JSON.parse(z.dataset.zoom); d.ar = `${im.naturalWidth}/${im.naturalHeight}`; z.dataset.zoom = JSON.stringify(d); } catch (_) {}
+  };
+  $$(".pr-fr img").forEach((im) => (im.complete ? prShape(im) : null));
+  document.addEventListener("load", (e) => { if (e.target.tagName === "IMG" && e.target.closest(".pr-fr")) prShape(e.target); }, true);
   const posters = $$("[data-par]");
 
   /* ======================= CAMPAIGNS ======================= */
@@ -1094,15 +1166,33 @@
       <div class="ab-hero-ph"${EDIT ? ' data-img="aboutPhoto"' : ""}><img src="${esc(S.aboutPhoto || "assets/img/about-photo.jpg")}" alt="${esc(tv(S.name) || "")}" fetchpriority="high" decoding="async"></div>
       <div class="ab-hero-tx">
         <div class="ab-head">
-          <span class="ab-pf" aria-hidden="true"><i></i>${[..."Portfolio"].map((c, i) => `<b style="--k:${i}">${c}</b>`).join("")}</span>
+          <span class="ab-pf" aria-hidden="true">${[..."Portfolio"].map((c, i) => `<b style="--k:${i}">${c}</b>`).join("")}</span>
           <div class="ab-nm"><h1 class="ab-name"${ef("name")}>${EDIT ? esc(tv(S.name)) : String(tv(S.name) || "").trim().split(/\s+/).map((w) => `<span>${esc(w)}</span>`).join(" ")}</h1></div>
           <p class="ab-role" data-tk="badge.roleV">${t("badge.roleV")}</p>
           <p class="ab-loc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12Z"/><circle cx="12" cy="10" r="2.6"/></svg><span data-tk="about.basedV">${t("about.basedV")}</span></p>
         </div>
         <p class="ab-p" data-tk="about.p">${t("about.p")}</p>
         <div class="ab-edu" data-ab-edu>${abEdu()}</div>
+        ${abTools()}
       </div>
     </div>`;
+  // the tools she works with: small app tiles in the site's purple; they lift and glow under the mouse
+  const abTools = () => {
+    const ar = document.documentElement.lang === "ar";
+    const TOOLS = [
+      ["Ps", "Photoshop"], ["Ai", "Illustrator"], ["Ae", "After Effects"], ["Pr", "Premiere Pro"],
+      ["figma", "Figma"], ["ai", ar ? "أدوات الذكاء الاصطناعي" : "AI tools"],
+    ];
+    const ic = (k) => k === "figma"
+      ? '<svg viewBox="0 0 24 24"><path d="M9 3h3v6H9a3 3 0 0 1 0-6zM12 3h3a3 3 0 0 1 0 6h-3zM9 9h3v6H9a3 3 0 0 1 0-6zM15 15a3 3 0 1 1 0-6 3 3 0 0 1 0 6zM9 15h3v3a3 3 0 1 1-3-3z"/></svg>'
+      : k === "ai"
+        ? '<svg viewBox="0 0 24 24"><path d="M10 3l1.6 4.4L16 9l-4.4 1.6L10 15l-1.6-4.4L4 9l4.4-1.6zM17.5 13l.9 2.3 2.3.9-2.3.9-.9 2.3-.9-2.3-2.3-.9 2.3-.9z"/></svg>'
+        : `<b>${k}</b>`;
+    return `<div class="ab-tools">
+          <p class="label xp2-h">${ar ? "الأدوات" : "Tools"}</p>
+          <ul>${TOOLS.map(([k, n], i) => `<li style="--t:${i}" tabindex="0" aria-label="${esc(n)}"><span class="tl-ic">${ic(k)}</span><span class="tl-n">${esc(n)}</span></li>`).join("")}</ul>
+        </div>`;
+  };
   const abEdu = () => `
         ${(S.education || []).length || EDIT ? `<div class="xp2 edu" data-reveal data-list="education">
             <p class="label xp2-h"><span data-tk="about.edu">${t("about.edu")}</span></p>
