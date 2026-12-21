@@ -1168,18 +1168,20 @@
   // each in its own shape (nothing cropped). Little text: the name, the client and the year.
   const ratio = (a, d = 0.8) => { const m = String(a || "").split("/").map(Number); return m.length === 2 && m[0] && m[1] ? m[0] / m[1] : d; };
   const campFront = (c, i) => {
-    const picks = (c.front && c.front.length ? c.front : (c.more || [])).slice(0, 3);
-    return `<article class="cpf${c.mainFit ? " is-cream" : ""}${i % 2 ? " flip" : ""}" data-cmi="${i}">
-      <div class="cpf-hero" data-reveal>
-        <div class="cpf-top">
-          ${c.logo ? `<img class="cpf-lg" src="${esc(c.logo)}" alt="" loading="lazy">` : `<p class="cpf-num">${pad2(i + 1)}</p>`}
-          ${c.sloganImg ? `<img class="cpf-sl" src="${esc(c.sloganImg)}" alt="${esc(tv(c.slogan))}" loading="lazy">` : ""}
+    const picks = (c.front && c.front.length ? c.front : (c.more || [])).slice(0, 4);
+    const ar = document.documentElement.lang === "ar";
+    return `<article class="cpx${c.mainFit ? " is-cream" : ""}" data-cmi="${i}">
+      <div class="cpx-top">
+        <div class="cpx-txt" data-reveal>
+          <p class="cpx-lab"><b>${pad2(i + 1)}</b><span>${ar ? "حملة" : "Campaign"}</span></p>
+          <h3 class="cpx-name">${esc(tv(c.name))}</h3>
+          ${c.slogan ? `<p class="cpx-slogan">${esc(tv(c.slogan))}</p>` : ""}
+          <p class="cpx-meta">${esc(tv(c.client))}<i></i>${num(c.year || "")}</p>
+          <button type="button" class="cpx-go" data-camp-open>${ar ? "عرض الحملة" : "View campaign"}<span aria-hidden="true">${ar ? "←" : "→"}</span></button>
         </div>
-        <div class="cpf-key">${media(c.main, { ar: "3/2", cls: c.mainFit ? "is-fit" : "" })}</div>
-        <div class="cpf-meta"><h3 class="cpf-name">${esc(tv(c.name))}</h3><p>${esc(tv(c.client))} · ${num(c.year || "")}</p></div>
-        ${sampleTag(c.sample)}
+        <div class="cpx-key" data-reveal>${media(c.main, { ar: "3/2", cls: c.mainFit ? "is-fit" : "" })}${sampleTag(c.sample)}</div>
       </div>
-      ${picks.length ? `<div class="cpf-col n${picks.length}" data-reveal>${picks.map((m, k) => `<div class="cpf-it c${k + 1}" style="--r:${ratio(m.ar).toFixed(3)}">${media(m, { ar: m.ar || "4/5" })}</div>`).join("")}</div>` : ""}
+      ${picks.length ? `<div class="cpx-row n${picks.length}" data-reveal>${picks.map((m) => media(m, { ar: m.ar || "4/5" })).join("")}</div>` : ""}
     </article>`;
   };
   // inside "View all campaigns": the front, then the idea in short, then the whole campaign section by section
@@ -1204,6 +1206,12 @@
   const camps = C.campaigns || [], cpAr = document.documentElement.lang === "ar";
   $("[data-campaigns]").innerHTML = camps.slice(0, 2).map(campFront).join("") + `
     <div class="so-more camp-all" data-reveal><button class="so-all-btn" type="button" data-camp-all><span class="so-all-ic">${ICON.grid}</span><span>${cpAr ? "عرض كل الحملات" : "View all campaigns"}</span><b>${pad2(camps.length)}</b><i>${ICON.arrow}</i></button></div>`;
+  // "View campaign": opens the full list right at that campaign
+  document.addEventListener("click", async (e) => {
+    const b = e.target.closest("[data-camp-open]"); if (!b || b.closest(".sh-camps")) return;
+    const k = +b.closest("[data-cmi]").dataset.cmi; $("[data-camp-all]").click(); await wait(500);
+    const w = $$(".sh-camps .camp-wrap")[k], body = $("[data-sheet-body]"); if (w && body && k) body.scrollTop += w.getBoundingClientRect().top - 90;
+  });
   $("[data-camp-all]").addEventListener("click", () => showSheet([0], 0, () => `
     <article class="sh sh-camps">
       <header class="sh-head"><p class="label sh-kicker">${pad2(camps.length)} ${cpAr ? "حملات" : "campaigns"}</p><h2 class="sh-title" id="sheet-t" data-split>${cpAr ? "كل الحملات" : "All campaigns"}</h2></header>
