@@ -2817,3 +2817,20 @@ html::-webkit-scrollbar-track{background:#0a050f}
   #about .about--nobadge .xp2.edu{justify-self:stretch}
   #about .about--nobadge .xp2:not(.edu){padding:0!important;border:0!important;background:none!important;box-shadow:none!important}
 }
+/* ===== v75 — About tweaks: text higher, bigger name, smaller Amman/bio, no dash, education above the bio, clearer Experience title ===== */
+.ab-hero-ph img{filter:hue-rotate(-22deg) saturate(.86) brightness(.8) contrast(1.06)}
+@media (min-width:761px){.ab-hero-tx{align-self:start;padding-top:clamp(28px,5vw,72px)}}
+.ab-hero-tx .ab-loc{font-size:11px;padding:4px 10px}
+.ab-hero-tx .ab-loc svg{width:12px;height:12px}
+.ab-name{font-size:clamp(2.6rem,1rem + 4.4vw,5.4rem)}
+[lang=ar] .ab-name{font-size:clamp(2.4rem,1rem + 3.8vw,4.6rem)}
+.ab-role::before{display:none}
+.ab-hero-tx .ab-p{font-size:clamp(13px,1vw,15px);line-height:1.7}
+.ab-edu .xp2.edu{margin:0;padding:0;border:0;background:none}
+.ab-edu .xp2.edu .xp2-h{margin-bottom:6px}
+.ab-edu .edu-box{width:fit-content;max-width:100%}
+#about .about--nobadge .xp2:not(.edu) .xp2-h{font-size:clamp(20px,1.6vw,26px);letter-spacing:.14em;color:#fff;font-weight:700;margin-bottom:16px;display:flex;align-items:center;gap:12px}
+#about .about--nobadge .xp2:not(.edu) .xp2-h::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,rgba(168,85,247,.6),transparent)}
+[lang=ar] #about .about--nobadge .xp2:not(.edu) .xp2-h::after{background:linear-gradient(270deg,rgba(168,85,247,.6),transparent)}
+#clients{margin-top:clamp(40px,6vw,96px)}
+@media (max-width:760px){.ab-name{font-size:2.7rem}[lang=ar] .ab-name{font-size:2.4rem}.ab-hero-tx .ab-p{font-size:13px}#about .about--nobadge .xp2:not(.edu) .xp2-h{font-size:19px}}

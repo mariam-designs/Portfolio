@@ -1098,14 +1098,16 @@
           <h3 class="ab-name"${ef("name")}>${EDIT ? esc(tv(S.name)) : String(tv(S.name) || "").trim().split(/\s+/).map((w) => `<span>${esc(w)}</span>`).join(" ")}</h3>
           <p class="ab-role" data-tk="badge.roleV">${t("badge.roleV")}</p>
         </div>
+        <div class="ab-edu" data-ab-edu>${abEdu()}</div>
         <p class="ab-p" data-tk="about.p">${t("about.p")}</p>
       </div>
     </div>`;
-  const abText = () => `
+  const abEdu = () => `
         ${(S.education || []).length || EDIT ? `<div class="xp2 edu" data-reveal data-list="education">
             <p class="label xp2-h"><span data-tk="about.edu">${t("about.edu")}</span></p>
             <div class="edu-box"><ol class="xp2-list">${(S.education || []).map((x, i) => `<li style="--d:${i}"${EDIT ? ` data-row="education:${i}"` : ""}><span class="xp2-y"${ef(`education.${i}.years`)}>${EDIT ? esc(tv(x.years)) : yrs(x.years)}</span><span class="xp2-r"><b${ef(`education.${i}.school`)}>${esc(tv(x.school))}</b>${tv(x.degree) || EDIT ? `<small${ef(`education.${i}.degree`)}>${esc(tv(x.degree))}</small>` : ""}</span></li>`).join("")}</ol></div>
-          </div>` : ""}
+          </div>` : ""}`;
+  const abText = () => `
         ${(() => {
           const real = (S.experience || []).length > 0;
           const rows = real ? S.experience : [0, 1, 2, 3, 4].map(() => ({ years: "20XX — 20XX", role: t("xp.role"), place: t("xp.place") }));
@@ -1122,7 +1124,7 @@
       <div class="ab-text" data-ab-text>${abText()}</div>
     </div>`;
   // the live preview redraws just the text column after adding or removing a line (the badge keeps swinging)
-  if (EDIT) window.__mmAbout = () => { const el = $("[data-ab-text]"); el.innerHTML = abText(); $$("[data-reveal]", el).forEach((x) => x.classList.add("in")); };
+  if (EDIT) window.__mmAbout = () => { [["[data-ab-text]", abText], ["[data-ab-edu]", abEdu]].forEach(([s, f]) => { const el = $(s); if (!el) return; el.innerHTML = f(); $$("[data-reveal]", el).forEach((x) => x.classList.add("in")); }); };
 
   // ID badge on a real lanyard (woven strap + metal swivel clip). Hovering leaves it still;
   // press and drag left/right to swing it — it settles back firmly when you let go.
