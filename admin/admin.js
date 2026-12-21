@@ -317,11 +317,26 @@
       for (let Y = 0; Y < h; Y += 2) { look(Y * w * 4); look((Y * w + w - 1) * 4); }
       const bg = solid > n * 0.6 ? [r / solid, g / solid, b / solid] : null;
       let x0 = w, y0 = h, x1 = -1, y1 = -1;
+      // 1) take the background away and note how light each part of the logo is
+      const lum = new Float32Array(w * h); let lo = 255, hi = 0, sum = 0, wt = 0;
       for (let Y = 0; Y < h; Y++) for (let X = 0; X < w; X++) {
-        const i = (Y * w + X) * 4; let a = p[i + 3];
+        const j = Y * w + X, i = j * 4; let a = p[i + 3];
         if (bg) { const d = Math.hypot(p[i] - bg[0], p[i + 1] - bg[1], p[i + 2] - bg[2]); a = Math.round(a * Math.max(0, Math.min(1, (d - 24) / 70))); }
-        p[i] = p[i + 1] = p[i + 2] = 255; p[i + 3] = a;
+        p[i + 3] = a; lum[j] = 0.2126 * p[i] + 0.7152 * p[i + 1] + 0.0722 * p[i + 2];
+        if (a > 60) { lo = Math.min(lo, lum[j]); hi = Math.max(hi, lum[j]); sum += lum[j] * a; wt += a; }
         if (a > 16) { if (X < x0) x0 = X; if (X > x1) x1 = X; if (Y < y0) y0 = Y; if (Y > y1) y1 = Y; }
+      }
+      // 2) white logo that keeps its details: the main colour becomes white, the other parts soft lighter / greyer whites,
+      //    and the whole logo a little see-through (like the other client logos)
+      // the range from the solid parts only (the soft edges blend with the old background and would skew it)
+      const hist = new Float64Array(256); let tot = 0;
+      for (let j = 0; j < w * h; j++) if (p[j * 4 + 3] > 200) { hist[Math.round(lum[j])]++; tot++; }
+      if (tot > 50) { let acc = 0; lo = 0; for (; lo < 255 && (acc += hist[lo]) < tot * 0.02; lo++); acc = 0; hi = 255; for (; hi > 0 && (acc += hist[hi]) < tot * 0.02; hi--); if (hi < lo) hi = lo; }
+      const span = Math.max(1, hi - lo), darkMain = wt && (sum / wt - lo) < span / 2, OP = 0.75;
+      for (let j = 0, i = 0; j < w * h; j++, i += 4) {
+        const t = (lum[j] - lo) / span, k = darkMain ? 1 - t : t;         // 1 = the logo's main tone
+        const v = hi - lo < 18 ? 255 : Math.round(150 + 105 * Math.max(0, Math.min(1, k)));
+        p[i] = p[i + 1] = p[i + 2] = v; p[i + 3] = Math.round(p[i + 3] * OP);
       }
       if (x1 < 0) throw new Error("This picture looks empty");
       x.putImageData(im, 0, 0);
