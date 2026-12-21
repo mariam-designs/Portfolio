@@ -2988,3 +2988,12 @@ body:has(.hero--about) #about > .sec-head{display:none}
 .ab-name span:nth-child(2){background:linear-gradient(100deg,#9333ea 0%,#a855f7 35%,#c084fc 68%,#f3e8ff 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
 .hero--about .ab-role{transition-delay:.5s}
 .hero--about .ab-loc{transition-delay:.62s}
+/* education: a small box, everything on one line (laptop) */
+@media (min-width:761px){
+  .hero--about .ab-edu .edu-box{padding:7px 14px;border-radius:10px}
+  .hero--about .ab-edu .edu-box .xp2-list li{grid-template-columns:auto auto auto!important;grid-template-areas:"b s y";column-gap:10px;align-items:baseline;padding:0;font-size:12px;white-space:nowrap}
+  .hero--about .ab-edu .xp2-r b{font-size:12.5px}
+  .hero--about .ab-edu .xp2-r small{font-size:11.5px;margin:0;padding-inline-start:10px;border-inline-start:1px solid rgba(196,181,253,.3)}
+  .hero--about .ab-edu .xp2-y{font-size:11.5px;padding-inline-start:10px;border-inline-start:1px solid rgba(196,181,253,.3)}
+  .hero--about .ab-edu .xp2-h{margin-bottom:5px;font-size:10.5px}
+}
