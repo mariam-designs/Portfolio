@@ -3232,3 +3232,49 @@ body:has(.hero--about) #about{padding-top:clamp(12px,2vw,28px)}
 .mm-car-new:hover{background:rgba(168,85,247,.14);border-color:#c084fc}
 /* stories: no name / "Story" under each one */
 .so-stories .so figcaption,.so.story figcaption{display:none}
+
+/* ===== v87 ===== */
+/* print sheet: sections → clients side by side → frames of one height, each as wide as its design (A4 portrait, A3 landscape…) */
+.sh-print .pr-sec{margin-top:clamp(34px,4.4vw,64px)}
+.sh-print .sh-head + .pr-sec{margin-top:0}
+.sh-print .pr-grid{display:flex;flex-wrap:wrap;gap:clamp(22px,2.6vw,40px) clamp(26px,3vw,48px);align-items:flex-start}
+.sh-print .pr-grid::after{display:none}
+.pr-cl{min-width:0;max-width:100%}
+.pr-cn{margin:0 0 10px;font:600 13px/1.2 Manrope,sans-serif;letter-spacing:.04em;color:#d8b4fe;display:flex;align-items:center;gap:8px}
+.pr-cn::before{content:"";width:6px;height:6px;border-radius:50%;background:#a855f7;box-shadow:0 0 10px #a855f7}
+.pr-row{display:flex;flex-wrap:wrap;gap:clamp(12px,1.4vw,20px);align-items:flex-start}
+.sh-print .pr-it{--h:clamp(230px,26vw,340px);flex:none;max-width:100%;width:calc(var(--h) * var(--r))}
+.sh-print .pr-fr{width:100%;height:auto;aspect-ratio:var(--r)}
+.sh-print .pr-it figcaption{font-size:12px}
+.sh-print .pr-empty{flex:0 0 clamp(130px,12vw,170px)}
+.sh-print .mm-pr-new{align-self:flex-end;flex:0 0 clamp(130px,12vw,170px)}
+@media (max-width:760px){.sh-print .pr-it{--h:min(300px,calc((100vw - 40px) / var(--r)))}}
+
+/* the two "View all" buttons: a touch bigger */
+.so-all-btn{padding:15px 15px 15px 20px;font-size:clamp(1.12rem,.95rem + .65vw,1.45rem)}
+[dir="rtl"] .so-all-btn{padding:15px 20px 15px 15px}
+.so-all-btn i{width:50px;height:50px}
+@media (max-width:760px){.so-all-btn{padding:8px 8px 8px 19px;font-size:15.5px}[dir=rtl] .so-all-btn{padding:8px 19px 8px 8px}.so-all-btn i{width:40px;height:40px}}
+
+/* phone: each client's stories in one line — swipe sideways, the third one peeks in */
+@media (max-width:760px){
+  .sh-social .so-stories,.sh-socat .so-stories.is-full{display:flex!important;flex-wrap:nowrap!important;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;
+    margin-inline:-20px;padding:4px 20px 8px;scroll-padding-inline:20px;overscroll-behavior-x:contain}
+  .sh-social .so-stories::-webkit-scrollbar,.sh-socat .so-stories.is-full::-webkit-scrollbar{display:none}
+  .sh-social .so-stories > *,.sh-socat .so-stories.is-full > *{flex:0 0 41%!important;width:41%!important;scroll-snap-align:start}
+}
+
+/* carousel arrows: they glow and fade to catch the eye */
+.cs-nav{animation:csGlow 1.6s ease-in-out infinite}
+.cs-card:not(.swiped) .cs-nav.next{animation:csGlow 1.6s ease-in-out infinite,csNudge 1.8s ease-in-out infinite}
+@keyframes csGlow{0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(192,132,252,.7),0 0 22px 4px rgba(168,85,247,.75)}50%{opacity:.55;box-shadow:0 0 0 7px rgba(192,132,252,0),0 0 6px 0 rgba(168,85,247,.2)}}
+.at-start .cs-nav.prev,.at-end .cs-nav.next{animation:none}
+
+/* carousels: clients side by side — every card the same width (a third of the row), a client's cards together */
+.so-panel[data-k="carousels"]{container-type:inline-size;display:flex;flex-wrap:wrap;align-items:flex-start;gap:clamp(30px,3.4vw,48px) clamp(20px,2.4vw,32px)}
+.so-panel[data-k="carousels"] > *{flex:0 0 100%}
+.so-panel[data-k="carousels"] > .so-client{flex:0 1 auto;margin-top:0!important;min-width:0;max-width:100%}
+.so-panel[data-k="carousels"] .so-cstrip{display:flex;flex-wrap:wrap;gap:clamp(20px,2.4vw,32px)}
+.so-panel[data-k="carousels"] .so-cstrip > *{flex:0 0 calc((100cqi - 2 * clamp(20px,2.4vw,32px)) / 3);width:calc((100cqi - 2 * clamp(20px,2.4vw,32px)) / 3);min-width:0}
+@media (max-width:1000px){.so-panel[data-k="carousels"] .so-cstrip > *{flex-basis:calc((100cqi - clamp(20px,2.4vw,32px)) / 2);width:calc((100cqi - clamp(20px,2.4vw,32px)) / 2)}}
+@media (max-width:760px){.so-panel[data-k="carousels"] .so-cstrip > *{flex-basis:100cqi;width:100cqi}}

@@ -1112,16 +1112,38 @@
   const pr = C.print || {};
   const prCap = (p) => { const lb = String(tv(p.label) || "").trim(), nm = String(tv(p.name) || "").trim(); return lb ? `<b>${esc(lb)}</b><span>${esc(nm)}</span>` : `<b>${esc(nm)}</b>`; };
   const posterHtml = (p, i) => `<figure class="poster" data-reveal style="--i:${i}" data-pi="posters:${i}"><span class="pin" aria-hidden="true"></span>${media(p, { ar: "600/850" })}<figcaption>${prCap(p)}</figcaption></figure>`;
-  const wideHtml = (p, i) => `<figure data-reveal data-pi="more:${i}">${media(p, { ar: "16/10" })}<figcaption>${prCap(p)}</figcaption></figure>`;
-  const prTotal = (pr.posters || []).length + (pr.more || []).length;
+  // "View all print designs": three sections — Menus · Posters · Packaging — each grouped by client;
+  // every frame takes its design's own shape (A4 portrait, A3 landscape…)
+  const prAr = document.documentElement.lang === "ar", prEd = !!window.__MM_EDIT;
+  const PR_KINDS = [["menus", "Menus", "المنيوهات"], ["posters", "Posters", "البوسترات"], ["packaging", "Packaging", "التغليف"]];
+  const prItem = (k, p, i) => `<figure class="pr-it" data-pi="${k}:${i}">
+      <div class="pr-fr" data-zoom='${zoomData(p, "3/4")}' data-cursor="view">${imgHtml(p)}</div>
+      ${prEd ? `<figcaption data-f="c:print.${k}.${i}.name">${esc(String(tv(p.name) || "").trim())}</figcaption>` : ""}
+    </figure>`;
+  const prSections = () => PR_KINDS.map(([k, en, ar]) => {
+    const list = pr[k] || [], groups = new Map();
+    list.forEach((p, i) => { const nm = String(tv(p.name) || "").trim(); if (!groups.has(nm)) groups.set(nm, []); groups.get(nm).push([p, i]); });
+    return `<section class="pr-sec" data-pk="${k}">
+      <h3 class="pr-h"><span>${prAr ? ar : en}</span><b>${pad2(list.length)}</b><i aria-hidden="true"></i></h3>
+      <div class="pr-grid">${[...groups].map(([nm, xs]) => `<div class="pr-cl"><p class="pr-cn">${esc(nm || (prAr ? "بدون اسم" : "No name yet"))}</p><div class="pr-row">${xs.map(([p, i]) => prItem(k, p, i)).join("")}</div></div>`).join("")}${!list.length && !prEd ? `<div class="pr-empty"><span>${prAr ? "قريباً" : "Coming soon"}</span></div>` : ""}</div>
+    </section>`;
+  }).join("");
+  // each frame takes its picture's shape once it is known
+  const prShape = (im) => {
+    const f = im.closest && im.closest(".pr-it"); if (!f || !im.naturalWidth) return;
+    f.style.setProperty("--r", (im.naturalWidth / im.naturalHeight).toFixed(4));
+    const z = im.closest(".pr-fr"); try { const d = JSON.parse(z.dataset.zoom); d.ar = `${im.naturalWidth}/${im.naturalHeight}`; z.dataset.zoom = JSON.stringify(d); } catch (_) {}
+  };
+  document.addEventListener("load", (e) => { if (e.target.tagName === "IMG" && e.target.closest(".pr-fr")) prShape(e.target); }, true);
+  new MutationObserver(() => $$(".pr-fr img").forEach((im) => { if (im.complete && !im._sh) { im._sh = 1; prShape(im); } })).observe(document.body, { childList: true, subtree: true });
+  const prTotal = PR_KINDS.reduce((n, [k]) => n + (pr[k] || []).length, 0);
   $("[data-print]").innerHTML = `
     <div class="posters">${(pr.posters || []).slice(0, 3).map(posterHtml).join("")}</div>
     <div class="so-more pr-more" data-reveal><button class="so-all-btn" type="button" data-print-all><span class="so-all-ic">${ICON.grid}</span><span>${t("print.all")}</span><b>${pad2(prTotal)}</b><i>${ICON.arrow}</i></button></div>`;
   $("[data-print-all]").addEventListener("click", () => showSheet([0], 0, () => `
     <article class="sh sh-print">
       <header class="sh-head"><p class="label sh-kicker">${pad2(prTotal)} ${t("sheet.items")}</p><h2 class="sh-title" id="sheet-t" data-split>${t("print.allT")}</h2></header>
-      <div class="posters is-full">${(pr.posters || []).map(posterHtml).join("")}</div>
-      ${pr.more?.length ? `<div class="print-more">${pr.more.map(wideHtml).join("")}</div>` : ""}
+      ${prSections()}
     </article>`, t("sec.print")));
   const posters = $$("[data-par]");
 
