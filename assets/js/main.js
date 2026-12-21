@@ -1094,8 +1094,9 @@
       <div class="ab-hero-ph"${EDIT ? ' data-img="aboutPhoto"' : ""}><img src="${esc(S.aboutPhoto || "assets/img/about-photo.jpg")}" alt="${esc(tv(S.name) || "")}" loading="lazy" decoding="async"></div>
       <div class="ab-hero-tx">
         <div class="ab-head">
-          <p class="ab-lead" data-tk="about.lead">${t("about.lead")}</p>
           <p class="ab-loc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12Z"/><circle cx="12" cy="10" r="2.6"/></svg><span data-tk="about.basedV">${t("about.basedV")}</span></p>
+          <h3 class="ab-name"${ef("name")}>${EDIT ? esc(tv(S.name)) : String(tv(S.name) || "").trim().split(/\s+/).map((w) => `<span>${esc(w)}</span>`).join(" ")}</h3>
+          <p class="ab-role" data-tk="badge.roleV">${t("badge.roleV")}</p>
         </div>
         <p class="ab-p" data-tk="about.p">${t("about.p")}</p>
       </div>

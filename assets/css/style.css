@@ -2778,3 +2778,42 @@ html::-webkit-scrollbar-track{background:#0a050f}
 @media (max-width:860px){#about .about--nobadge .ab-text{grid-template-columns:1fr}#about .about--nobadge .xp2.edu{position:static}}
 #about .about--nobadge .ab-text > .xp2{grid-area:auto!important;grid-column:auto!important;grid-row:auto!important}
 @media (max-width:860px){#about .about--nobadge .ab-text{grid-template-columns:1fr!important;grid-template-rows:none!important;grid-template-areas:none!important}}
+/* ===== v74 — About: photo in the site's dark purple; Amman · name · role · bio; education, then experience in two columns ===== */
+.ab-hero-ph img{filter:hue-rotate(-12deg) saturate(.82) brightness(.74) contrast(1.06)}
+.ab-hero-tx .ab-head{gap:10px}
+.ab-hero-tx .ab-loc{font-size:12px;padding:5px 11px;letter-spacing:.06em}
+.ab-hero-tx .ab-loc svg{width:13px;height:13px}
+.ab-name{margin:2px 0 0;font-family:"Syne",sans-serif;font-weight:700;font-size:clamp(2.2rem,1rem + 3.4vw,4.3rem);line-height:1;letter-spacing:-.02em;color:#fff;text-shadow:0 2px 24px rgba(10,5,15,.5)}
+.ab-name span{display:inline-block}
+.ab-name span:nth-child(2){background:linear-gradient(100deg,#a855f7,#d8b4fe 55%,#f3e8ff);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none}
+[lang=ar] .ab-name{font-family:"IBM Plex Sans Arabic",sans-serif;line-height:1.25;letter-spacing:0;font-size:clamp(2.1rem,1rem + 3vw,3.8rem)}
+.ab-role{display:flex;align-items:center;gap:10px;margin:0;color:#d8b4fe;font-size:clamp(14px,1.2vw,18px);font-weight:600}
+.ab-role::before{content:"";width:28px;height:2px;border-radius:2px;background:linear-gradient(90deg,#a855f7,#e9d5ff)}
+@media (max-width:760px){.ab-name{font-size:2.3rem}[lang=ar] .ab-name{font-size:2.1rem}}
+
+/* education on top, experience under it in two columns of small cards */
+#about .about--nobadge .ab-text{grid-template-columns:1fr!important;max-width:1000px;row-gap:26px}
+#about .about--nobadge .xp2.edu{position:static;justify-self:start}
+#about .about--nobadge .xp2:not(.edu){padding:0;border:0;background:none}
+#about .about--nobadge .xp2:not(.edu) .xp2-list{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px;margin:0;padding:0;border:0}
+#about .about--nobadge .xp2:not(.edu) .xp2-list::before{display:none}
+#about .about--nobadge .xp2:not(.edu) .xp2-list li,[lang=ar] #about .about--nobadge .xp2:not(.edu) .xp2-list li{
+  display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"r y";align-items:start;column-gap:12px;
+  padding:13px 16px;border-radius:14px;border:1px solid rgba(196,181,253,.14);border-inline-start:3px solid #a855f7;
+  background:linear-gradient(135deg,rgba(168,85,247,.09),rgba(255,255,255,.02));font-size:14px;
+  transition:translate .35s cubic-bezier(.2,.8,.2,1),border-color .3s,box-shadow .3s}
+#about .about--nobadge .xp2:not(.edu) .xp2-list li:hover{translate:0 -3px;border-color:rgba(216,180,254,.4);box-shadow:0 18px 40px -24px rgba(124,58,237,.8)}
+#about .about--nobadge .xp2:not(.edu) .xp2-list li::before{display:none}
+#about .about--nobadge .xp2:not(.edu) .xp2-r{grid-area:r;min-width:0}
+#about .about--nobadge .xp2:not(.edu) .xp2-y{grid-area:y;font-size:12px;color:#c4b5fd;white-space:nowrap;padding-top:2px}
+#about .about--nobadge .xp2:not(.edu) .xp2-y span{display:inline}
+@media (max-width:760px){
+  #about .about--nobadge .xp2:not(.edu) .xp2-list{grid-template-columns:1fr;gap:8px}
+  #about .about--nobadge .xp2:not(.edu) .xp2-list li,[lang=ar] #about .about--nobadge .xp2:not(.edu) .xp2-list li{padding:10px 13px;font-size:12.5px}
+  #about .about--nobadge .xp2:not(.edu) .xp2-y{font-size:10.5px}
+}
+.ab-hero-ph img{filter:hue-rotate(-22deg) saturate(.78) brightness(.66) contrast(1.08)}
+@media (max-width:760px){
+  #about .about--nobadge .xp2.edu{justify-self:stretch}
+  #about .about--nobadge .xp2:not(.edu){padding:0!important;border:0!important;background:none!important;box-shadow:none!important}
+}
