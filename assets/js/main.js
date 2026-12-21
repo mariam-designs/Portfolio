@@ -1098,8 +1098,8 @@
           <h3 class="ab-name"${ef("name")}>${EDIT ? esc(tv(S.name)) : String(tv(S.name) || "").trim().split(/\s+/).map((w) => `<span>${esc(w)}</span>`).join(" ")}</h3>
           <p class="ab-role" data-tk="badge.roleV">${t("badge.roleV")}</p>
         </div>
-        <div class="ab-edu" data-ab-edu>${abEdu()}</div>
         <p class="ab-p" data-tk="about.p">${t("about.p")}</p>
+        <div class="ab-edu" data-ab-edu>${abEdu()}</div>
       </div>
     </div>`;
   const abEdu = () => `

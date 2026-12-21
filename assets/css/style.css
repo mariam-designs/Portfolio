@@ -2834,3 +2834,44 @@ html::-webkit-scrollbar-track{background:#0a050f}
 [lang=ar] #about .about--nobadge .xp2:not(.edu) .xp2-h::after{background:linear-gradient(270deg,rgba(168,85,247,.6),transparent)}
 #clients{margin-top:clamp(40px,6vw,96px)}
 @media (max-width:760px){.ab-name{font-size:2.7rem}[lang=ar] .ab-name{font-size:2.4rem}.ab-hero-tx .ab-p{font-size:13px}#about .about--nobadge .xp2:not(.edu) .xp2-h{font-size:19px}}
+/* ===== v76 — About photo melts away on every side (no visible frame); centred on phone; education under the bio on one line; Mustafa in a purple gradient ===== */
+.ab-hero-ph{-webkit-mask-image:radial-gradient(ellipse 46% 62% at 66% 46%,#000 38%,rgba(0,0,0,.55) 66%,transparent 100%);mask-image:radial-gradient(ellipse 46% 62% at 66% 46%,#000 38%,rgba(0,0,0,.55) 66%,transparent 100%);-webkit-mask-composite:source-over;mask-composite:add}
+[dir=rtl] .ab-hero-ph{-webkit-mask-image:radial-gradient(ellipse 46% 62% at 34% 46%,#000 38%,rgba(0,0,0,.55) 66%,transparent 100%);mask-image:radial-gradient(ellipse 46% 62% at 34% 46%,#000 38%,rgba(0,0,0,.55) 66%,transparent 100%)}
+.ab-edu .edu-box .xp2-list li{grid-template-columns:auto auto!important;align-items:baseline}
+.ab-edu .edu-box .xp2-r b{white-space:nowrap}
+.ab-name span:nth-child(2){background:linear-gradient(100deg,#6d28d9 0%,#a855f7 45%,#c084fc 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+@media (max-width:760px){
+  .ab-hero-ph,[dir=rtl] .ab-hero-ph{margin-inline:auto;width:100%;aspect-ratio:1/1.05;-webkit-mask-image:radial-gradient(ellipse 50% 50% at 50% 46%,#000 40%,rgba(0,0,0,.5) 70%,transparent 100%);mask-image:radial-gradient(ellipse 50% 50% at 50% 46%,#000 40%,rgba(0,0,0,.5) 70%,transparent 100%)}
+  .ab-hero-ph img,[dir=rtl] .ab-hero-ph img{object-position:71% 30%}
+  .ab-hero-tx{margin-top:-14%}
+  .ab-edu .edu-box .xp2-list li{grid-template-columns:1fr!important}
+  .ab-edu .edu-box .xp2-r b{white-space:normal}
+}
+@media (min-width:761px){
+  .ab-edu .edu-box .xp2-list li{display:flex!important;flex-wrap:wrap;align-items:baseline;gap:4px 14px}
+  .ab-edu .edu-box .xp2-y{order:2;flex:none;position:static!important;grid-area:auto!important}
+  .ab-edu .edu-box .xp2-r{display:contents}
+  .ab-edu .edu-box .xp2-r b{order:1}
+  .ab-edu .edu-box .xp2-r small{order:3;flex-basis:100%}
+}
+@media (min-width:761px){
+  .ab-hero-tx{width:min(54%,640px)}
+  .ab-hero-tx .ab-p{max-width:46ch}
+  .ab-edu .edu-box{width:max-content}
+}
+@media (min-width:761px){
+  .ab-hero-tx{width:min(46%,540px)}
+  .ab-hero-tx .ab-p{max-width:44ch}
+  .ab-name span{display:block}
+  .ab-edu .edu-box{width:max-content;max-width:none}
+  .ab-edu .edu-box .xp2-list li{display:grid!important;grid-template-columns:auto auto!important;grid-template-areas:"b y" "s s";justify-content:start;column-gap:14px;row-gap:2px}
+  .ab-edu .edu-box .xp2-r b{grid-area:b}
+  .ab-edu .edu-box .xp2-y{grid-area:y!important}
+  .ab-edu .edu-box .xp2-r small{grid-area:s}
+}
+@media (max-width:760px){
+  .ab-hero-ph,[dir=rtl] .ab-hero-ph{aspect-ratio:1/1.18}
+  .ab-hero-ph img{object-position:100% 30%}
+  [dir=rtl] .ab-hero-ph img{object-position:100% 30%}
+  .ab-hero-tx{margin-top:-20%}
+}
