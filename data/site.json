@@ -1749,8 +1749,10 @@
   },
   "text": {
     "en": {
-      "about.p": "Creative graphic designer with nearly two years of experience in visual identity, social media, and advertising campaigns. I focus on striking designs that combine creativity and attention to detail, reflecting each brand's identity in a unique and compelling way."
+      "about.p": "Creative graphic designer with nearly two years in visual identity, social media and advertising campaigns — striking designs that reflect each brand's identity."
     },
-    "ar": {}
+    "ar": {
+      "about.p": "مصممة جرافيك مبدعة بخبرة قرابة سنتين في الهوية البصرية والسوشال ميديا والحملات الإعلانية — تصاميم لافتة تعكس هوية كل علامة تجارية."
+    }
   }
 }

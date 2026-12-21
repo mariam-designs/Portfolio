@@ -63,7 +63,7 @@
 
   /* ======================= HEADER ======================= */
   // Section names stay in English in both languages
-  const NAV = [["about", "About"], ["branding", "Branding"], ["social", "Social Media"], ["print", "Print"], ["campaigns", "Campaigns"], ["contact", "Contact"]];
+  const NAV = [["about", "About"], ["clients", "Clients"], ["branding", "Branding"], ["social", "Social Media"], ["print", "Print"], ["campaigns", "Campaigns"], ["contact", "Contact"]];
   const header = document.createElement("header");
   header.className = "site-header glass";
   header.innerHTML = `
@@ -1004,7 +1004,6 @@
   };
   const soHome = $("[data-social]");
   soHome.innerHTML = `
-    ${storyClients.length ? `<div class="sty-home" data-reveal>${storyBar()}</div>` : ""}
     ${featured.length ? `<h3 class="so-gh so-feat-h" data-reveal><span data-tk="so.featured">${t("so.featured")}</span></h3>
     <div class="so-posts so-feat">${featured.map((s) => igPost(s)).join("")}</div>` : ""}
     <div class="so-more" data-reveal><button class="so-all-btn" type="button" data-all><span class="so-all-ic">${ICON.grid}</span><span data-tk="social.all">${t("social.all")}</span><b>${pad2(soTotal)}</b><i>${ICON.arrow}</i></button></div>`;
@@ -1348,7 +1347,7 @@
     if (on) { ind.style.opacity = 1; ind.style.width = `${on.offsetWidth}px`; ind.style.transform = `translateX(${on.offsetLeft}px)`; } else ind.style.opacity = 0;
   };
   const navIo = new IntersectionObserver((en) => en.forEach((e) => e.isIntersecting && setActive(e.target.id === "hero" ? "" : e.target.id)), { rootMargin: "-45% 0px -50% 0px" });
-  [hero, ...$$("[data-sec]")].forEach((s) => navIo.observe(s));
+  [hero, ...$$("[data-sec]"), $("#clients")].filter(Boolean).forEach((s) => navIo.observe(s));
 
   let tick = false;
   const center = $(".hero-center");

@@ -2713,3 +2713,11 @@ html::-webkit-scrollbar-track{background:#0a050f}
 .bc-frame img{cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-user-drag:none;will-change:transform}
 .bc-frame.grabbing img{cursor:grabbing}
 .bc-pal.fluid .bc-sw{transition:opacity 1s var(--ease) var(--d,0ms),transform 1.2s var(--ease) var(--d,0ms)}
+
+/* ===================== v71 · featured title on the start side and bigger · stories 5 in a row · shorter clients box on phones ===================== */
+#social .so-feat-h{max-width:none;margin:0 0 clamp(20px,2.6vw,32px);font-size:clamp(15px,1.25vw,19px);letter-spacing:.18em;color:#e9d5ff}
+[lang=ar] #social .so-feat-h{font-size:clamp(18px,1.5vw,22px);letter-spacing:0}
+#social .so-stories,.sh-social .so-stories,.sh-socat .so-stories.is-full{grid-template-columns:repeat(5,minmax(0,1fr))}
+@media (max-width:900px){#social .so-stories,.sh-social .so-stories,.sh-socat .so-stories.is-full{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:600px){#social .so-stories,.sh-social .so-stories,.sh-socat .so-stories.is-full{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:760px){.cf-box{height:482px}}
