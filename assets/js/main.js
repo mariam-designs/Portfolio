@@ -1168,20 +1168,22 @@
   // each in its own shape (nothing cropped). Little text: the name, the client and the year.
   const ratio = (a, d = 0.8) => { const m = String(a || "").split("/").map(Number); return m.length === 2 && m[0] && m[1] ? m[0] / m[1] : d; };
   const campFront = (c, i) => {
-    const picks = (c.front && c.front.length ? c.front : (c.more || [])).slice(0, 4);
-    const ar = document.documentElement.lang === "ar";
-    return `<article class="cpx${c.mainFit ? " is-cream" : ""}" data-cmi="${i}">
-      <div class="cpx-top">
-        <div class="cpx-txt" data-reveal>
+    // cinematic: a wide photo as the banner with the name on it, then three equal pictures under it
+    const picks = (c.front && c.front.length ? c.front : (c.more || [])).slice(0, 3);
+    const ar = document.documentElement.lang === "ar", cover = c.cover || c.main;
+    return `<article class="cpc" data-cmi="${i}">
+      <div class="cpc-hero" data-reveal>
+        ${media(cover, { ar: "21/9" })}
+        <div class="cpc-txt">
           <p class="cpx-lab"><b>${pad2(i + 1)}</b><span>${ar ? "حملة" : "Campaign"}</span></p>
-          <h3 class="cpx-name">${esc(tv(c.name))}</h3>
+          <h3 class="cpc-name">${esc(tv(c.name))}</h3>
           ${c.slogan ? `<p class="cpx-slogan">${esc(tv(c.slogan))}</p>` : ""}
-          <p class="cpx-meta">${esc(tv(c.client))}<i></i>${num(c.year || "")}</p>
+          <p class="cpc-meta">${esc(tv(c.client))}<i></i>${num(c.year || "")}</p>
           <button type="button" class="cpx-go" data-camp-open>${ar ? "عرض الحملة" : "View campaign"}<span aria-hidden="true">${ar ? "←" : "→"}</span></button>
         </div>
-        <div class="cpx-key" data-reveal>${media(c.main, { ar: "3/2", cls: c.mainFit ? "is-fit" : "" })}${sampleTag(c.sample)}</div>
+        ${sampleTag(c.sample)}
       </div>
-      ${picks.length ? `<div class="cpx-row n${picks.length}" data-reveal>${picks.map((m) => media(m, { ar: m.ar || "4/5" })).join("")}</div>` : ""}
+      ${picks.length ? `<div class="cpc-row" data-reveal>${picks.map((m) => media(m, { ar: m.ar || "4/3" })).join("")}</div>` : ""}
     </article>`;
   };
   // inside "View all campaigns": the front, then the idea in short, then the whole campaign section by section

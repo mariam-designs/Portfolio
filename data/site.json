@@ -1753,11 +1753,11 @@
         },
         "main": { "src": "images/2026-12/hamada/hero-boxes-ball.jpg" },
         "mainFit": true,
+        "cover": { "src": "images/2026-12/hamada/shoot-fans.jpg" },
         "front": [
-          { "src": "images/2026-12/hamada/shoot-open-box.jpg", "ar": "4/5" },
-          { "src": "images/2026-12/hamada/post-box-price.jpg", "ar": "4/5" },
-          { "src": "images/2026-12/hamada/shoot-ball.jpg", "ar": "4/5" },
-          { "src": "images/2026-12/hamada/post-favourite-team.jpg", "ar": "4/5" }
+          { "src": "images/2026-12/hamada/box-closed.jpg", "ar": "4/3" },
+          { "src": "images/2026-12/hamada/billboard-street-1.jpg", "ar": "4/3" },
+          { "src": "images/2026-12/hamada/ad-box-price.jpg", "ar": "4/3" }
         ],
         "more": [
           { "src": "images/2026-12/hamada/shoot-open-box.jpg" },
