@@ -209,7 +209,7 @@
     if (!prDrag) return; e.preventDefault();
     const d = prAt; clearMarks(); if (!d) return;
     const box = d.g.querySelector(".pr-grid");
-    if (d.t) d.t.insertAdjacentElement(d.after ? "afterend" : "beforebegin", prDrag); else if (box) box.insertBefore(prDrag, box.querySelector(".mm-pr-new"));
+    if (d.t) d.t.insertAdjacentElement(d.after ? "afterend" : "beforebegin", prDrag); else if (box) box.insertBefore(prDrag, box.querySelector(":scope > .mm-pr-new"));
     send("print-move", { from: prDrag.dataset.pi, to: d.t ? d.t.dataset.pi : null, after: !!d.after, list: d.g.dataset.pk });
   });
   document.addEventListener("dragend", () => { if (prDrag) prDrag.classList.remove("mm-dragging"); prDrag = null; prAt = null; clearMarks(); document.body.classList.remove("mm-dragmode"); });
@@ -306,14 +306,29 @@
     // each print kind: ＋ Add (pick pictures) and an empty frame to drop new ones on
     document.querySelectorAll(".pr-sec[data-pk]").forEach((s) => {
       const list = s.dataset.pk, h = s.querySelector(".pr-h");
-      if (h && !h.querySelector(".mm-gh")) { const w = document.createElement("span"); w.className = "mm-gh"; w.append(btn(L("＋ Add", "＋ أضف"), L("Add designs here", "أضيفي تصاميم هون"), "print-add", { list }, "add")); h.insertBefore(w, h.querySelector("i")); }
+      if (h && !h.querySelector(".mm-gh")) { const w = document.createElement("span"); w.className = "mm-gh"; w.append(btn(L("＋ New client", "＋ كلاينت جديد"), L("A client name, then its designs", "اسم الكلاينت وبعدين تصاميمه"), "print-new-client", { list }, "add")); h.insertBefore(w, h.querySelector("i")); }
       const g = s.querySelector(".pr-grid");
-      if (g && !g.querySelector(".mm-pr-new")) {
-        const e = document.createElement("button"); e.type = "button"; e.className = "mm-pr-new";
-        e.innerHTML = `<b>＋</b><span>${L("Add", "أضيفي")}</span>`;
-        e.addEventListener("click", (ev) => { ev.preventDefault(); ev.stopPropagation(); send("print-add", { list }); });
+      if (g && !g.querySelector(":scope > .mm-pr-new")) {
+        const e = document.createElement("button"); e.type = "button"; e.className = "mm-pr-new mm-pr-client";
+        e.innerHTML = `<b>＋</b><span>${L("New client", "كلاينت جديد")}</span>`;
+        e.addEventListener("click", (ev) => { ev.preventDefault(); ev.stopPropagation(); send("print-new-client", { list }); });
         g.append(e);
       }
+      // each client: ✎ its name, and an empty frame at the end of its designs to add more for it
+      s.querySelectorAll(".pr-cl").forEach((c) => {
+        const name = c.dataset.name || "", cn = c.querySelector(".pr-cn"), row = c.querySelector(".pr-row");
+        if (cn && !cn.querySelector(".mm-cn-ed")) {
+          const b = document.createElement("button"); b.type = "button"; b.className = "mm-cn-ed"; b.textContent = L("✎ Name", "✎ الاسم");
+          b.addEventListener("click", (ev) => { ev.preventDefault(); ev.stopPropagation(); send("print-rename", { list, name }); });
+          cn.append(b);
+        }
+        if (row && !row.querySelector(".mm-pr-new")) {
+          const e = document.createElement("button"); e.type = "button"; e.className = "mm-pr-new";
+          e.innerHTML = `<b>＋</b><span>${L("Add design", "أضيفي تصميم")}</span>`;
+          e.addEventListener("click", (ev) => { ev.preventDefault(); ev.stopPropagation(); send("print-add", { list, name }); });
+          row.append(e);
+        }
+      });
     });
     document.querySelectorAll("[data-cmi]").forEach((c) => bar(c, [btn(L("✎ Edit campaign", "✎ تعديل الحملة"), "", "camp-edit", { i: +c.dataset.cmi }), btn("✕", L("Delete", "حذف"), "camp-del", { i: +c.dataset.cmi }, "del")]));
     // featured posts on the home page
@@ -504,7 +519,7 @@
     if (m.type === "mm-reload") {
       const sheet = document.querySelector("[data-sheet]"), body = document.querySelector("[data-sheet-body]"), p = document.querySelector(".sh-social [data-so-panel]");
       const isOpen = sheet && sheet.classList.contains("open"), bi = isOpen && document.querySelector("[data-sheet-body] article[data-bi]");
-      const other = !isOpen ? "" : bi ? `b:${bi.dataset.bi}` : document.querySelector("[data-sheet-body] .sh-print") ? "print" : document.querySelector("[data-sheet-body] .br-all") ? "brands" : "";
+      const other = !isOpen ? "" : bi ? `b:${bi.dataset.bi}` : document.querySelector("[data-sheet-body] .sh-print") ? "print" : document.querySelector("[data-sheet-body] .sh-camps") ? "camps" : document.querySelector("[data-sheet-body] .br-all") ? "brands" : "";
       const open = isOpen && p;
       try { sessionStorage.setItem("mm-edit-state", JSON.stringify({ y: scrollY, tab: open ? p.dataset.k : "", other, sy: isOpen ? body.scrollTop : 0 })); } catch (_) {}
       location.reload();
@@ -522,6 +537,7 @@
     if (st.tab && window.__mmOpenAll) { await window.__mmOpenAll(st.tab); body(); return; }
     const o = st.other || "";
     if (o === "print" && q("[data-print-all]")) { q("[data-print-all]").click(); await pause(400); body(); }
+    else if (o === "camps" && q("[data-camp-all]")) { q("[data-camp-all]").click(); await pause(400); body(); }
     else if (o === "brands" && q("[data-all-brands]")) { q("[data-all-brands]").click(); await pause(400); body(); }
     else if (o.startsWith("b:")) {
       const i = o.slice(2), home = q(`#branding [data-open="${i}"]`);

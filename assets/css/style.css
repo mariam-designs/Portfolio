@@ -3270,11 +3270,24 @@ body:has(.hero--about) #about{padding-top:clamp(12px,2vw,28px)}
 @keyframes csGlow{0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(192,132,252,.7),0 0 22px 4px rgba(168,85,247,.75)}50%{opacity:.55;box-shadow:0 0 0 7px rgba(192,132,252,0),0 0 6px 0 rgba(168,85,247,.2)}}
 .at-start .cs-nav.prev,.at-end .cs-nav.next{animation:none}
 
-/* carousels: clients side by side — every card the same width (a third of the row), a client's cards together */
-.so-panel[data-k="carousels"]{container-type:inline-size;display:flex;flex-wrap:wrap;align-items:flex-start;gap:clamp(30px,3.4vw,48px) clamp(20px,2.4vw,32px)}
-.so-panel[data-k="carousels"] > *{flex:0 0 100%}
-.so-panel[data-k="carousels"] > .so-client{flex:0 1 auto;margin-top:0!important;min-width:0;max-width:100%}
-.so-panel[data-k="carousels"] .so-cstrip{display:flex;flex-wrap:wrap;gap:clamp(20px,2.4vw,32px)}
-.so-panel[data-k="carousels"] .so-cstrip > *{flex:0 0 calc((100cqi - 2 * clamp(20px,2.4vw,32px)) / 3);width:calc((100cqi - 2 * clamp(20px,2.4vw,32px)) / 3);min-width:0}
-@media (max-width:1000px){.so-panel[data-k="carousels"] .so-cstrip > *{flex-basis:calc((100cqi - clamp(20px,2.4vw,32px)) / 2);width:calc((100cqi - clamp(20px,2.4vw,32px)) / 2)}}
-@media (max-width:760px){.so-panel[data-k="carousels"] .so-cstrip > *{flex-basis:100cqi;width:100cqi}}
+
+/* ===== v88 ===== */
+/* carousels: each client under the other again (3 per row inside a client) */
+.sh-social .so-client[data-kind="carousels"] + .so-client{margin-top:clamp(40px,5vw,64px)}
+/* a client with no name: a plain purple circle — not my logo */
+.is-blank{background:linear-gradient(145deg,#a855f7,#6d28d9)}
+/* home posters: the client name lighter, smaller and closer */
+.poster{gap:8px}
+.poster figcaption{opacity:.55;font-size:12px}
+.poster figcaption b{font-size:13px}
+/* print sheet in the dashboard: ✎ name, an add frame per client, "new client" frame */
+.mm-cn-ed{margin-inline-start:6px;padding:3px 9px;border-radius:999px;border:1px solid rgba(196,181,253,.4);background:rgba(168,85,247,.18);color:#f3e8ff;font:600 11px/1.2 Manrope,sans-serif;cursor:pointer}
+.mm-cn-ed:hover{background:rgba(168,85,247,.35)}
+.sh-print .pr-row .mm-pr-new{flex:0 0 auto;width:calc(clamp(230px,26vw,340px) * .55);height:clamp(230px,26vw,340px);aspect-ratio:auto}
+.sh-print .mm-pr-client{align-self:stretch;min-height:clamp(230px,26vw,340px);border-style:dotted}
+/* campaigns: View all button + the full list */
+.camp-all{margin-top:clamp(30px,4vw,60px)}
+.sh-camps .camps-all{display:grid;gap:clamp(60px,8vw,120px)}
+.sh-camps .camp [data-reveal]{opacity:1;transform:none}
+/* phone: previous-client boxes a touch smaller */
+@media (max-width:760px){.cf-tile.is-logo{width:76px;height:46px;border-radius:13px}.cf-tile .cl-lg{max-width:56px;max-height:32px}}

@@ -644,7 +644,7 @@
   const avatar = (name, cls = "ig-av") => {
     const lg = logoOf(name);
     if (lg) return `<i class="${cls} has-lg"><img src="${esc(lg)}" alt="" loading="lazy" decoding="async"></i>`;
-    if (!String(name || "").trim() && S.logo) return `<i class="${cls} has-lg is-me"><img src="${esc(S.logo)}" alt=""></i>`;
+    if (!String(name || "").trim()) return `<i class="${cls} is-blank"></i>`;   // no name: a plain purple circle (not my logo)
     return `<i class="${cls}">${esc((name || "?").trim()[0] || "?")}</i>`;
   };
   // grids and rows: the client's white logo on a purple circle when one is set (dashboard 🖼), else the usual picture
@@ -1125,7 +1125,7 @@
     list.forEach((p, i) => { const nm = String(tv(p.name) || "").trim(); if (!groups.has(nm)) groups.set(nm, []); groups.get(nm).push([p, i]); });
     return `<section class="pr-sec" data-pk="${k}">
       <h3 class="pr-h"><span>${prAr ? ar : en}</span><b>${pad2(list.length)}</b><i aria-hidden="true"></i></h3>
-      <div class="pr-grid">${[...groups].map(([nm, xs]) => `<div class="pr-cl"><p class="pr-cn">${esc(nm || (prAr ? "بدون اسم" : "No name yet"))}</p><div class="pr-row">${xs.map(([p, i]) => prItem(k, p, i)).join("")}</div></div>`).join("")}${!list.length && !prEd ? `<div class="pr-empty"><span>${prAr ? "قريباً" : "Coming soon"}</span></div>` : ""}</div>
+      <div class="pr-grid">${[...groups].map(([nm, xs]) => `<div class="pr-cl" data-name="${esc(nm)}"><p class="pr-cn">${esc(nm || (prAr ? "بدون اسم" : "No name yet"))}</p><div class="pr-row">${xs.map(([p, i]) => prItem(k, p, i)).join("")}</div></div>`).join("")}${!list.length && !prEd ? `<div class="pr-empty"><span>${prAr ? "قريباً" : "Coming soon"}</span></div>` : ""}</div>
     </section>`;
   }).join("");
   // each frame takes its picture's shape once it is known
@@ -1148,7 +1148,8 @@
   const posters = $$("[data-par]");
 
   /* ======================= CAMPAIGNS ======================= */
-  $("[data-campaigns]").innerHTML = (C.campaigns || []).map((c, i) => `
+  // the home page shows the first two; "View all campaigns" (always there) opens every one
+  const campHtml = (c, i) => `
     <article class="camp ${i % 2 ? "flip" : ""}" data-cmi="${i}">
       <div class="camp-main" data-reveal>${media(c.main, { ar: "16/10" })}${sampleTag(c.sample)}</div>
       <div class="camp-side">
@@ -1161,7 +1162,15 @@
         </div>
         <div class="camp-more" data-reveal>${(c.more || []).map((m) => media(m, { ar: "4/5" })).join("")}</div>
       </div>
-    </article>`).join("");
+    </article>`;
+  const camps = C.campaigns || [], cpAr = document.documentElement.lang === "ar";
+  $("[data-campaigns]").innerHTML = camps.slice(0, 2).map(campHtml).join("") + `
+    <div class="so-more camp-all" data-reveal><button class="so-all-btn" type="button" data-camp-all><span class="so-all-ic">${ICON.grid}</span><span>${cpAr ? "عرض كل الحملات" : "View all campaigns"}</span><b>${pad2(camps.length)}</b><i>${ICON.arrow}</i></button></div>`;
+  $("[data-camp-all]").addEventListener("click", () => showSheet([0], 0, () => `
+    <article class="sh sh-camps">
+      <header class="sh-head"><p class="label sh-kicker">${pad2(camps.length)} ${cpAr ? "حملات" : "campaigns"}</p><h2 class="sh-title" id="sheet-t" data-split>${cpAr ? "كل الحملات" : "All campaigns"}</h2></header>
+      <div class="camps-all">${camps.map(campHtml).join("")}</div>
+    </article>`, t("sec.campaigns") || (cpAr ? "الحملات" : "Campaigns")));
 
   /* ======================= ABOUT ======================= */
   // "Oct 2025 — Sep 2026" → start on one line, end under it (like the CV)

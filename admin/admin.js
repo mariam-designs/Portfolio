@@ -1178,12 +1178,32 @@
       },
       "print-del": ({ list, i }) => delNow(list, i, "design"),
       "print-replace": ({ list, i }) => { const p = ref(list, i); if (p) replaceObj(p); },
-      "print-add": async ({ list }) => {
+      "print-add": async ({ list, name = "" }) => {   // designs for a client (its name given) — they go right after that client's other designs
         const arr = LISTS()[list]; if (!arr) return;
         const files = await pickFiles({ multiple: true }); if (!files.length) return;
         const paths = await uploadMany(files); if (!paths.length) return;
-        arr.push(...paths.map((p) => ({ name: "", src: p }))); markDirty(); render();
-        toast(`${paths.length} added ✓ — type the client’s name under each`, "ok", 3500);
+        const nm = String(name || "").trim(), items = paths.map((p) => ({ name: nm, src: p }));
+        let at = -1; if (nm) arr.forEach((p, i) => { if (String(p.name || "").trim() === nm) at = i; });
+        if (at >= 0) arr.splice(at + 1, 0, ...items); else arr.push(...items);
+        markDirty(); render();
+        toast(`${paths.length} added ✓`, "ok", 3000);
+      },
+      "print-new-client": ({ list }) => {   // a new client in Menus / Posters / Packaging: its name, then its designs
+        let name = "";
+        open("New client", () => {
+          const n = input(name, (x) => (name = x)); n.placeholder = "Client name";
+          return [el("div", { class: "f" }, el("label", {}, "Client name"), n),
+            el("button", { class: "btn primary", type: "button", onclick: () => { if (!name.trim()) { toast("Write the client name first.", "bad"); return; } close(); ACT["print-add"]({ list, name: name.trim() }); } }, "+ Add the designs")];
+        });
+      },
+      "print-rename": ({ list, name = "" }) => {   // rename a client in one print kind
+        const arr = LISTS()[list]; if (!arr) return;
+        const old = String(name || "").trim(); let nv = old;
+        open("Client name", () => {
+          const n = input(nv, (x) => (nv = x)); n.placeholder = "Client name";
+          return [el("div", { class: "f" }, el("label", {}, "Client name"), n),
+            el("button", { class: "btn primary", type: "button", onclick: () => { arr.forEach((p) => { if (String(p.name || "").trim() === old) p.name = nv.trim(); }); markDirty(); close(); render(); } }, "Save the name")];
+        });
       },
       "print-move": ({ from, to, after, list }) => {   // dragged in the preview: to another place, or into another kind
         const [fl, fi] = String(from).split(":"), o = ref(fl, +fi); if (!o) return;
