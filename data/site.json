@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-21T07:28:44.171Z",
+  "updated": "2026-12-21T07:32:45.517Z",
   "site": {
     "name": {
       "en": "Mariam Mustafa",
@@ -258,6 +258,10 @@
       {
         "name": "Tortilla",
         "logo": "assets/clients/tortilla.png"
+      },
+      {
+        "name": "",
+        "logo": "images/2026-12/artboard-1-copy-20r-273f7.webp"
       }
     ],
     "branding": [
