@@ -3035,3 +3035,8 @@ body:has(.hero--about) #about > .sec-head{display:none}
 body:has(.hero--about) #about{padding-top:clamp(12px,2vw,28px)}
 #about .about--nobadge .xp2:not(.edu) .xp2-list{gap:30px 36px}
 @media (max-width:760px){#about .about--nobadge .xp2:not(.edu) .xp2-list{gap:18px}}
+/* photo a little higher */
+@media (min-width:761px){.hero--about .ab-hero-ph{margin-top:-40px}}
+@media (max-width:760px){.hero--about .ab-hero-ph{margin-top:-24px}}
+@media (min-width:761px){.hero--about .ab-hero-ph{margin-top:0;top:-40px}}
+@media (max-width:760px){.hero--about .ab-hero-ph{margin-top:0;top:-24px}}
