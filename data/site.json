@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-19T19:25:36.492Z",
+  "updated": "2026-12-21T06:58:49.156Z",
   "site": {
     "name": {
       "en": "Mariam Mustafa",
@@ -1249,7 +1249,7 @@
       },
       {
         "format": "post",
-        "brand": "Hayl Coffee",
+        "brand": "Rewaq ",
         "src": "images/2026-12/grill-chicken-tikka-25-2l7w4.jpg",
         "featured": 2
       },
@@ -1361,7 +1361,7 @@
       },
       {
         "format": "post",
-        "brand": "Hayl Coffee",
+        "brand": "Rewaq ",
         "src": "images/2026-12/analoge-11-6t9xn.jpg"
       },
       {
@@ -1376,7 +1376,7 @@
       },
       {
         "format": "post",
-        "brand": "Hayl Coffee",
+        "brand": "Rewaq ",
         "src": "images/2026-12/grill-chicken-tikka-post-05-tkmyj.jpg"
       },
       {
@@ -1411,17 +1411,17 @@
       },
       {
         "format": "post",
-        "brand": "Hayl Coffee",
+        "brand": "Rewaq ",
         "src": "images/2026-12/artboard-1-copy-4-zmkf8.webp"
       },
       {
         "format": "post",
-        "brand": "Hayl Coffee",
+        "brand": "Rewaq ",
         "src": "images/2026-12/grill-chicken-tikka-post-q1yvj.jpg"
       },
       {
         "format": "post",
-        "brand": "Hayl Coffee",
+        "brand": "Rewaq ",
         "src": "images/2026-12/artboard-3-copy-4-v3myx.webp"
       },
       {
@@ -1433,11 +1433,6 @@
         "format": "post",
         "brand": "Analog Gaming Center",
         "src": "images/2026-12/artboard-3-copy-8-7y4ia.webp"
-      },
-      {
-        "art": "samra.pattern",
-        "format": "post",
-        "brand": "Analog Gaming Center"
       },
       {
         "art": "lune.products",
@@ -1483,11 +1478,6 @@
         "art": "nabd.pattern",
         "format": "post",
         "brand": "Nabd Festival"
-      },
-      {
-        "art": "atlas.ui",
-        "format": "post",
-        "brand": "Atlas Travel"
       }
     ],
     "socialGrids": [
@@ -1745,7 +1735,8 @@
           }
         ]
       }
-    ]
+    ],
+    "socialLogos": {}
   },
   "text": {
     "en": {
