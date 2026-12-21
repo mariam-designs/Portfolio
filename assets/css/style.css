@@ -2875,3 +2875,11 @@ html::-webkit-scrollbar-track{background:#0a050f}
   [dir=rtl] .ab-hero-ph img{object-position:100% 30%}
   .ab-hero-tx{margin-top:-20%}
 }
+/* the fade fits inside the photo box, so it reaches zero before any edge (no frame line) */
+@media (min-width:761px){
+  .ab-hero-ph{-webkit-mask-image:radial-gradient(ellipse closest-side at 64% 50%,#000 50%,rgba(0,0,0,.5) 75%,transparent 100%);mask-image:radial-gradient(ellipse closest-side at 64% 50%,#000 50%,rgba(0,0,0,.5) 75%,transparent 100%)}
+  [dir=rtl] .ab-hero-ph{-webkit-mask-image:radial-gradient(ellipse closest-side at 36% 50%,#000 50%,rgba(0,0,0,.5) 75%,transparent 100%);mask-image:radial-gradient(ellipse closest-side at 36% 50%,#000 50%,rgba(0,0,0,.5) 75%,transparent 100%)}
+}
+@media (max-width:760px){
+  .ab-hero-ph,[dir=rtl] .ab-hero-ph{-webkit-mask-image:radial-gradient(ellipse closest-side at 50% 48%,#000 50%,rgba(0,0,0,.5) 75%,transparent 100%);mask-image:radial-gradient(ellipse closest-side at 50% 48%,#000 50%,rgba(0,0,0,.5) 75%,transparent 100%)}
+}
