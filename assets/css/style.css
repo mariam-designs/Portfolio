@@ -2997,3 +2997,13 @@ body:has(.hero--about) #about > .sec-head{display:none}
   .hero--about .ab-edu .xp2-y{font-size:11.5px;padding-inline-start:10px;border-inline-start:1px solid rgba(196,181,253,.3)}
   .hero--about .ab-edu .xp2-h{margin-bottom:5px;font-size:10.5px}
 }
+/* education: university, then the degree under it, and the years as a neat pill on the side */
+@media (min-width:761px){
+  .hero--about .ab-edu .edu-box{padding:9px 12px 9px 15px}
+  .hero--about .ab-edu .edu-box .xp2-list li{grid-template-columns:auto auto!important;grid-template-areas:"b y" "s y";column-gap:18px;row-gap:3px;align-items:center}
+  .hero--about .ab-edu .xp2-r small{padding:0;border:0}
+  .hero--about .ab-edu .xp2-y{padding:5px 11px;border:1px solid rgba(196,181,253,.28);border-radius:999px;background:rgba(168,85,247,.12);color:#e9d5ff;font-size:11px;letter-spacing:.04em;align-self:center}
+}
+@media (max-width:760px){
+  .hero--about .ab-edu .xp2-y{display:inline-block;width:fit-content;padding:3px 10px;border:1px solid rgba(196,181,253,.28);border-radius:999px;background:rgba(168,85,247,.12);color:#e9d5ff;font-size:10.5px;margin-bottom:4px}
+}
