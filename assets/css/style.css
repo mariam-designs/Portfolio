@@ -2883,3 +2883,14 @@ html::-webkit-scrollbar-track{background:#0a050f}
 @media (max-width:760px){
   .ab-hero-ph,[dir=rtl] .ab-hero-ph{-webkit-mask-image:radial-gradient(ellipse closest-side at 50% 48%,#000 50%,rgba(0,0,0,.5) 75%,transparent 100%);mask-image:radial-gradient(ellipse closest-side at 50% 48%,#000 50%,rgba(0,0,0,.5) 75%,transparent 100%)}
 }
+/* experience cards: bigger, with more room between them */
+#about .about--nobadge .xp2:not(.edu) .xp2-list{gap:20px 26px}
+#about .about--nobadge .xp2:not(.edu) .xp2-list li,[lang=ar] #about .about--nobadge .xp2:not(.edu) .xp2-list li{padding:22px 24px;min-height:96px;border-radius:18px;font-size:15.5px;align-items:center}
+#about .about--nobadge .xp2:not(.edu) .xp2-r b{font-size:1.12em}
+#about .about--nobadge .xp2:not(.edu) .xp2-r small{font-size:.92em;margin-top:4px;display:block}
+#about .about--nobadge .xp2:not(.edu) .xp2-y{font-size:13px}
+@media (max-width:760px){
+  #about .about--nobadge .xp2:not(.edu) .xp2-list{gap:14px}
+  #about .about--nobadge .xp2:not(.edu) .xp2-list li,[lang=ar] #about .about--nobadge .xp2:not(.edu) .xp2-list li{padding:16px 18px;min-height:0;font-size:13.5px}
+  #about .about--nobadge .xp2:not(.edu) .xp2-y{font-size:11px}
+}
