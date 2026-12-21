@@ -476,11 +476,12 @@
     spacing: "Letter spacing", italic: "Italic", role: "Role", applications: "Mockups", label: "Caption", pattern: "Pattern image",
     posters: "Posters", more: "More images", client: "Client", idea: "The idea", deliverables: "Deliverables", main: "Main image",
     style: "Text style", glyph: "Small icon", brand: "Client", format: "Size", years: "Years", place: "Company / studio", note: "What you did",
-    short: "Short (2 letters)", location: "Location", titleFont: "Font for section titles", cv: "CV (PDF file)", portrait: "Your photo",
+    short: "Short (2 letters)", location: "Location", titleFont: "Font for section titles", cv: "CV (PDF file)", portrait: "Your photo", aboutPhoto: "About photo (wide)",
     email: "Email", phone: "Phone", sticker: "Sticker on “Portfolio”", links: "Links", behance: "Behance", instagram: "Instagram",
     linkedin: "LinkedIn", whatsapp: "WhatsApp link", experience: "Experience", education: "Education", school: "University / school", degree: "Degree", tools: "Tools", id: "ID (no spaces)",
   };
   const HINT = {
+    aboutPhoto: "The wide picture at the top of About — you on one side, the intro text on the empty side. Empty = the one already there.",
     email: "Leave empty to hide it from the site.", phone: "Leave empty to hide it.", whatsapp: "Format: https://wa.me/9627XXXXXXXX",
     id: "Short, lowercase, unique — e.g. hayl", accent: "The colour used on this brand’s card", css: "Usually the same as the font name",
     cv: "Upload your CV as PDF — the CV button on the site opens it.", tiles: "",
@@ -489,7 +490,7 @@
     style: ["serif", "caps", "bold", "script", "thin", "arabic"], glyph: ["none", "arch", "moon", "drop", "star", "ring", "leaf"],
     titleFont: ["Unbounded", "Urbanist", "Syne"], format: ["post", "square", "story"],
   };
-  const IMG_STR = new Set(["portrait", "sticker", "logo"]);     // site settings that hold a picture path
+  const IMG_STR = new Set(["portrait", "aboutPhoto", "sticker", "logo"]);     // site settings that hold a picture path
   const HIDE = new Set(["respectReducedMotion", "map", "updated"]);
   const human = (k) => LABEL[k] || String(k).replace(/([A-Z])/g, " $1").replace(/^./, (c) => c.toUpperCase());
   const isBi = (v) => v && typeof v === "object" && !Array.isArray(v) && ("en" in v || "ar" in v) && Object.keys(v).every((k) => k === "en" || k === "ar");
@@ -1148,7 +1149,7 @@
         post({ type: "mm-site", site: D.site });
       },
       img: async ({ key, file }) => {
-        if (!file || !["portrait", "cv"].includes(key)) return;
+        if (!file || !["portrait", "aboutPhoto", "cv"].includes(key)) return;
         try { const p = await upload(file); D.site[key] = p; quiet(); post({ type: "mm-img", key, url: previews.get(p) }); }
         catch (err) { post({ type: "mm-img", key }); toast(`Upload failed: ${err.msg || err.message}`, "bad", 6000); }
       },
@@ -1211,10 +1212,10 @@
     about: () => {
       const s = D.site;
       s.links = s.links || {}; s.experience = s.experience || []; s.education = s.education || []; s.tools = s.tools || [];
-      ["cv", "portrait", "email", "phone", "sticker"].forEach((k2) => { if (s[k2] == null) s[k2] = ""; });
+      ["cv", "portrait", "aboutPhoto", "email", "phone", "sticker"].forEach((k2) => { if (s[k2] == null) s[k2] = ""; });
       const card = (title, keys) => el("div", { class: "card" }, el("div", { class: "card-head" }, el("b", {}, title)), keys.map((k2) => edit(s, k2)));
       return [...head("About & contact", "Your details, photo, CV, links, experience and tools."),
-        card("You", ["name", "location", "portrait", "cv"]),
+        card("You", ["name", "location", "portrait", "aboutPhoto", "cv"]),
         card("Contact", ["phone", "email", "links"]),
         listEditor(s.education, "education", "Education"),
         listEditor(s.experience, "experience", "Experience"),

@@ -1088,12 +1088,19 @@
   const ef = (path) => (EDIT ? ` data-f="${path}"` : "");
   // a line left empty is not shown on the real site
   if (!EDIT) { const filled = (x) => [x.years, x.place, x.role, x.school, x.degree].some((v) => String(tv(v) || "").trim()); S.experience = (S.experience || []).filter(filled); S.education = (S.education || []).filter(filled); }
-  const abText = () => `
-        <div class="ab-head" data-reveal>
+  // the About photo: wide, melting into the page; the intro sits in its dark side (mirrored in Arabic)
+  const abHero = () => `
+    <div class="ab-hero" data-reveal>
+      <div class="ab-hero-ph"${EDIT ? ' data-img="aboutPhoto"' : ""}><img src="${esc(S.aboutPhoto || "assets/img/about-photo.jpg")}" alt="${esc(tv(S.name) || "")}" loading="lazy" decoding="async"></div>
+      <div class="ab-hero-tx">
+        <div class="ab-head">
           <p class="ab-lead" data-tk="about.lead">${t("about.lead")}</p>
           <p class="ab-loc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12Z"/><circle cx="12" cy="10" r="2.6"/></svg><span data-tk="about.basedV">${t("about.basedV")}</span></p>
         </div>
-        <p class="ab-p" data-reveal data-tk="about.p">${t("about.p")}</p>
+        <p class="ab-p" data-tk="about.p">${t("about.p")}</p>
+      </div>
+    </div>`;
+  const abText = () => `
         ${(S.education || []).length || EDIT ? `<div class="xp2 edu" data-reveal data-list="education">
             <p class="label xp2-h"><span data-tk="about.edu">${t("about.edu")}</span></p>
             <div class="edu-box"><ol class="xp2-list">${(S.education || []).map((x, i) => `<li style="--d:${i}"${EDIT ? ` data-row="education:${i}"` : ""}><span class="xp2-y"${ef(`education.${i}.years`)}>${EDIT ? esc(tv(x.years)) : yrs(x.years)}</span><span class="xp2-r"><b${ef(`education.${i}.school`)}>${esc(tv(x.school))}</b>${tv(x.degree) || EDIT ? `<small${ef(`education.${i}.degree`)}>${esc(tv(x.degree))}</small>` : ""}</span></li>`).join("")}</ol></div>
@@ -1109,7 +1116,7 @@
               : `<li style="--d:${i}"><span class="xp2-y">${yrs(x.years)}</span><span class="xp2-r"><b>${esc(pl || ro)}</b>${pl && ro ? `<small>${esc(ro)}</small>` : ""}</span></li>`; }).join("")}</ol>
           </div>`;
         })()}`;
-  $("[data-about]").innerHTML = `
+  $("[data-about]").innerHTML = `${abHero()}
     <div class="about">
       <figure class="ab-photo id-wrap" data-reveal>
         <div class="id-badge">
@@ -1159,7 +1166,9 @@
       const measure = () => {
         const sec = wrap.closest("section") || wrap.parentElement, kick0 = $(".sec-kicker", sec) || sec;
         const kr = kick0.getBoundingClientRect();
-        TOP = Math.max(40, Math.round(wrap.getBoundingClientRect().top - (kr.top + kr.height / 2)));   // strap starts at the "About" line
+        const hero = $(".ab-hero", sec), hr = hero && hero.getBoundingClientRect();
+        // strap starts at the "About" line — or, under the About photo, just below the photo (never across it)
+        TOP = Math.max(40, Math.round(wrap.getBoundingClientRect().top - (hr && hr.height ? hr.bottom + 8 : kr.top + kr.height / 2)));
         L = badge.offsetTop + 16 + TOP; fade.setAttribute("y", -TOP); fade.setAttribute("height", TOP * 0.55 + 1); solid.setAttribute("y", -TOP * 0.45);
       };
       const draw = () => {
