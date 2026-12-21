@@ -384,6 +384,15 @@
       });
       if (m.key === "cv" && m.url) alertBox(L("CV uploaded ✓", "انرفعت السيرة الذاتية ✓"));
     }
+    // deleted in the dashboard: gone from the preview at once
+    if (m.type === "mm-remove") {
+      const A = { social: "si", grids: "gi", rows: "ri", carousels: "cxi", clients: "ci" }[m.list];
+      if (A) document.querySelectorAll(`[data-${A}="${+m.i}"]`).forEach((el) => {
+        const g = el.closest(".so-client"), tile = el.closest(".cf-tile") || el;
+        tile.style.transition = "opacity .25s, transform .25s"; tile.style.opacity = "0"; tile.style.transform = "scale(.9)";
+        setTimeout(() => { tile.remove(); if (g && !g.querySelector("[data-si],[data-gi],[data-ri],[data-cxi]")) g.remove(); }, 250);
+      });
+    }
     if (m.type === "mm-reload") {
       const sheet = document.querySelector("[data-sheet]"), body = document.querySelector("[data-sheet-body]"), p = document.querySelector(".sh-social [data-so-panel]");
       const isOpen = sheet && sheet.classList.contains("open"), bi = isOpen && document.querySelector("[data-sheet-body] article[data-bi]");

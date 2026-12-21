@@ -1431,7 +1431,13 @@
     requestAnimationFrame(step);
   });
 
+  // the live preview refreshing itself after a change: no intro at all, the page is simply there
+  let again = false; try { again = quick && !!sessionStorage.getItem("mm-edit-state"); } catch (e) {}
   (async () => {
+    if (again) {
+      document.body.classList.add("is-ready"); headerLogo.classList.remove("hold");
+      logoSvg.style.visibility = "hidden"; loader.remove(); ["stage-type", "stage-text", "stage-done"].forEach((c) => hero.classList.add(c)); return;
+    }
     await fonts;
     if (quick) { loader.classList.add("quick"); countEl.textContent = "100"; lineEl.style.transform = "scaleX(1)"; await wait(400); }
     else {

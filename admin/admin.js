@@ -861,7 +861,7 @@
   /* ---------------------------------------------------------- live preview */
   // The real site in a frame, in "edit mode": it shows the unsaved draft and puts edit buttons on it.
   // A button asks this dashboard to edit. The frame does NOT refresh by itself: the changes pile up and
-  // show when you press "↻ Show my changes" (or after "Save & publish").
+  // show in the preview by themselves a moment later; nothing goes live until "Save & publish".
   const SET_BODY = {
     grids: (g) => gallery(g.tiles || (g.tiles = []), { cols3: true }),
     rows: (r) => rowBody(r),
@@ -878,7 +878,7 @@
     const takeSnap = () => { snap = {}; Object.entries(LISTS()).forEach(([k2, a]) => (snap[k2] = a.slice())); };
     const ref = (list, i) => {
       const o = snap[list] && snap[list][i];
-      if (!o || LISTS()[list].indexOf(o) < 0) { toast("That one was changed or deleted — press “↻ Show my changes” first", "bad", 5000); return null; }
+      if (!o || LISTS()[list].indexOf(o) < 0) { toast("That one was just changed — try again in a second", "bad", 5000); return null; }
       return o;
     };
     const at = (list, o) => LISTS()[list].indexOf(o);
@@ -886,6 +886,12 @@
     const draft = () => ({ site: D.site, content: D.content, text: cleanText() });
     const post = (m) => { try { frame && frame.contentWindow && frame.contentWindow.postMessage(m, location.origin); } catch (_) {} };
     const show = () => { pending = false; paintPending(); post({ type: "mm-reload" }); };
+    // a deleted design leaves the preview at once (by its place in the preview as it was drawn)
+    const gone = (list, o) => { const i = snap[list] ? snap[list].indexOf(o) : -1; if (i >= 0) post({ type: "mm-remove", list, i }); };
+    // every change shows in the preview by itself a moment later — no button to press
+    let autoT = 0;
+    const typingThere = () => { try { const a = frame.contentDocument.activeElement; return !!(a && (a.isContentEditable || /^(INPUT|TEXTAREA)$/.test(a.tagName))); } catch (_) { return false; } };
+    const autoShow = () => { clearTimeout(autoT); autoT = setTimeout(() => { if (!pending || !frame || view !== "live") return; if (typingThere()) return autoShow(); show(); }, 900); };
     const paintPending = () => { const b = root && root.querySelector(".lv-show"); if (b) { b.classList.toggle("pending", pending); b.textContent = pending ? "↻ Show my changes" : "↻"; b.title = pending ? "Show the changes you made in the preview" : "Refresh the preview"; } };
     const fit = () => {
       if (!stage || !frame) return;
@@ -898,7 +904,7 @@
     const load = () => { pending = false; paintPending(); frame.src = `../index.html?edit=1&lang=${lng}&t=${Date.now()}`; };
     const seg = (opts, cur, on) => el("div", { class: "seg" }, opts.map(([k2, label]) => el("button", { type: "button", class: k2 === cur ? "on" : "", onclick: () => on(k2) }, label)));
     const makeBar = () => el("div", { class: "lv-bar" },
-      el("div", { class: "grow" }, el("b", {}, "Live preview"), el("span", {}, "Click the buttons on the site to edit · press “↻ Show my changes” to see them · nothing goes live until “Save & publish”")),
+      el("div", { class: "grow" }, el("b", {}, "Live preview"), el("span", {}, "Click the buttons on the site to edit · every change shows here right away · nothing goes live until “Save & publish”")),
       seg([["laptop", "💻 Laptop"], ["phone", "📱 Phone"]], device, (k2) => { device = k2; dev.className = `lv-dev ${device}`; root.replaceChild(makeBar(), root.firstChild); paintPending(); fit(); }),
       seg([["en", "EN"], ["ar", "عربي"]], lng, (k2) => { lng = k2; root.replaceChild(makeBar(), root.firstChild); load(); }),
       el("button", { class: "btn small lv-show", type: "button", title: "Refresh the preview", onclick: show }, "↻"));
@@ -929,13 +935,13 @@
     const delBtnFor = (list, o, what) => el("button", { class: "btn danger", type: "button", style: "margin-top:14px", onclick: async () => {
       const j = at(list, o); if (j < 0) return;
       if (!(await ask(`Delete this ${what}?`, { ok: "Delete", danger: true }))) return;
-      LISTS()[list].splice(j, 1); if (o.featured) reRank(featList()); markDirty(); close(); render();
+      gone(list, o); LISTS()[list].splice(j, 1); if (o.featured) reRank(featList()); markDirty(); close(); render();
     } }, `Delete ${what}`);
     const delNow = async (list, i, what) => {
       const o = ref(list, i); if (!o) return;
       if (!(await ask(`Delete this ${what}?`, { ok: "Delete", danger: true }))) return;
       const j = at(list, o); if (j < 0) return;
-      LISTS()[list].splice(j, 1); if (o.featured) reRank(featList()); markDirty(); render();
+      gone(list, o); LISTS()[list].splice(j, 1); if (o.featured) reRank(featList()); markDirty(); render();
     };
 
     // ---- what each button on the site does
@@ -948,7 +954,7 @@
       const pos = mine.length ? mine[mine.length - 1] + 1 : kind.length ? kind[0] : all.length;
       all.splice(pos, 0, ...paths.map((p) => ({ src: p, format: story ? "story" : "post", brand: brand || "" })));
       markDirty(); render();
-      toast(`${paths.length} added ✓ — press “↻ Show my changes” to see ${paths.length === 1 ? "it" : "them"}`, "ok", 5000);
+      toast(`${paths.length} added ✓`, "ok", 3000);
     };
     const openSetObj = (list, s) => open(list === "grids" ? "Grid" : list === "rows" ? "Row" : "Carousel", () => {
       if (at(list, s) < 0) return [note("This one was deleted.")];
@@ -1112,7 +1118,7 @@
     return {
       root: () => { if (!root) build(); return root; },
       refresh: () => drawPanel(),
-      changed: () => { pending = true; paintPending(); },
+      changed: () => { pending = true; paintPending(); autoShow(); },
       show,
       fit,
     };
