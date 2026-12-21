@@ -2979,3 +2979,12 @@ html::-webkit-scrollbar-track{background:#0a050f}
 @media (max-width:760px){.ab-pf{font-size:10px;letter-spacing:.26em}.ab-pf i{width:22px;margin-inline-end:8px}}
 [lang=ar] .ab-pf i{order:2;margin:0 0 0 12px;transform-origin:left;background:linear-gradient(270deg,rgba(168,85,247,.2),#c084fc)}
 body:has(.hero--about) #about > .sec-head{display:none}
+/* ===== v79 — Portfolio label in the top corner, Amman under the role, Mustafa in the brand gradient ===== */
+.hero--about .ab-head{grid-template-columns:1fr}
+.hero--about .ab-head > *,.hero--about .ab-head > .ab-loc,.hero--about .ab-head > .ab-pf{grid-column:1/-1}
+.hero--about .ab-hero-tx::before{display:none}
+.hero--about .ab-pf{margin-bottom:6px}
+.hero--about .ab-loc{margin-top:2px}
+.ab-name span:nth-child(2){background:linear-gradient(100deg,#9333ea 0%,#a855f7 35%,#c084fc 68%,#f3e8ff 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero--about .ab-role{transition-delay:.5s}
+.hero--about .ab-loc{transition-delay:.62s}
