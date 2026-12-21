@@ -2894,3 +2894,6 @@ html::-webkit-scrollbar-track{background:#0a050f}
   #about .about--nobadge .xp2:not(.edu) .xp2-list li,[lang=ar] #about .about--nobadge .xp2:not(.edu) .xp2-list li{padding:16px 18px;min-height:0;font-size:13.5px}
   #about .about--nobadge .xp2:not(.edu) .xp2-y{font-size:11px}
 }
+/* About text a little lower */
+@media (min-width:761px){.ab-hero-tx{padding-top:clamp(56px,8vw,120px)}}
+@media (max-width:760px){.ab-hero-tx{margin-top:-12%}}
