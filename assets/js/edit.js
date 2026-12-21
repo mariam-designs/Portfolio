@@ -388,9 +388,16 @@
     if (m.type === "mm-remove") {
       const A = { social: "si", grids: "gi", rows: "ri", carousels: "cxi", clients: "ci" }[m.list];
       if (A) document.querySelectorAll(`[data-${A}="${+m.i}"]`).forEach((el) => {
-        const g = el.closest(".so-client"), tile = el.closest(".cf-tile") || el;
-        tile.style.transition = "opacity .25s, transform .25s"; tile.style.opacity = "0"; tile.style.transform = "scale(.9)";
-        setTimeout(() => { tile.remove(); if (g && !g.querySelector("[data-si],[data-gi],[data-ri],[data-cxi]")) g.remove(); }, 250);
+        const tile = el.closest(".cf-tile") || el;
+        // its little edit buttons go at once (nothing left floating where it was)
+        FL.forEach(({ w }, host) => { if (tile === host || tile.contains(host)) { w.remove(); FL.delete(host); } });
+        tile.style.transition = "opacity .2s"; tile.style.opacity = "0"; tile.style.pointerEvents = "none";
+        setTimeout(() => {
+          let box = tile.parentElement; tile.remove();
+          // and any box it leaves empty (a grid column, a client's group)
+          const ITEMS = "[data-si],[data-gi],[data-ri],[data-cxi]";
+          for (const sel of [".so-gcol", ".so-client"]) { const b = box && box.closest(sel); if (b && !b.querySelector(ITEMS)) { b.querySelectorAll("*").forEach((k) => FL.has(k) && (FL.get(k).w.remove(), FL.delete(k))); b.remove(); } }
+        }, 200);
       });
     }
     if (m.type === "mm-reload") {

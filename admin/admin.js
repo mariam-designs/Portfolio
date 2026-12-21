@@ -991,13 +991,13 @@
     const delBtnFor = (list, o, what) => el("button", { class: "btn danger", type: "button", style: "margin-top:14px", onclick: async () => {
       const j = at(list, o); if (j < 0) return;
       if (!(await ask(`Delete this ${what}?`, { ok: "Delete", danger: true }))) return;
-      gone(list, o); LISTS()[list].splice(j, 1); if (o.featured) reRank(featList()); markDirty(); close(); render();
+      gone(list, o); LISTS()[list].splice(j, 1); if (o.featured) reRank(featList()); markDirty(); close(); render(); setTimeout(show, 260);
     } }, `Delete ${what}`);
     const delNow = async (list, i, what) => {
       const o = ref(list, i); if (!o) return;
       if (!(await ask(`Delete this ${what}?`, { ok: "Delete", danger: true }))) return;
       const j = at(list, o); if (j < 0) return;
-      gone(list, o); LISTS()[list].splice(j, 1); if (o.featured) reRank(featList()); markDirty(); render();
+      gone(list, o); LISTS()[list].splice(j, 1); if (o.featured) reRank(featList()); markDirty(); render(); setTimeout(show, 260);
     };
 
     // ---- what each button on the site does
