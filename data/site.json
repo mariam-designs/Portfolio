@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-21T17:40:24.589Z",
+  "updated": "2026-12-23T19:31:30.921Z",
   "site": {
     "name": {
       "en": "Mariam Mustafa",
@@ -146,7 +146,7 @@
         "name": "Figma"
       }
     ],
-    "aboutPhoto": "images/2026-12/da533089-ebcc-464b-a543-5a67d2eb47c4-j2img.jpg"
+    "aboutPhoto": "images/2026-12/da533089-ebcc-464b-a543-5a67d2eb47c4-j2i-wt0tb.jpg"
   },
   "content": {
     "heroCards": [
@@ -1660,6 +1660,20 @@
             "src": "images/2026-12/artboard-1-vlup7.webp"
           }
         ]
+      },
+      {
+        "brand": "Marshmello",
+        "tiles": [
+          {
+            "src": "images/2026-12/img-8140-e1r0j.webp"
+          },
+          {
+            "src": "images/2026-12/img-8141-malm6.webp"
+          },
+          {
+            "src": "images/2026-12/img-8139-le9dv.webp"
+          }
+        ]
       }
     ],
     "socialCarousels": [
@@ -1695,53 +1709,44 @@
       "posters": [
         {
           "name": "B Hungry",
-          "label": {
-            "en": "Drink the horizon",
-            "ar": "اشرب الأفق"
-          },
           "src": "images/2026-12/05-hskjm.webp"
         },
         {
           "name": "Wadi Water",
-          "label": {
-            "en": "Every dune remembers rain",
-            "ar": "كل كثيب يتذكر المطر"
-          },
           "src": "images/2026-12/04-hqb6g.webp"
         },
         {
           "name": "B Hungry",
-          "label": {
-            "en": "An oasis to go",
-            "ar": "واحة على الطريق"
-          },
           "src": "images/2026-12/poster-b-hungry-04-xuu2q.webp"
         }
       ],
       "more": [
         {
           "art": "hayl.cards",
-          "name": "Hayl Coffee",
-          "label": {
-            "en": "Business cards",
-            "ar": "بطاقات العمل"
-          }
+          "name": "Hayl Coffee"
         },
         {
           "art": "samra.pattern",
-          "name": "Samra Chocolate",
-          "label": {
-            "en": "Printed wrappers",
-            "ar": "أغلفة مطبوعة"
-          }
+          "name": "Samra Chocolate"
         }
-      ]
+      ],
+      "menus": [],
+      "packaging": []
     },
     "campaigns": [
       {
-        "name": { "en": "World Cup — Al Nashama Box by Hamada", "ar": "كأس العالم — بوكس النشامى من حمادة" },
-        "slogan": { "en": "“Al Nashama Box — enough for everyone”", "ar": "«بوكس النشامى — بكفي الكل»" },
-        "client": { "en": "Hamada", "ar": "حمادة" },
+        "name": {
+          "en": "World Cup — Al Nashama Box by Hamada",
+          "ar": "كأس العالم — بوكس النشامى من حمادة"
+        },
+        "slogan": {
+          "en": "“Al Nashama Box — enough for everyone”",
+          "ar": "«بوكس النشامى — بكفي الكل»"
+        },
+        "client": {
+          "en": "Hamada",
+          "ar": "حمادة"
+        },
         "year": 2026,
         "idea": {
           "en": "A Hamada campaign inspired by the World Cup mood and the spirit of Jordanian fans, built around the Al Nashama Box. Packaging, social media, content and outdoor ads share one warm, energetic visual identity.",
@@ -1751,82 +1756,186 @@
           "en": "Packaging & dieline · Billboards · Street screens · Social media posts · Stories · Photoshoot",
           "ar": "التغليف والداي كت · اللوحات الإعلانية · شاشات الشوارع · بوستات السوشيال ميديا · الستوريز · جلسة تصوير"
         },
-        "main": { "src": "images/2026-12/hamada/hero-boxes-ball.jpg" },
+        "main": {
+          "src": "images/2026-12/hamada/hero-boxes-ball.jpg"
+        },
         "mainFit": true,
-        "cover": { "src": "images/2026-12/hamada/shoot-fans.jpg" },
+        "cover": {
+          "src": "images/2026-12/hamada/shoot-fans.jpg"
+        },
         "front": [
-          { "src": "images/2026-12/hamada/box-closed.jpg", "ar": "4/3" },
-          { "src": "images/2026-12/hamada/billboard-street-1.jpg", "ar": "4/3" },
-          { "src": "images/2026-12/hamada/ad-box-price.jpg", "ar": "4/3" }
+          {
+            "src": "images/2026-12/hamada/box-closed.jpg",
+            "ar": "4/3"
+          },
+          {
+            "src": "images/2026-12/hamada/billboard-street-1.jpg",
+            "ar": "4/3"
+          },
+          {
+            "src": "images/2026-12/hamada/ad-box-price.jpg",
+            "ar": "4/3"
+          }
         ],
         "more": [
-          { "src": "images/2026-12/hamada/shoot-open-box.jpg" },
-          { "src": "images/2026-12/hamada/shoot-box-stack.jpg" }
+          {
+            "src": "images/2026-12/hamada/shoot-open-box.jpg"
+          },
+          {
+            "src": "images/2026-12/hamada/shoot-box-stack.jpg"
+          }
         ],
         "logo": "images/2026-12/hamada/hamada-logo.png",
         "sloganImg": "images/2026-12/hamada/slogan.png",
         "sections": [
           {
-            "t": { "en": "Packaging — the Al Nashama Box", "ar": "التغليف — بوكس النشامى" },
-            "k": "pack", "ar": "5/4",
+            "t": {
+              "en": "Packaging — the Al Nashama Box",
+              "ar": "التغليف — بوكس النشامى"
+            },
+            "k": "pack",
+            "ar": "5/4",
             "items": [
-              { "src": "images/2026-12/hamada/box-stack.jpg" },
-              { "src": "images/2026-12/hamada/box-closed.jpg" },
-              { "src": "images/2026-12/hamada/box-dieline.jpg", "w": "dieline", "ar": "1215/1600" },
-              { "src": "images/2026-12/hamada/box-open-top.jpg" },
-              { "src": "images/2026-12/hamada/box-open-side.jpg" }
+              {
+                "src": "images/2026-12/hamada/box-stack.jpg"
+              },
+              {
+                "src": "images/2026-12/hamada/box-closed.jpg"
+              },
+              {
+                "src": "images/2026-12/hamada/box-dieline.jpg",
+                "w": "dieline",
+                "ar": "1215/1600"
+              },
+              {
+                "src": "images/2026-12/hamada/box-open-top.jpg"
+              },
+              {
+                "src": "images/2026-12/hamada/box-open-side.jpg"
+              }
             ]
           },
           {
-            "t": { "en": "Billboards & street screens", "ar": "اللوحات الإعلانية وشاشات الشوارع" },
-            "k": "outdoor", "ar": "4/3",
+            "t": {
+              "en": "Billboards & street screens",
+              "ar": "اللوحات الإعلانية وشاشات الشوارع"
+            },
+            "k": "outdoor",
+            "ar": "4/3",
             "items": [
-              { "src": "images/2026-12/hamada/billboard-street-1.jpg", "w": "big" },
-              { "src": "images/2026-12/hamada/billboard-street-2.jpg" },
-              { "src": "images/2026-12/hamada/billboard-1.jpg" },
-              { "src": "images/2026-12/hamada/screen-street.jpg", "w": "tall", "ar": "9/16" }
+              {
+                "src": "images/2026-12/hamada/billboard-street-1.jpg",
+                "w": "big"
+              },
+              {
+                "src": "images/2026-12/hamada/billboard-street-2.jpg"
+              },
+              {
+                "src": "images/2026-12/hamada/billboard-1.jpg"
+              },
+              {
+                "src": "images/2026-12/hamada/screen-street.jpg",
+                "w": "tall",
+                "ar": "9/16"
+              }
             ]
           },
           {
-            "t": { "en": "Social media posts", "ar": "بوستات السوشيال ميديا" },
-            "k": "posts", "ar": "4/5",
+            "t": {
+              "en": "Social media posts",
+              "ar": "بوستات السوشيال ميديا"
+            },
+            "k": "posts",
+            "ar": "4/5",
             "items": [
-              { "src": "images/2026-12/hamada/post-box-price.jpg" },
-              { "src": "images/2026-12/hamada/post-open-24h.jpg" },
-              { "src": "images/2026-12/hamada/post-favourite-team.jpg" },
-              { "src": "images/2026-12/hamada/post-guess-goals.jpg" },
-              { "src": "images/2026-12/hamada/post-cheer-24h.jpg" },
-              { "src": "images/2026-12/hamada/post-predict-match.jpg" }
+              {
+                "src": "images/2026-12/hamada/post-box-price.jpg"
+              },
+              {
+                "src": "images/2026-12/hamada/post-open-24h.jpg"
+              },
+              {
+                "src": "images/2026-12/hamada/post-favourite-team.jpg"
+              },
+              {
+                "src": "images/2026-12/hamada/post-guess-goals.jpg"
+              },
+              {
+                "src": "images/2026-12/hamada/post-cheer-24h.jpg"
+              },
+              {
+                "src": "images/2026-12/hamada/post-predict-match.jpg"
+              }
             ]
           },
           {
-            "t": { "en": "Feed ads", "ar": "إعلانات الفيد" },
-            "k": "ads", "ar": "4/3",
+            "t": {
+              "en": "Feed ads",
+              "ar": "إعلانات الفيد"
+            },
+            "k": "ads",
+            "ar": "4/3",
             "items": [
-              { "src": "images/2026-12/hamada/ad-fans.jpg" },
-              { "src": "images/2026-12/hamada/ad-box-price.jpg" },
-              { "src": "images/2026-12/hamada/ad-cheer-box.jpg" },
-              { "src": "images/2026-12/hamada/ad-win.jpg" }
+              {
+                "src": "images/2026-12/hamada/ad-fans.jpg"
+              },
+              {
+                "src": "images/2026-12/hamada/ad-box-price.jpg"
+              },
+              {
+                "src": "images/2026-12/hamada/ad-cheer-box.jpg"
+              },
+              {
+                "src": "images/2026-12/hamada/ad-win.jpg"
+              }
             ]
           },
           {
-            "t": { "en": "Stories", "ar": "الستوريز" },
-            "k": "stories", "ar": "9/16",
+            "t": {
+              "en": "Stories",
+              "ar": "الستوريز"
+            },
+            "k": "stories",
+            "ar": "9/16",
             "items": [
-              { "src": "images/2026-12/hamada/story-phone.jpg", "w": "fit", "ar": "2/3" },
-              { "src": "images/2026-12/hamada/story-1.jpg" },
-              { "src": "images/2026-12/hamada/story-price.jpg" }
+              {
+                "src": "images/2026-12/hamada/story-phone.jpg",
+                "w": "fit",
+                "ar": "2/3"
+              },
+              {
+                "src": "images/2026-12/hamada/story-1.jpg"
+              },
+              {
+                "src": "images/2026-12/hamada/story-price.jpg"
+              }
             ]
           },
           {
-            "t": { "en": "Photoshoot", "ar": "جلسة التصوير" },
-            "k": "shoot", "ar": "4/5",
+            "t": {
+              "en": "Photoshoot",
+              "ar": "جلسة التصوير"
+            },
+            "k": "shoot",
+            "ar": "4/5",
             "items": [
-              { "src": "images/2026-12/hamada/shoot-fans.jpg", "w": "wide", "ar": "3/2" },
-              { "src": "images/2026-12/hamada/shoot-food.jpg" },
-              { "src": "images/2026-12/hamada/shoot-ball.jpg" },
-              { "src": "images/2026-12/hamada/shoot-fan-box.jpg" },
-              { "src": "images/2026-12/hamada/shoot-open-box.jpg" }
+              {
+                "src": "images/2026-12/hamada/shoot-fans.jpg",
+                "w": "wide",
+                "ar": "3/2"
+              },
+              {
+                "src": "images/2026-12/hamada/shoot-food.jpg"
+              },
+              {
+                "src": "images/2026-12/hamada/shoot-ball.jpg"
+              },
+              {
+                "src": "images/2026-12/hamada/shoot-fan-box.jpg"
+              },
+              {
+                "src": "images/2026-12/hamada/shoot-open-box.jpg"
+              }
             ]
           }
         ]
@@ -1882,7 +1991,8 @@
         ]
       }
     ],
-    "socialLogos": {}
+    "socialLogos": {},
+    "socialMarks": {}
   },
   "text": {
     "en": {
