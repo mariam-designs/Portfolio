@@ -591,8 +591,8 @@
       </footer>` : ""}
     </article>`;
   };
-  $("[data-branding]").innerHTML = `<div class="teasers">${brands.slice(0, 3).map((b, i) => teaserCard(b, i, t("brand.kind"), t("brand.view"), brandMeta(b))).join("")}</div>
-    ${brands.length > 3 ? `<div class="so-more" data-reveal><button class="so-all-btn" type="button" data-all-brands><span class="so-all-ic">${ICON.grid}</span><span>${t("brand.all")}</span><b>${pad2(brands.length)}</b><i>${ICON.arrow}</i></button></div>` : ""}`;
+  $("[data-branding]").innerHTML = `<div class="teasers${brands.length > 3 ? " is-4" : ""}">${brands.slice(0, 4).map((b, i) => teaserCard(b, i, t("brand.kind"), t("brand.view"), brandMeta(b))).join("")}</div>
+    ${brands.length > 4 ? `<div class="so-more" data-reveal><button class="so-all-btn" type="button" data-all-brands><span class="so-all-ic">${ICON.grid}</span><span>${t("brand.all")}</span><b>${pad2(brands.length)}</b><i>${ICON.arrow}</i></button></div>` : ""}`;
   // a brand page in its own style (assets/js/worlds.js)
   const W = window.MMWorlds;
   const isWorld = (b) => b.layout === "world" && W && W[b.world];

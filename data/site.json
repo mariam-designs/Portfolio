@@ -762,6 +762,53 @@
         "cover": { "src": "images/2026-12/denthouse/cover2.webp", "alt": { "en": "DentHouse — brand cover", "ar": "غلاف براند DentHouse" } }
       },
       {
+        "id": "mamacare",
+        "layout": "world",
+        "world": "mamacare",
+        "name": "Mamacare",
+        "nameAr": "Mamacare",
+        "industry": { "en": "Mother & baby essentials", "ar": "مستلزمات الأم والطفل" },
+        "accent": "#F6B4C1",
+        "intro": {
+          "en": "MamaCare was born from a simple yet powerful inspiration: the moment we began building our own family. What started as a personal effort to support my wife soon grew into a deeper mission, to simplify and elevate the parenting journey for families everywhere.",
+          "ar": "وُلدت MamaCare من إلهام بسيط وقوي: اللحظة التي بدأنا فيها ببناء عائلتنا. ما بدأ كجهد شخصي لدعم زوجتي كبر وصار رسالة أعمق، أن نبسّط رحلة الأمومة والأبوة ونرتقي بها للعائلات في كل مكان."
+        },
+        "mission": {
+          "en": "At MamaCare, we aim to empower and support families through a trusted, medically grounded, curated platform for high-quality, parent-approved essentials, simplifying every stage of the parenting journey with care, convenience, and compassion.",
+          "ar": "نهدف في MamaCare إلى تمكين العائلات ودعمها من خلال منصة موثوقة مبنية على أساس طبي، تختار مستلزمات عالية الجودة ومجرّبة من الأهل، وتبسّط كل مرحلة من رحلة التربية بعناية وسهولة ومحبة."
+        },
+        "vision": {
+          "en": "We imagine a world where every family, no matter where they are in their journey, feels equipped, empowered, and embraced. We envision MamaCare as the Middle East’s most trusted digital destination for modern parenting, where support is seamless, product quality is guaranteed, and every interaction strengthens our community.",
+          "ar": "نتخيّل عالماً تشعر فيه كل عائلة، أينما كانت في رحلتها، بأنها مستعدة وقوية ومحتضَنة. ونرى MamaCare الوجهة الرقمية الأكثر ثقة في الشرق الأوسط للتربية الحديثة، حيث الدعم سلس، وجودة المنتجات مضمونة، وكل تواصل يقوّي مجتمعنا."
+        },
+        "meaning": {
+          "en": "The logo is inspired by the embrace between a mother and her child. The smaller curve represents the child, while the larger one symbolizes the mother, reflecting the bond of love, care, and protection.",
+          "ar": "اللوجو مستوحى من حضن الأم لطفلها. القوس الصغير هو الطفل، والقوس الكبير هو الأم، ليعكسا رابط الحب والعناية والحماية بينهما."
+        },
+        "palette": [
+          { "name": { "en": "Mint", "ar": "نعناعي" }, "hex": "#69C2BF" },
+          { "name": { "en": "Pink", "ar": "زهري" }, "hex": "#F6B4C1" },
+          { "name": { "en": "Off-white", "ar": "أوف وايت" }, "hex": "#F7F7F7" },
+          { "name": { "en": "Beige", "ar": "بيج" }, "hex": "#E0CEC7" }
+        ],
+        "fonts": [
+          { "family": "Cheese Matcha", "role": { "en": "English headings", "ar": "العناوين الإنجليزية" } },
+          { "family": "Palestine", "role": { "en": "Arabic headings", "ar": "العناوين العربية" } },
+          { "family": "Montserrat", "role": { "en": "English text", "ar": "النصوص الإنجليزية" } },
+          { "family": "Tajawal", "role": { "en": "Arabic text", "ar": "النصوص العربية" } }
+        ],
+        "applications": [
+          { "k": "tags", "src": "images/2026-12/mamacare/tags.webp", "label": { "en": "Product tags", "ar": "بطاقات المنتجات" } },
+          { "k": "bag", "src": "images/2026-12/mamacare/bag.webp", "label": { "en": "Shopping bag", "ar": "كيس التسوق" } },
+          { "k": "phone", "src": "images/2026-12/mamacare/phone.webp", "label": { "en": "App icon", "ar": "أيقونة التطبيق" } },
+          { "k": "boxes", "src": "images/2026-12/mamacare/boxes.webp", "label": { "en": "Gift boxes", "ar": "علب الهدايا" } },
+          { "k": "cards", "src": "images/2026-12/mamacare/cards.webp", "label": { "en": "Business cards", "ar": "بطاقات العمل" } },
+          { "k": "flat", "src": "images/2026-12/mamacare/cards-flat.webp", "label": { "en": "Business cards", "ar": "بطاقات العمل" } }
+        ],
+        "teaser": { "src": "images/2026-12/mamacare/teaser.webp", "alt": { "en": "Mamacare — brand cover", "ar": "غلاف براند Mamacare" } },
+        "cover": { "src": "images/2026-12/mamacare/cover.webp", "alt": { "en": "Mamacare — brand cover", "ar": "غلاف براند Mamacare" } }
+      },
+      {
         "id": "أول بيت",
         "sample": true,
         "name": "Hayl Coffee Roasters",

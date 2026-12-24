@@ -1,6 +1,6 @@
 /* =====================================================================
    BRAND WORLDS — a brand page designed in the brand's own style
-   (branding item with  layout:"world"  and  world:"trip" | "denthouse")
+   (branding item with  layout:"world"  and  world:"trip" | "denthouse" | "mamacare")
    The texts, colours and mockups come from data/site.json;
    the line art (logo outlines, sketches, lettering) from assets/worlds/art.json,
    which is only downloaded when one of these brands is opened.
@@ -213,6 +213,126 @@
     </article>`;
   };
 
+  /* ============================ MAMACARE ============================ */
+  // everything is made of one line: the "m" that is a mother hugging her child — and it has eyes
+  const MM = "M369.18 319.49C369.18 319.49 366.2 294.44 378.94 283.39C390.9 273.03 414.32 277.21 420.72 298.3C421.78 301.79 421.49 305.57 419.79 308.79C418.63 311 417.5 312.16 414.61 313.12C409.52 314.82 403.73 309.67 402.72 304.63C401.87 300.38 402.31 295.08 403.57 291.89C406.53 284.42 414.58 272.07 431.87 266.83C444.68 262.96 458.67 268.16 465.23 279.82C469.79 287.92 472.94 300.37 471.92 319.49";
+  const MCUT = MM.indexOf("C409.52");
+  const mLine = (at, w) => `<path class="mc-pen" pathLength="1" d="${MM}" ${at} stroke-width="${w}"/>`;
+  const heart = `<svg class="mc-heart" viewBox="190 188 116 158" aria-hidden="true"><path d="M204 196C210 189 217 193 220 202C228 222 238 243 246 260C256 270 265 248 271 222C274 209 281 208 284 210C291 203 299 202 302 214C303 240 296 262 290 282C286 305 282 325 274 341C262 343 250 340 240 334C232 312 218 284 207 262C200 245 192 215 204 196Z"/></svg>`;
+  const nest = (key, x, y, h, ar_) => { const s = h / ar_[1]; return `<svg class="w-art w-letters mc-let" data-art="mama.text.${key}" x="${(x - s).toFixed(2)}" y="${(y - s).toFixed(2)}" width="${((ar_[0] + 2) * s).toFixed(2)}" height="${((ar_[1] + 2) * s).toFixed(2)}"></svg>`; };
+  // the two logos, placed exactly as in the guideline
+  const mcLogo = (cls, w = "mpen") => `<svg class="mc-logo ${cls}" data-w="${w}" viewBox="50 146 205 32" role="img" aria-label="Mamacare">${mLine('transform="translate(-113.74 29.48) scale(.4551)"', 8.79)}${nest("word", 104.48, 155.05, 19.9, [410.9, 55.2])}</svg>`;
+  const mcLogo2 = (cls, w = "mpen") => `<svg class="mc-logo ${cls}" data-w="${w}" viewBox="98 302 127 56" role="img" aria-label="Mamacare">${mLine('transform="translate(6.76 201.35) scale(.40724)"', 9.82)}${nest("sec1", 100.29, 304.8, 27.62, [138.9, 73])}${nest("sec2", 202.67, 312.46, 19.9, [53, 52.9])}${nest("sec3", 146, 334.75, 20.86, [206.2, 55.2])}</svg>`;
+  const worm = (cls) => `<svg class="mc-worm ${cls}" viewBox="140 168 470 252" aria-hidden="true"><g class="bod"><path d="M582.44 426.09C582.63 349.3 574.46 295.89 556.16 263.4C529.84 216.65 473.73 195.78 422.39 211.34C353.04 232.35 320.75 281.86 308.9 311.81C303.83 324.62 302.09 345.87 305.49 362.89C309.54 383.11 332.74 403.76 353.17 396.95C364.74 393.09 369.28 388.45 373.95 379.58C380.75 366.67 381.91 351.5 377.67 337.54C351.98 252.96 249.5 227.97 210.13 277.75C168.03 330.98 168.03 419.3 168.03 419.3L168.03 520M582.44 426L582.44 520"/>
+      ${[[423, 211.5], [496.5, 213.5]].map(([x, y]) => `<g class="eye" style="transform-origin:${x}px ${y}px"><circle class="wh" cx="${x}" cy="${y}" r="19.6"/><circle class="pu" cx="${x}" cy="${y}" r="10.8"/><circle class="gl" cx="${x + 3.6}" cy="${y - 4}" r="2.6"/></g>`).join("")}</g></svg>`;
+
+  const mamacare = (b, h) => {
+    const T = (key, label = "", cls = "") => A(`mama.text.${key}`, cls, label);
+    const H = (key, en, a, cls = "") => `<h3 class="mc-h ${cls}" data-w="hop">${T(`${L("en", "ar")}_${key}`, L(en, a), "w-letters")}</h3>`;
+    const curl = (cls) => `<svg class="mc-curl ${cls}" viewBox="360 258 118 66" aria-hidden="true"><path d="${MM}"/></svg>`;
+    const apps = (b.applications || []).filter((a) => a && a.src), known = ["tags", "bag", "phone", "boxes", "cards", "flat"];
+    const shot = (k, w) => { const a = apps.find((x) => x.k === k); return a ? `<figure class="mc-s s-${k}" data-w="${w}">${h.media(a, { cls: "bc-img" })}</figure>` : ""; };
+    const story = tv(b.intro) || "";
+    const note = (k, en, a, txt) => (txt ? `<article class="mc-note n-${k}" data-w="note"><span class="tape" aria-hidden="true"></span><div><h4>${T(`${L("en", "ar")}_${k}`, L(en, a))}</h4><p>${esc(txt)}</p></div></article>` : "");
+    // the checkerboard: a heart on colour, then the "m" on white — six tiles that repeat, shifted by three on every second row
+    const pal = ["var(--pink)", "var(--sand)", "var(--mint)"];
+    const tiles = Array.from({ length: 7 * 12 }, (_, i) => { const r = Math.floor(i / 12), c = i % 12, k = (c + (r % 2) * 3) % 6, col = pal[k >> 1]; return k % 2 ? `<i class="m" style="--c:${col};--i:${r + c}"><svg viewBox="360 258 118 66"><path d="${MM}"/></svg></i>` : `<i class="q" style="--c:${col};--i:${r + c}">${heart}</i>`; }).join("");
+    const gh = [243, 248, 254, 296], gv = [93, 101, 188, 195, 238, 243, 503];
+    const rain = `<div class="mc-rain" aria-hidden="true">${Array.from({ length: 16 }, (_, i) => `<i style="--x:${(i * 41 + 7) % 100}%;--d:${-(i * 1.9) % 15}s;--t:${11 + (i % 5) * 1.7}s;--s:${14 + (i % 4) * 7}px;--c:${["var(--pink)", "#fff", "var(--sand)"][i % 3]}">${heart}</i>`).join("")}</div>`;
+    const font = (cls, big, name, role, abc) => `<article class="${cls}" data-w="card"><div class="big">${big}</div><h5 dir="ltr">${name}</h5><p>${role}</p><div class="abc">${abc}</div></article>`;
+    return `
+    <article class="sh w w-mama" data-world="mamacare">
+      <header class="mc-hero">
+        ${mcLogo("is-hero")}
+        ${worm("is-hero")}
+        <h2 class="w-vh" id="sheet-t">${esc(b.name)}</h2>
+      </header>
+
+      <section class="mc-about">
+        ${curl("k1")}
+        ${H("about", "About us", "من نحن", "is-mid")}
+        <p class="mc-intro" data-w="words">${words(story)}</p>
+        <div class="mc-notes">${note("mission", "Our Mission", "مهمتنا", tv(b.mission))}${note("vision", "Our Vision", "رؤيتنا", tv(b.vision))}</div>
+      </section>
+
+      <section class="mc-mean">
+        ${H("mean", "Meaning", "المعنى")}
+        <div class="mc-hug">
+          <figure class="mc-photo" data-w="hug"><span class="tape" aria-hidden="true"></span>
+            <svg viewBox="65.58 203 188.18 131.05" role="img" aria-label="${L("The logo line drawn over a mother hugging her baby", "خط اللوجو مرسوم فوق أم حاضنة طفلها")}"><defs><clipPath id="mcph"><rect x="65.58" y="208.5" width="188.18" height="125.44" rx="15"/></clipPath></defs><image href="${D}mamacare/hug.webp" x="65.58" y="208.5" width="188.18" height="125.44" clip-path="url(#mcph)"/>${mLine('transform="translate(-311.5 -98.47) scale(1.1307)"', 5.6)}</svg></figure>
+          <div class="mc-why">
+            <svg class="mc-two" data-w="two" viewBox="352 246 138 80" role="img" aria-label="${L("The small curve is the child, the large one is the mother", "القوس الصغير هو الطفل والكبير هو الأم")}">
+              <path class="mc-pen ch" pathLength="1" d="${MM.slice(0, MCUT)}" stroke-width="7"/><path class="mc-pen mo" pathLength="1" d="M414.61 313.12${MM.slice(MCUT)}" stroke-width="7"/></svg>
+            <div class="mc-who" dir="ltr"><span>${T(`${L("en", "ar")}_child`, L("Child", "الطفل"))}</span><span>${T(`${L("en", "ar")}_mother`, L("Mother", "الأم"))}</span></div>
+            <p data-w="up">${esc(tv(b.meaning) || "")}</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="mc-make">
+        ${H("logo", "From sketch to logo", "من السكتش للوجو")}
+        <div class="mc-tiles" data-w="tiles2">
+          <figure class="a">${A("mama.skM", "w-draw")}</figure>
+          <figure class="b">${A("mama.skW", "w-draw")}</figure>
+          <figure class="c">${mcLogo("", "mpen")}</figure>
+          <figure class="d">${mcLogo2("is-white", "mpen")}</figure>
+        </div>
+      </section>
+
+      <section class="mc-grid">
+        <div class="mc-board">
+          ${H("grid", "Logo construction", "بناء اللوجو")}
+          <svg class="mc-con" data-w="mpen" viewBox="44 186 516 168" role="img" aria-label="${L("Mamacare logo on its construction grid", "لوجو Mamacare على شبكة البناء")}">
+            ${gh.map((y, i) => `<line class="cn-h" x1="44" x2="558" y1="${y}" y2="${y}" style="--i:${i}"/>`).join("")}${gv.map((x, i) => `<line class="cn-v" x1="${x}" x2="${x}" y1="189" y2="350" style="--i:${i + 3}"/>`).join("")}
+            ${mLine('transform="translate(-240.74 2.46) scale(.9152)"', 6.556)}${nest("word", 198, 254.7, 41.1, [410.9, 55.2])}
+          </svg>
+        </div>
+      </section>
+
+      <section class="mc-colour">
+        ${curl("k2")}
+        ${H("colour", "Color palette", "لوحة الألوان", "is-mid")}
+        <div class="mc-pola" data-w="pola">${(b.palette || []).map((p, i) => swatchBtn(p, i, "mc-card", `<i aria-hidden="true"></i><b>${esc(tv(p.name))}</b><span dir="ltr">${esc(p.hex)}</span><small dir="ltr">RGB ${rgb(p.hex)}</small>`)).join("")}</div>
+      </section>
+
+      <section class="mc-type">
+        ${H("type", "Typography", "الخطوط")}
+        <div class="mc-fonts" dir="ltr">
+          ${font("f-a", T("c_big", "Aa"), "Cheese Matcha", L("English headings", "العناوين الإنجليزية"), T("c_abc") + T("c_abc2") + T("c_low") + T("c_low2"))}
+          ${font("f-b", T("p_big", "أب"), "Palestine", L("Arabic headings", "العناوين العربية"), T("p_abc") + T("p_abc2"))}
+          ${font("f-c", T("m_big", "Aa"), "Montserrat", L("English text, website & app", "النصوص الإنجليزية، للموقع والتطبيق"), T("m_abc") + T("m_low"))}
+          ${font("f-d", `<span class="taj" aria-hidden="true">أب</span>`, "Tajawal", L("Arabic text, website & app", "النصوص العربية، للموقع والتطبيق"), `<p dir="rtl">أ ب ت ث ج ح خ د ذ ر ز س ش ص ض<br>ط ظ ع غ ف ق ك ل م ن هـ و ي</p>`)}
+        </div>
+      </section>
+
+      <section class="mc-pat">
+        ${H("pattern", "The pattern", "النقشة")}
+        <div class="mc-check" data-w="check" aria-hidden="true">${tiles}</div>
+      </section>
+
+      <section class="mc-mock">
+        ${H("mock", "In real life", "على أرض الواقع")}
+        <div class="mc-shots">
+          ${shot("tags", "hang")}${shot("bag", "bag")}${shot("phone", "card")}${shot("boxes", "slide")}${shot("cards", "slide2")}${shot("flat", "card")}
+          ${apps.filter((a) => !known.includes(a.k)).map((a) => `<figure class="mc-s s-phone" data-w="card">${h.media(a, { cls: "bc-img" })}</figure>`).join("")}
+        </div>
+      </section>
+
+      <footer class="mc-end">
+        ${rain}
+        ${mcLogo2("is-white is-end")}
+        <div class="mc-thanks" data-w="up">${T("en_thanks", "Thank you for choosing Mamacare")}</div>
+        ${worm("is-end")}
+      </footer>
+    </article>`;
+  };
+  // the eyes follow the pointer; without one they look around on their own (CSS)
+  const mamaEyes = (root) => {
+    const ws = [...root.querySelectorAll(".mc-worm")]; if (!ws.length || !matchMedia("(hover:hover)").matches) return;
+    let raf = 0, e;
+    root.addEventListener("pointermove", (ev) => { e = ev; raf = raf || requestAnimationFrame(() => { raf = 0; ws.forEach((w) => { const r = w.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) return; const dx = e.clientX - (r.left + r.width * 0.68), dy = e.clientY - (r.top + r.height * 0.18), d = Math.hypot(dx, dy) || 1, k = Math.min(1, d / 160) * 8; w.classList.add("sees"); w.style.setProperty("--ex", `${(dx / d * k).toFixed(1)}px`); w.style.setProperty("--ey", `${(dy / d * k).toFixed(1)}px`); }); }); });
+  };
+
   /* ============================== shared ============================== */
   let art = null;
   const load = () => (art || (art = fetch("assets/worlds/art.json").then((r) => r.json()).catch(() => { art = null; return null; })));
@@ -241,6 +361,7 @@
     const data = await load();
     if (!root.isConnected) return;
     if (data) fill(root, data);
+    if (!reduce) mamaEyes(root);
     const els = [...root.querySelectorAll("[data-w]")];
     requestAnimationFrame(() => {
       root.classList.add("ready");
@@ -253,5 +374,5 @@
       navigator.clipboard.writeText(s.dataset.hex).then(() => { s.classList.add("copied"); s.dataset.msg = L("Copied", "انتسخ"); setTimeout(() => s.classList.remove("copied"), 1300); }).catch(() => {});
     });
   };
-  window.MMWorlds = { trip, denthouse, mount };
+  window.MMWorlds = { trip, denthouse, mamacare, mount };
 })();
