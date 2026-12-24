@@ -710,8 +710,8 @@
           { "k": "apron", "src": "images/2026-12/trip/apron2.webp", "label": { "en": "Staff apron", "ar": "مريلة الموظفين" } },
           { "k": "cups", "src": "images/2026-12/trip/cups.webp", "label": { "en": "Paper cups", "ar": "الكاسات الورقية" } }
         ],
-        "teaser": { "src": "images/2026-12/trip/teaser3.webp", "alt": { "en": "TRIP — brand cover", "ar": "غلاف براند TRIP" } },
-        "cover": { "src": "images/2026-12/trip/cover3.webp", "alt": { "en": "TRIP — brand cover", "ar": "غلاف براند TRIP" } }
+        "teaser": { "src": "images/2026-12/trip/teaser5.webp", "alt": { "en": "TRIP — brand cover", "ar": "غلاف براند TRIP" } },
+        "cover": { "src": "images/2026-12/trip/cover4.webp", "alt": { "en": "TRIP — brand cover", "ar": "غلاف براند TRIP" } }
       },
       {
         "id": "denthouse",
