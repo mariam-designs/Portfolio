@@ -10,7 +10,7 @@
    draft sent by the dashboard instead, and loads the edit buttons.
    ===================================================================== */
 (() => {
-  const V = "20261224i";
+  const V = "20261224j";
   const EDIT = /[?&]edit=1/.test(location.search) && window.parent !== window;
   if (EDIT) window.__MM_EDIT = true;     // main.js tags the texts so they can be edited in place
   let started = false;

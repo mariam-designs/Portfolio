@@ -204,6 +204,8 @@
   // everything is made of one line: the "m" that is a mother hugging her child — and it has eyes
   const MM = "M369.18 319.49C369.18 319.49 366.2 294.44 378.94 283.39C390.9 273.03 414.32 277.21 420.72 298.3C421.78 301.79 421.49 305.57 419.79 308.79C418.63 311 417.5 312.16 414.61 313.12C409.52 314.82 403.73 309.67 402.72 304.63C401.87 300.38 402.31 295.08 403.57 291.89C406.53 284.42 414.58 272.07 431.87 266.83C444.68 262.96 458.67 268.16 465.23 279.82C469.79 287.92 472.94 300.37 471.92 319.49";
   const WORM = "M168.03 640L168.03 419.3C168.03 419.3 168.03 330.98 210.13 277.75C249.5 227.97 351.98 252.96 377.67 337.54C381.91 351.5 380.75 366.67 373.95 379.58C369.28 388.45 364.74 393.09 353.17 396.95C332.74 403.76 309.54 383.11 305.49 362.89C302.09 345.87 303.83 324.62 308.9 311.81C320.75 281.86 353.04 232.35 422.39 211.34C473.73 195.78 529.84 216.65 556.16 263.4C574.46 295.89 582.63 349.3 582.44 426.09L582.44 640";
+  // the logo's own m, scaled up as it is: same height, same width, same line
+  const LOGO_M = WORM.replace("M168.03 640L168.03 419.3", "M168.03 426.09L168.03 419.3").replace("L582.44 640", "");
   const mLine = (at, w) => `<path class="mc-pen" pathLength="1" d="${MM}" ${at} stroke-width="${w}"/>`;
   const heart = `<svg class="mc-heart" viewBox="190 188 116 158" aria-hidden="true"><path d="M204 196C210 189 217 193 220 202C228 222 238 243 246 260C256 270 265 248 271 222C274 209 281 208 284 210C291 203 299 202 302 214C303 240 296 262 290 282C286 305 282 325 274 341C262 343 250 340 240 334C232 312 218 284 207 262C200 245 192 215 204 196Z"/></svg>`;
   const nest = (key, x, y, h, ar_) => { const s = h / ar_[1]; return `<svg class="w-art w-letters mc-let" data-art="mama.text.${key}" x="${(x - s).toFixed(2)}" y="${(y - s).toFixed(2)}" width="${((ar_[0] + 2) * s).toFixed(2)}" height="${((ar_[1] + 2) * s).toFixed(2)}"></svg>`; };
@@ -211,11 +213,11 @@
   const mcLogo = (cls, w = "mpen") => `<svg class="mc-logo ${cls}" data-w="${w}" viewBox="50 146 205 32" role="img" aria-label="Mamacare">${mLine('transform="translate(-113.74 29.48) scale(.4551)"', 8.79)}${nest("word", 104.48, 155.05, 19.9, [410.9, 55.2])}</svg>`;
   const mcLogo2 = (cls, w = "mpen") => `<svg class="mc-logo ${cls}" data-w="${w}" viewBox="98 302 127 56" role="img" aria-label="Mamacare">${mLine('transform="translate(6.76 201.35) scale(.40724)"', 9.82)}${nest("sec1", 100.29, 304.8, 27.62, [138.9, 73])}${nest("sec2", 202.67, 312.46, 19.9, [53, 52.9])}${nest("sec3", 146, 334.75, 20.86, [206.2, 55.2])}</svg>`;
   // the friend: its line is drawn, then the eyes pop open
-  const worm = (cls) => `<svg class="mc-worm ${cls}" data-w="worm" viewBox="140 168 470 252" aria-hidden="true"><g class="bod"><path class="ln" pathLength="1" d="${WORM}"/>
+  const worm = (cls, d = WORM, vb = "140 168 470 252") => `<svg class="mc-worm ${cls}" data-w="worm" viewBox="${vb}" aria-hidden="true"><g class="bod"><path class="ln" pathLength="1" d="${d}"/>
       ${[[423, 211.5], [496.5, 213.5]].map(([x, y], i) => `<g class="pop" style="--i:${i};transform-origin:${x}px ${y}px"><g class="eye" style="transform-origin:${x}px ${y}px"><circle class="wh" cx="${x}" cy="${y}" r="19.6"/><g class="look"><circle class="pu" cx="${x}" cy="${y}" r="10.8"/><circle class="gl" cx="${x + 3.6}" cy="${y - 4}" r="2.6"/></g></g></g>`).join("")}</g></svg>`;
   const hearts = (n, cols) => `<div class="mc-rain" aria-hidden="true">${Array.from({ length: n }, (_, i) => `<i style="--x:${(i * 41 + 7) % 100}%;--d:${-(i * 1.9) % 15}s;--t:${11 + (i % 5) * 1.7}s;--s:${12 + (i % 4) * 6}px;--c:${cols[i % cols.length]}">${heart}</i>`).join("")}</div>`;
   // the living cover on the home page
-  const mamaCover = () => `<span class="mc-cover">${hearts(7, ["#f3a9b8", "#7fcac7", "#dcc6be"])}<img src="${D}mamacare/logo.svg" alt="Mamacare" decoding="async">${worm("is-cover on")}</span>`;
+  const mamaCover = () => `<span class="mc-cover">${hearts(7, ["#f3a9b8", "#7fcac7", "#dcc6be"])}<img src="${D}mamacare/logo.svg" alt="Mamacare" decoding="async">${worm("is-cover on", LOGO_M, "146 180 458 248")}</span>`;
 
   const mamacare = (b, h) => {
     const T = (key, label = "", cls = "") => A(`mama.text.${key}`, cls, label);
