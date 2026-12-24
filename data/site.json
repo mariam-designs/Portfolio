@@ -838,9 +838,10 @@
               "ar": "المطعم من الداخل"
             }
           },
+          { "k": "bag", "src": "images/2026-12/trip/bag.webp", "label": { "en": "Takeaway bag", "ar": "كيس التيك أواي" } },
           {
             "k": "apron",
-            "src": "images/2026-12/trip/apron2.webp",
+            "src": "images/2026-12/trip/apron4.webp",
             "label": {
               "en": "Staff apron",
               "ar": "مريلة الموظفين"
@@ -990,7 +991,7 @@
           }
         ],
         "teaser": {
-          "src": "images/2026-12/denthouse/teaser2.webp",
+          "src": "images/2026-12/denthouse/teaser4.webp",
           "alt": {
             "en": "DentHouse — brand cover",
             "ar": "غلاف براند DentHouse"
