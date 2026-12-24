@@ -32,7 +32,7 @@
     const gl = [[655, 1268, 1110, 1206], [670, 1384, 1128, 1323], [688, 1519, 1142, 1458], [708, 1647, 1156, 1590], [735, 1206, 805, 1690], [795, 1202, 860, 1680], [951, 1183, 1005, 1666], [1022, 1174, 1075, 1660]];
     const embers = `<div class="t2-embers" aria-hidden="true">${Array.from({ length: 14 }, (_, i) => `<i style="--x:${(i * 37 + 9) % 100}%;--d:${-(i * 1.7) % 13}s;--t:${9 + (i % 5) * 1.6}s;--s:${3 + (i % 4) * 2}px"></i>`).join("")}</div>`;
     const scene = (inner = "") => `<div class="t2-scene" aria-hidden="true"><i></i></div>${embers}${inner}`;
-    const leaves = `<div class="t2-leaves" aria-hidden="true">${["a", "d"].map((k) => `<span class="${k}">${img("trip/leaf.webp")}</span>`).join("")}</div>`;
+    const leaves = `<div class="t2-leaves" aria-hidden="true">${["a", "b", "c", "d"].map((k) => `<span class="${k}">${img("trip/leaf.webp")}</span>`).join("")}</div>`;
     // a few small leaves stay at both edges of the screen while you scroll
     const side = `<div class="t2-side" aria-hidden="true">${["a", "b", "c"].map((k) => `<span class="${k}"><i>${img("trip/leaf.webp")}</i></span>`).join("")}</div>`;
     // the sign: its outlines are drawn first, then the colour comes up through them

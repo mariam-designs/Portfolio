@@ -40,10 +40,10 @@
 .t2-embers i{position:absolute;bottom:-12px;left:var(--x);width:var(--s);height:var(--s);border-radius:50%;background:#ffb347;box-shadow:0 0 12px 3px rgba(255,130,30,.7);opacity:0;animation:t2Ember var(--t) linear var(--d) infinite}
 @keyframes t2Ember{0%{opacity:0;transform:none}12%{opacity:.9}60%{opacity:.6}100%{opacity:0;transform:translate(46px,-86vh)}}
 .t2-leaves{position:absolute;inset:0;overflow:hidden;pointer-events:none}
-.t2-leaves span{position:absolute;right:-10px;top:-8%;height:44%;transform-origin:100% 50%;animation:t2Sway 7s ease-in-out infinite alternate;filter:brightness(.72) saturate(1.15) blur(2px)}
-.t2-leaves .d{right:auto;left:-10px;transform-origin:0 50%;animation-direction:alternate-reverse}
-.t2-leaves .d img{transform:scaleX(-1)}
-.t2-leaves .d{top:auto;bottom:-8%;height:42%;filter:brightness(.6) saturate(1.1) blur(3px);animation-duration:9s;animation-delay:-3s}
+.t2-leaves span{position:absolute;right:-10px;top:-12%;height:66%;transform-origin:100% 50%;animation:t2Sway 7s ease-in-out infinite alternate;filter:brightness(.72) saturate(1.15) blur(2px)}
+.t2-leaves .b,.t2-leaves .d{right:auto;left:-10px;transform-origin:0 50%;animation-direction:alternate-reverse}
+.t2-leaves .b img,.t2-leaves .d img{transform:scaleX(-1)}
+.t2-leaves .c,.t2-leaves .d{top:auto;bottom:-14%;height:62%;filter:brightness(.45) saturate(1.2) blur(6px);animation-duration:9s;animation-delay:-3s}
 .t2-leaves img{display:block;height:100%;width:auto;max-width:none}
 @keyframes t2Sway{from{transform:rotate(-4deg)}to{transform:rotate(5deg)}}
 .t2-logo{position:relative;width:min(300px,44vh)}
@@ -154,6 +154,9 @@
   .t2-shots{grid-template-columns:1fr}
   .t2-side span{height:86px;right:-34px}.t2-side .b{right:auto;left:-28px;height:66px}.t2-side .c{right:-22px;height:52px}
   .t2-leaves span{height:38%}
+  .t2-leaves .c,.t2-leaves .d{height:32%;bottom:-8%}
+  .t2-leaves .c{right:-70px}
+  .t2-leaves .d{left:-70px}
   .t2-tiles figure{grid-column:span 3;height:300px}
   .t2-tiles .c3{grid-column:1/-1;height:420px}
   .t2-tiles .wide{height:190px}
