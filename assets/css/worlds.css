@@ -546,15 +546,15 @@
 .sheet:has(.sh.w) .sheet-body{z-index:0}
 /* Mamacare, alive on the home page: the friend breathes, blinks and watches the pointer */
 .mc-cover{position:absolute;inset:0;overflow:hidden;--pink:#f6b4c1;background:linear-gradient(rgba(255,253,252,.55),rgba(255,253,252,.55)),#fffdfc url("../../images/2026-12/mamacare/check.svg") center/cover}
-.teaser .teaser-media .mc-cover > img{position:absolute;left:21%;top:15.5%;width:58%;height:auto;object-fit:contain;filter:none;transform:none;animation:mcNod 5s ease-in-out infinite alternate}
+.teaser .teaser-media .mc-cover > img{position:absolute;left:19%;top:23%;width:62%;height:auto;object-fit:contain;filter:none;transform:none;animation:mcNod 5s ease-in-out infinite alternate}
 @keyframes mcNod{from{translate:0 -3px;rotate:-1.2deg}to{translate:0 5px;rotate:1.2deg}}
-.teaser .teaser-media .mc-worm.is-cover{position:absolute;left:14%;bottom:25.5%;width:72%;height:auto;transform:none;transition:none}
+.teaser .teaser-media .mc-worm.is-cover{position:absolute;left:3%;bottom:-2%;width:94%;height:auto;transform:none;transition:none}
 .teaser .teaser-media .mc-cover .mc-heart{width:100%;height:auto;transform:none}
 .mc-cover .mc-worm .ln{stroke-width:40;stroke-dashoffset:0;animation:mcRedraw 12s cubic-bezier(.5,0,.3,1) infinite}
 @keyframes mcRedraw{0%,82%{stroke-dashoffset:0}89%{stroke-dashoffset:-1.01}89.01%{stroke-dashoffset:1.01}97.5%,100%{stroke-dashoffset:0}}
 .mc-cover .mc-worm .pop{animation:mcEyes 12s infinite}
 @keyframes mcEyes{0%,81%,100%{scale:1}83%,96%{scale:0}98.5%{scale:1.2}}
-.teaser:has(.mc-cover) .teaser-shade{background:linear-gradient(180deg,rgba(10,5,15,.3),transparent 24%,transparent 56%,rgba(10,5,15,.86) 100%)}
+.teaser:has(.mc-cover) .teaser-shade{background:linear-gradient(180deg,rgba(10,5,15,.3),transparent 24%,transparent 64%,rgba(10,5,15,.78) 100%)}
 .mc-cover .mc-worm .bod{animation:mcSwayB 4.4s ease-in-out infinite alternate}
 @keyframes mcSwayB{from{transform:rotate(-1deg)}to{transform:rotate(1.4deg)}}
 @media (prefers-reduced-motion:reduce){.mc-cover *{animation:none!important}}
