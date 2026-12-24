@@ -759,8 +759,8 @@
           { "k": "set", "src": "images/2026-12/denthouse/set.webp", "label": { "en": "Packaging & stationery", "ar": "الباكجينج والقرطاسية" } },
           { "k": "card", "src": "images/2026-12/denthouse/card.webp", "label": { "en": "Business card", "ar": "بطاقة العمل" } }
         ],
-        "teaser": { "src": "images/2026-12/denthouse/teaser3.webp", "alt": { "en": "DentHouse — brand cover", "ar": "غلاف براند DentHouse" } },
-        "cover": { "src": "images/2026-12/denthouse/cover3.webp", "alt": { "en": "DentHouse — brand cover", "ar": "غلاف براند DentHouse" } }
+        "teaser": { "src": "images/2026-12/denthouse/teaser2.webp", "alt": { "en": "DentHouse — brand cover", "ar": "غلاف براند DentHouse" } },
+        "cover": { "src": "images/2026-12/denthouse/cover2.webp", "alt": { "en": "DentHouse — brand cover", "ar": "غلاف براند DentHouse" } }
       },
       {
         "id": "mamacare",
@@ -803,11 +803,10 @@
           { "k": "bag", "src": "images/2026-12/mamacare/bag.webp", "label": { "en": "Shopping bag", "ar": "كيس التسوق" } },
           { "k": "phone", "src": "images/2026-12/mamacare/phone.webp", "label": { "en": "App icon", "ar": "أيقونة التطبيق" } },
           { "k": "boxes", "src": "images/2026-12/mamacare/boxes.webp", "label": { "en": "Gift boxes", "ar": "علب الهدايا" } },
-          { "k": "cards", "src": "images/2026-12/mamacare/cards.webp", "label": { "en": "Business cards", "ar": "بطاقات العمل" } },
-          { "k": "flat", "src": "images/2026-12/mamacare/cards-flat.webp", "label": { "en": "Business cards", "ar": "بطاقات العمل" } }
+          { "k": "cards", "src": "images/2026-12/mamacare/cards.webp", "label": { "en": "Business cards", "ar": "بطاقات العمل" } }
         ],
-        "teaser": { "src": "images/2026-12/mamacare/teaser2.webp", "alt": { "en": "Mamacare — brand cover", "ar": "غلاف براند Mamacare" } },
-        "cover": { "src": "images/2026-12/mamacare/cover2.webp", "alt": { "en": "Mamacare — brand cover", "ar": "غلاف براند Mamacare" } }
+        "teaser": { "src": "images/2026-12/mamacare/teaser.webp", "alt": { "en": "Mamacare — brand cover", "ar": "غلاف براند Mamacare" } },
+        "cover": { "src": "images/2026-12/mamacare/cover.webp", "alt": { "en": "Mamacare — brand cover", "ar": "غلاف براند Mamacare" } }
       },
       {
         "id": "أول بيت",
