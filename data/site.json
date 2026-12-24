@@ -707,7 +707,7 @@
         ],
         "applications": [
           { "k": "store", "src": "images/2026-12/trip/store.webp", "label": { "en": "Restaurant interior", "ar": "المطعم من الداخل" } },
-          { "k": "apron", "src": "images/2026-12/trip/apron.webp", "label": { "en": "Staff apron", "ar": "مريلة الموظفين" } },
+          { "k": "apron", "src": "images/2026-12/trip/apron2.webp", "label": { "en": "Staff apron", "ar": "مريلة الموظفين" } },
           { "k": "cups", "src": "images/2026-12/trip/cups.webp", "label": { "en": "Paper cups", "ar": "الكاسات الورقية" } }
         ],
         "teaser": { "src": "images/2026-12/trip/teaser3.webp", "alt": { "en": "TRIP — brand cover", "ar": "غلاف براند TRIP" } },
