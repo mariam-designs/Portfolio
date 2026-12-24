@@ -707,6 +707,7 @@
         ],
         "applications": [
           { "k": "store", "src": "images/2026-12/trip/store.webp", "label": { "en": "Restaurant interior", "ar": "المطعم من الداخل" } },
+          { "k": "bag", "src": "images/2026-12/trip/bag.webp", "label": { "en": "Takeaway bag", "ar": "كيس التيك أواي" } },
           { "k": "apron", "src": "images/2026-12/trip/apron2.webp", "label": { "en": "Staff apron", "ar": "مريلة الموظفين" } },
           { "k": "cups", "src": "images/2026-12/trip/cups.webp", "label": { "en": "Paper cups", "ar": "الكاسات الورقية" } }
         ],
@@ -757,7 +758,7 @@
           { "k": "set", "src": "images/2026-12/denthouse/set.webp", "label": { "en": "Packaging & stationery", "ar": "الباكجينج والقرطاسية" } },
           { "k": "card", "src": "images/2026-12/denthouse/card.webp", "label": { "en": "Business card", "ar": "بطاقة العمل" } }
         ],
-        "teaser": { "src": "images/2026-12/denthouse/teaser2.webp", "alt": { "en": "DentHouse — brand cover", "ar": "غلاف براند DentHouse" } },
+        "teaser": { "src": "images/2026-12/denthouse/teaser4.webp", "alt": { "en": "DentHouse — brand cover", "ar": "غلاف براند DentHouse" } },
         "cover": { "src": "images/2026-12/denthouse/cover2.webp", "alt": { "en": "DentHouse — brand cover", "ar": "غلاف براند DentHouse" } }
       },
       {
