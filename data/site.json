@@ -674,6 +674,94 @@
         }
       },
       {
+        "id": "trip",
+        "layout": "world",
+        "world": "trip",
+        "name": "TRIP",
+        "nameAr": "TRIP",
+        "industry": { "en": "Jamaican jerk chicken restaurant", "ar": "مطعم دجاج جيرك جامايكي" },
+        "accent": "#EB9223",
+        "tagline": { "en": "Not just chicken… it’s jerk.", "ar": "مش بس دجاج… هاد جيرك." },
+        "storyParas": {
+          "en": [
+            "TRIP is a Jamaican-style jerk chicken restaurant that brings bold Caribbean flavors into a modern and distinctive experience. The concept is built around the idea of a “Trip” — not just having a meal, but stepping into a vibrant, energetic atmosphere.",
+            "The food is rich, smoky, and packed with spices, inspired by authentic jerk seasoning and the spirit of street food, reimagined in a contemporary way that suits the local taste."
+          ],
+          "ar": [
+            "TRIP مطعم دجاج جيرك على الطريقة الجامايكية، يقدّم نكهات الكاريبي الجريئة بتجربة عصرية ومميّزة. الفكرة مبنية على كلمة “رحلة”: مش مجرد وجبة، بل دخول إلى أجواء حيّة ومليانة طاقة.",
+            "الأكل غني ومدخّن ومليان بهارات، مستوحى من تتبيلة الجيرك الأصلية وروح أكل الشارع، بأسلوب معاصر يناسب الذوق المحلي."
+          ]
+        },
+        "palette": [
+          { "name": { "en": "Green", "ar": "أخضر" }, "hex": "#015445" },
+          { "name": { "en": "Orange", "ar": "برتقالي" }, "hex": "#EB9223" },
+          { "name": { "en": "Red", "ar": "أحمر" }, "hex": "#D22027" },
+          { "name": { "en": "Dark green", "ar": "أخضر غامق" }, "hex": "#033A30" },
+          { "name": { "en": "Brown", "ar": "بني" }, "hex": "#755138" },
+          { "name": { "en": "Cream", "ar": "كريمي" }, "hex": "#F1E6D1" }
+        ],
+        "fonts": [
+          { "family": "The Last Trunks", "role": { "en": "Logo & headings", "ar": "اللوجو والعناوين" } },
+          { "family": "Jenine Bold", "role": { "en": "Arabic headings", "ar": "العناوين العربية" } },
+          { "family": "Cocon Next Arabic", "role": { "en": "Body text", "ar": "النصوص" } }
+        ],
+        "applications": [
+          { "k": "store", "src": "images/2026-12/trip/store.webp", "label": { "en": "Restaurant interior", "ar": "المطعم من الداخل" } },
+          { "k": "shirts", "src": "images/2026-12/trip/shirts.webp", "label": { "en": "Uniform", "ar": "اليونيفورم" } },
+          { "k": "cap", "src": "images/2026-12/trip/cap.webp", "label": { "en": "Cap", "ar": "الكاب" } },
+          { "k": "cups", "src": "images/2026-12/trip/cups.webp", "label": { "en": "Paper cups", "ar": "الكاسات الورقية" } }
+        ],
+        "teaser": { "src": "images/2026-12/trip/teaser.webp", "alt": { "en": "TRIP — brand cover", "ar": "غلاف براند TRIP" } },
+        "cover": { "src": "images/2026-12/trip/cover.webp", "alt": { "en": "TRIP — brand cover", "ar": "غلاف براند TRIP" } }
+      },
+      {
+        "id": "denthouse",
+        "layout": "world",
+        "world": "denthouse",
+        "name": "DentHouse",
+        "nameAr": "DentHouse",
+        "industry": { "en": "Dental & facial aesthetic care", "ar": "عيادة أسنان وتجميل للوجه" },
+        "accent": "#F4C8D3",
+        "tagline": { "en": "Because every detail matters.", "ar": "لأن كل تفصيلة بتفرق." },
+        "intro": {
+          "en": "DentHouse was created to feel comforting and reassuring from the very first visit. Dental and facial aesthetic care in a calm, welcoming environment, where families feel safe, women feel understood, and every patient feels genuinely cared for.",
+          "ar": "DentHouse انعمل عشان تحس بالراحة والطمأنينة من أول زيارة. عناية بالأسنان وتجميل الوجه بمكان هادي ومرحّب، تحس فيه العائلات بالأمان، والنساء بأنهن مفهومات، وكل مريض بأنه محل اهتمام حقيقي."
+        },
+        "storyParas": {
+          "en": [
+            "DentHouse began with a simple vision: to create a healthcare space where families feel supported, and where care—both dental and aesthetic—is delivered with responsibility, kindness, and respect.",
+            "We imagined a place where children are treated with patience, parents feel comfortable asking questions, and women receive aesthetic care that feels medical, safe, and thoughtfully guided. A place where trust is built naturally, and every treatment is approached with care rather than haste."
+          ],
+          "ar": [
+            "بدأ DentHouse برؤية بسيطة: مكان للرعاية الصحية تحس فيه العائلات بالدعم، وتُقدَّم فيه العناية، بالأسنان وبالتجميل، بمسؤولية ولطف واحترام.",
+            "تخيّلنا مكاناً يُعامَل فيه الأطفال بصبر، ويرتاح فيه الأهل بالسؤال، وتحصل فيه النساء على عناية تجميلية طبية وآمنة ومدروسة. مكان تُبنى فيه الثقة بشكل طبيعي، وكل علاج فيه يأخذ حقه من الاهتمام بدون استعجال."
+          ]
+        },
+        "vision": {
+          "en": "Our vision is a warm, reassuring environment where high clinical standards meet compassion—so children grow up without fear of dental visits, and women feel confident choosing aesthetic treatments that enhance, not change, who they are.",
+          "ar": "رؤيتنا بيئة دافئة ومطمئنة تلتقي فيها أعلى المعايير الطبية مع التعاطف، ليكبر الأطفال بدون خوف من زيارة طبيب الأسنان، وتختار النساء بثقة علاجات تجميلية تُبرز جمالهن ولا تغيّره."
+        },
+        "palette": [
+          { "name": { "en": "Navy", "ar": "كحلي" }, "hex": "#2E4157" },
+          { "name": { "en": "Light blue", "ar": "أزرق فاتح" }, "hex": "#C7D9E4" },
+          { "name": { "en": "Blush", "ar": "زهري فاتح" }, "hex": "#FCE1E8" },
+          { "name": { "en": "Pink", "ar": "زهري" }, "hex": "#F4C8D3" },
+          { "name": { "en": "Off-white", "ar": "أوف وايت" }, "hex": "#F3EFEB" }
+        ],
+        "fonts": [
+          { "family": "Berlin Sans FB", "role": { "en": "Logo font", "ar": "خط اللوجو" } },
+          { "family": "Tajawal", "role": { "en": "Text font", "ar": "خط النصوص" } },
+          { "family": "(A) Arslan Wessam A", "role": { "en": "Arabic", "ar": "عربي" } }
+        ],
+        "applications": [
+          { "k": "sign", "src": "images/2026-12/denthouse/sign.webp", "label": { "en": "Clinic sign", "ar": "يافطة العيادة" } },
+          { "k": "set", "src": "images/2026-12/denthouse/set.webp", "label": { "en": "Packaging & stationery", "ar": "الباكجينج والقرطاسية" } },
+          { "k": "card", "src": "images/2026-12/denthouse/card.webp", "label": { "en": "Business card", "ar": "بطاقة العمل" } }
+        ],
+        "teaser": { "src": "images/2026-12/denthouse/teaser.webp", "alt": { "en": "DentHouse — brand cover", "ar": "غلاف براند DentHouse" } },
+        "cover": { "src": "images/2026-12/denthouse/cover.webp", "alt": { "en": "DentHouse — brand cover", "ar": "غلاف براند DentHouse" } }
+      },
+      {
         "id": "أول بيت",
         "sample": true,
         "name": "Hayl Coffee Roasters",

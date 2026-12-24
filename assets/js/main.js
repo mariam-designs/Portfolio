@@ -593,7 +593,16 @@
   };
   $("[data-branding]").innerHTML = `<div class="teasers">${brands.slice(0, 3).map((b, i) => teaserCard(b, i, t("brand.kind"), t("brand.view"), brandMeta(b))).join("")}</div>
     ${brands.length > 3 ? `<div class="so-more" data-reveal><button class="so-all-btn" type="button" data-all-brands><span class="so-all-ic">${ICON.grid}</span><span>${t("brand.all")}</span><b>${pad2(brands.length)}</b><i>${ICON.arrow}</i></button></div>` : ""}`;
-  const brandSheet = (b) => b.layout === "case" ? brandCase(b) : `
+  // a brand page in its own style (assets/js/worlds.js)
+  const W = window.MMWorlds;
+  const isWorld = (b) => b.layout === "world" && W && W[b.world];
+  const brandWorld = (b) => { setTimeout(() => W.mount(sBody, reduce), 30); return W[b.world](b, { media }).replace("<article ", `<article data-bi="${brands.indexOf(b)}" `); };
+  const brandCard = (b, i) => `
+    <button class="br-card" type="button" data-open-all="${i}" style="--c:${b.accent || "var(--accent)"}">
+      <span class="br-pic">${imgHtml([b.cover, b.teaser].find(has) || b.cover)}${sampleTag(b.sample)}</span>
+      <span class="br-row"><span><b>${esc(b.name)}</b><small>${esc(brandMeta(b))}</small></span><span class="br-dots" aria-hidden="true">${(b.palette || []).slice(0, 6).map((p) => `<i style="--d:${esc(p.hex)}"></i>`).join("")}</span></span>
+    </button>`;
+  const brandSheet = (b) => isWorld(b) ? brandWorld(b) : b.layout === "case" ? brandCase(b) : `
     <article class="sh" style="--brand:${b.accent}" data-bi="${brands.indexOf(b)}">
       <header class="sh-head">
         <p class="label sh-kicker">${esc(brandMeta(b))}</p>
@@ -612,7 +621,7 @@
   const allBrands = () => showSheet([0], 0, () => `
     <article class="sh">
       <header class="sh-head"><p class="label sh-kicker">${pad2(brands.length)} ${t("sheet.items")}</p><h2 class="sh-title" id="sheet-t" data-split>${t("brand.allT")}</h2></header>
-      <div class="teasers br-all">${brands.map((b, i) => teaserCard(b, i, t("brand.kind"), t("brand.view"), brandMeta(b)).replace("data-open=", "data-open-all=")).join("")}</div>
+      <div class="br-tidy">${brands.map(brandCard).join("")}</div>
     </article>`, t("sec.branding"));
   sBody.addEventListener("click", (e) => {
     const b = e.target.closest("[data-open-all]"); if (!b) return;
