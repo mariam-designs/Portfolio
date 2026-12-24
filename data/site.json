@@ -707,9 +707,7 @@
         ],
         "applications": [
           { "k": "store", "src": "images/2026-12/trip/store.webp", "label": { "en": "Restaurant interior", "ar": "المطعم من الداخل" } },
-          { "k": "meal", "src": "images/2026-12/trip/meal.webp", "label": { "en": "Chicken bucket & takeaway", "ar": "علبة الدجاج والتيك أواي" } },
           { "k": "apron", "src": "images/2026-12/trip/apron.webp", "label": { "en": "Staff apron", "ar": "مريلة الموظفين" } },
-          { "k": "sauce", "src": "images/2026-12/trip/sauce.webp", "label": { "en": "Sauce bottles", "ar": "قناني الصوص" } },
           { "k": "cups", "src": "images/2026-12/trip/cups.webp", "label": { "en": "Paper cups", "ar": "الكاسات الورقية" } }
         ],
         "teaser": { "src": "images/2026-12/trip/teaser3.webp", "alt": { "en": "TRIP — brand cover", "ar": "غلاف براند TRIP" } },

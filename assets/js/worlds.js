@@ -34,7 +34,7 @@
     const scene = (inner = "") => `<div class="t2-scene" aria-hidden="true"><i></i></div>${embers}${inner}`;
     const leaves = `<div class="t2-leaves" aria-hidden="true">${["a", "b", "c", "d"].map((k) => `<span class="${k}">${img("trip/monstera.webp")}</span>`).join("")}</div>`;
     // a few small leaves stay at both edges of the screen while you scroll
-    const side = `<div class="t2-side" aria-hidden="true">${["a", "b", "c", "d"].map((k) => `<span class="${k}">${img("trip/monstera.webp")}</span>`).join("")}</div>`;
+    const side = `<div class="t2-side" aria-hidden="true">${["a", "b", "c"].map((k) => `<span class="${k}"><i>${img("trip/monstera.webp")}</i></span>`).join("")}</div>`;
     // the sign: its outlines are drawn first, then the colour comes up through them
     const sign = (at) => `<svg class="t2-sign" ${at} viewBox="0 0 636 900" role="img" aria-label="TRIP"><image href="${D}trip/logo.webp" width="636" height="900"/><svg class="w-art w-draw t2-line" data-art="trip.trace" width="636" height="900"></svg></svg>`;
     const flag = `<div class="t2-flag" aria-hidden="true"></div>`;
@@ -233,7 +233,6 @@
     return `
     <article class="sh w w-mama" data-world="mamacare">
       <header class="mc-hero">
-        <svg class="mc-loop" viewBox="360 258 118 66" aria-hidden="true"><path d="${MM}"/></svg>
         ${hearts(14, ["#f7c3cd", "#a9dedb", "#ecdcd6"])}
         ${mcLogo("is-hero")}
         ${worm("is-hero")}
@@ -241,7 +240,6 @@
       </header>
 
       <section class="mc-about">
-        ${curl("k1")}
         ${H("about", "About us", "من نحن", "is-mid")}
         <p class="mc-intro" data-w="words">${words(story)}</p>
         <div class="mc-notes">${note("mission", "Our Mission", "مهمتنا", tv(b.mission))}${note("vision", "Our Vision", "رؤيتنا", tv(b.vision))}</div>
@@ -343,6 +341,23 @@
     document.addEventListener("pointermove", move, { passive: true });
   };
 
+  // TRIP: scrolling is the wind that moves the side leaves
+  const tripWind = (root, scroller) => {
+    const side = root.querySelector(".t2-side"); if (!side) return;
+    let last = scroller.scrollTop, wind = 0, now = 0, on = false;
+    const step = () => {
+      wind *= 0.93; now += (wind - now) * 0.12;
+      side.style.setProperty("--wind", now.toFixed(3));
+      if (side.isConnected && Math.abs(wind) + Math.abs(now) > 0.01) requestAnimationFrame(step); else on = false;
+    };
+    const blow = () => {
+      if (!side.isConnected) return scroller.removeEventListener("scroll", blow);
+      const y = scroller.scrollTop; wind = Math.max(-1, Math.min(1, wind + (y - last) / 420)); last = y;
+      if (!on) { on = true; requestAnimationFrame(step); }
+    };
+    scroller.addEventListener("scroll", blow, { passive: true });
+  };
+
   /* ============================== shared ============================== */
   let art = null;
   const load = () => (art || (art = fetch("assets/worlds/art.json").then((r) => r.json()).catch(() => { art = null; return null; })));
@@ -371,7 +386,7 @@
     const data = await load();
     if (!root.isConnected) return;
     if (data) fill(root, data);
-    if (!reduce) mamaEyes(root);
+    if (!reduce) { mamaEyes(root); tripWind(root, scroller); }
     const els = [...root.querySelectorAll("[data-w]")];
     requestAnimationFrame(() => {
       root.classList.add("ready");
