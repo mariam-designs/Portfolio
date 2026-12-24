@@ -435,9 +435,10 @@
 
   /* ======================= BRANDING — teasers → detail ======================= */
   const brands = C.branding || [];
+  const liveCover = (b) => { const c = b.layout === "world" && window.MMWorlds && window.MMWorlds.covers[b.world]; return c ? c() : ""; };
   const teaserCard = (item, i, kindLabel, cta, extra = "") => `
     <button class="teaser" type="button" data-open="${i}" data-reveal style="--k:${i};--c:${item.accent || "var(--accent)"}" aria-label="${esc(item.name)}">
-      <span class="teaser-media">${imgHtml(item.teaser || item.cover)}</span>
+      <span class="teaser-media">${liveCover(item) || imgHtml(item.teaser || item.cover)}</span>
       <span class="teaser-shade"></span>
       ${item.sample ? `<span class="sample">${t("brand.sample")}</span>` : ""}
       <span class="teaser-top"><span class="teaser-num">${pad2(i + 1)}</span><span class="teaser-kind">${esc(kindLabel)}</span></span>
@@ -593,6 +594,7 @@
   };
   $("[data-branding]").innerHTML = `<div class="teasers${brands.length > 3 ? " is-4" : ""}">${brands.slice(0, 4).map((b, i) => teaserCard(b, i, t("brand.kind"), t("brand.view"), brandMeta(b))).join("")}</div>
     ${brands.length > 4 ? `<div class="so-more" data-reveal><button class="so-all-btn" type="button" data-all-brands><span class="so-all-ic">${ICON.grid}</span><span>${t("brand.all")}</span><b>${pad2(brands.length)}</b><i>${ICON.arrow}</i></button></div>` : ""}`;
+  if (window.MMWorlds && !reduce) window.MMWorlds.eyes($("[data-branding]"));
   // a brand page in its own style (assets/js/worlds.js)
   const W = window.MMWorlds;
   const isWorld = (b) => b.layout === "world" && W && W[b.world];

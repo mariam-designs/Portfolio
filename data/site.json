@@ -707,8 +707,9 @@
         ],
         "applications": [
           { "k": "store", "src": "images/2026-12/trip/store.webp", "label": { "en": "Restaurant interior", "ar": "المطعم من الداخل" } },
-          { "k": "shirts", "src": "images/2026-12/trip/shirts.webp", "label": { "en": "Uniform", "ar": "اليونيفورم" } },
-          { "k": "cap", "src": "images/2026-12/trip/cap.webp", "label": { "en": "Cap", "ar": "الكاب" } },
+          { "k": "meal", "src": "images/2026-12/trip/meal.webp", "label": { "en": "Chicken bucket & takeaway", "ar": "علبة الدجاج والتيك أواي" } },
+          { "k": "apron", "src": "images/2026-12/trip/apron.webp", "label": { "en": "Staff apron", "ar": "مريلة الموظفين" } },
+          { "k": "sauce", "src": "images/2026-12/trip/sauce.webp", "label": { "en": "Sauce bottles", "ar": "قناني الصوص" } },
           { "k": "cups", "src": "images/2026-12/trip/cups.webp", "label": { "en": "Paper cups", "ar": "الكاسات الورقية" } }
         ],
         "teaser": { "src": "images/2026-12/trip/teaser3.webp", "alt": { "en": "TRIP — brand cover", "ar": "غلاف براند TRIP" } },
@@ -758,8 +759,8 @@
           { "k": "set", "src": "images/2026-12/denthouse/set.webp", "label": { "en": "Packaging & stationery", "ar": "الباكجينج والقرطاسية" } },
           { "k": "card", "src": "images/2026-12/denthouse/card.webp", "label": { "en": "Business card", "ar": "بطاقة العمل" } }
         ],
-        "teaser": { "src": "images/2026-12/denthouse/teaser2.webp", "alt": { "en": "DentHouse — brand cover", "ar": "غلاف براند DentHouse" } },
-        "cover": { "src": "images/2026-12/denthouse/cover2.webp", "alt": { "en": "DentHouse — brand cover", "ar": "غلاف براند DentHouse" } }
+        "teaser": { "src": "images/2026-12/denthouse/teaser3.webp", "alt": { "en": "DentHouse — brand cover", "ar": "غلاف براند DentHouse" } },
+        "cover": { "src": "images/2026-12/denthouse/cover3.webp", "alt": { "en": "DentHouse — brand cover", "ar": "غلاف براند DentHouse" } }
       },
       {
         "id": "mamacare",
@@ -805,8 +806,8 @@
           { "k": "cards", "src": "images/2026-12/mamacare/cards.webp", "label": { "en": "Business cards", "ar": "بطاقات العمل" } },
           { "k": "flat", "src": "images/2026-12/mamacare/cards-flat.webp", "label": { "en": "Business cards", "ar": "بطاقات العمل" } }
         ],
-        "teaser": { "src": "images/2026-12/mamacare/teaser.webp", "alt": { "en": "Mamacare — brand cover", "ar": "غلاف براند Mamacare" } },
-        "cover": { "src": "images/2026-12/mamacare/cover.webp", "alt": { "en": "Mamacare — brand cover", "ar": "غلاف براند Mamacare" } }
+        "teaser": { "src": "images/2026-12/mamacare/teaser2.webp", "alt": { "en": "Mamacare — brand cover", "ar": "غلاف براند Mamacare" } },
+        "cover": { "src": "images/2026-12/mamacare/cover2.webp", "alt": { "en": "Mamacare — brand cover", "ar": "غلاف براند Mamacare" } }
       },
       {
         "id": "أول بيت",

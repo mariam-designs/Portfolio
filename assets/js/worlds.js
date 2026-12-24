@@ -27,15 +27,14 @@
     const H = (key, label, cls = "") => `<h3 class="t2-h ${cls}" data-w="rise">${T(`${L("en", "ar")}_${key}`, label)}</h3>`;
     const run = (inner, cls = "", n = 6) => `<div class="t2-run ${cls}" aria-hidden="true"><div>${`<span>${inner}</span>`.repeat(n)}</div></div>`;
     const apps = (b.applications || []).filter((a) => a && a.src);
-    const by = (k) => apps.find((a) => a.k === k);
-    const shot = (k, cls, w) => { const a = by(k); return a ? `<figure class="${cls}" data-w="${w}">${h.media(a, { cls: "bc-img" })}</figure>` : ""; };
-    const rest = apps.filter((a) => !["store", "cups", "shirts", "cap"].includes(a.k));
     const paras = tv(b.storyParas) || [];
     // the construction lines, exactly as drawn in the guideline (tilted with the mask)
     const gl = [[655, 1268, 1110, 1206], [670, 1384, 1128, 1323], [688, 1519, 1142, 1458], [708, 1647, 1156, 1590], [735, 1206, 805, 1690], [795, 1202, 860, 1680], [951, 1183, 1005, 1666], [1022, 1174, 1075, 1660]];
     const embers = `<div class="t2-embers" aria-hidden="true">${Array.from({ length: 14 }, (_, i) => `<i style="--x:${(i * 37 + 9) % 100}%;--d:${-(i * 1.7) % 13}s;--t:${9 + (i % 5) * 1.6}s;--s:${3 + (i % 4) * 2}px"></i>`).join("")}</div>`;
     const scene = (inner = "") => `<div class="t2-scene" aria-hidden="true"><i></i></div>${embers}${inner}`;
     const leaves = `<div class="t2-leaves" aria-hidden="true">${["a", "b", "c", "d"].map((k) => `<span class="${k}">${img("trip/monstera.webp")}</span>`).join("")}</div>`;
+    // a few small leaves stay at both edges of the screen while you scroll
+    const side = `<div class="t2-side" aria-hidden="true">${["a", "b", "c", "d"].map((k) => `<span class="${k}">${img("trip/monstera.webp")}</span>`).join("")}</div>`;
     // the sign: its outlines are drawn first, then the colour comes up through them
     const sign = (at) => `<svg class="t2-sign" ${at} viewBox="0 0 636 900" role="img" aria-label="TRIP"><image href="${D}trip/logo.webp" width="636" height="900"/><svg class="w-art w-draw t2-line" data-art="trip.trace" width="636" height="900"></svg></svg>`;
     const flag = `<div class="t2-flag" aria-hidden="true"></div>`;
@@ -43,29 +42,20 @@
     <article class="sh w w-trip" data-world="trip">
       <header class="t2-hero">
         ${scene(leaves)}
-        <div class="t2-front" dir="ltr">
-          <div class="t2-say a">${T("not1", "Not just chicken…")}</div>
-          <div class="t2-logo" data-w="sign">${sign("")}</div>
-          <div class="t2-say b">${T("not2", "It's jerk")}</div>
-        </div>
+        <div class="t2-logo" data-w="sign">${sign("")}</div>
         <h2 class="w-vh" id="sheet-t">${esc(b.name)}</h2>
-        <div class="t2-ribbon" aria-hidden="true"><i></i></div>
       </header>
       ${flag}
+      ${side}
 
-      <section class="t2-story t2-tx">
-        <div class="t2-text" data-w="rise">${T(`${L("en", "ar")}_story`, L("The trip", "الرحلة"), "t2-st")}${paras.map((p) => `<p>${esc(p)}</p>`).join("")}</div>
-        <div class="t2-plate" data-w="spin"><i aria-hidden="true"></i>${img("trip/wing.webp", "", L("Jerk chicken", "دجاج جيرك"))}</div>
-      </section>
-
-      <section class="t2-jerk" data-w="jerk">
-        <h3 class="t2-words">${T(L("en_j1", "ar_j1"), L("Jerk", "دجاج"))}${T(L("en_j2", "ar_j2"), L("chicken", "جيرك"))}</h3>
-        <div class="t2-fire">${embers}${img("trip/jerk-grill.jpg", "", L("Jerk chicken on the grill", "دجاج جيرك على الشواية"))}</div>
+      <section class="t2-story">
+        <div data-w="rise">${T(`${L("en", "ar")}_story`, L("The trip", "الرحلة"), "t2-st")}</div>
+        <div class="t2-text" data-w="rise">${paras.map((p) => `<p>${esc(p)}</p>`).join("")}</div>
       </section>
 
       <section class="t2-make is-light">
         ${H("logo", L("From sketch to sign", "من السكتش للوجو"))}
-        <div class="t2-tiles" data-w="tiles">
+        <div class="t2-tiles" data-w="tiles" data-soon>
           <figure class="c1" style="--i:0">${A("trip.skA", "w-draw")}</figure>
           <figure class="c2" style="--i:1">${A("trip.skB", "w-draw")}</figure>
           <figure class="c3" style="--i:2">${img("trip/mask.webp", "", L("The finished mask", "الماسك بشكله النهائي"))}</figure>
@@ -78,8 +68,8 @@
       <section class="t2-grid">
         ${H("grid", L("Logo construction", "بناء اللوجو"), "is-cream")}
         <svg class="t2-con" data-w="con2" viewBox="640 1160 530 545" role="img" aria-label="${L("TRIP logo on its construction grid", "لوجو TRIP على شبكة البناء")}">
-          ${sign('x="782" y="1237" width="279" height="395"')}
           ${gl.map((g, i) => `<line class="${i < 4 ? "h" : "v"}" x1="${g[0]}" y1="${g[1]}" x2="${g[2]}" y2="${g[3]}" style="--i:${i};--s:${i % 2 ? 1 : -1}"/>`).join("")}
+          ${sign('x="782" y="1237" width="279" height="395"')}
         </svg>
       </section>
 
@@ -90,9 +80,9 @@
 
       <section class="t2-type is-light">
         ${H("type", L("Typography", "الخطوط"))}
-        <article class="f1 t2-tx"><div class="t2-fh" data-w="rise">${T("t_big", "", "big")}<div><h4 dir="ltr">The Last Trunks</h4><p>${L("Logo & headings", "اللوجو والعناوين")}</p></div></div>${run(T("t_abc") + T("t_abc2") + T("t_num"), "", 2)}</article>
-        <article class="f2 t2-tx"><div class="t2-fh" data-w="rise">${T("j_big", "", "big")}<div><h4 dir="ltr">Jenine Bold</h4><p>${L("Arabic headings", "العناوين العربية")}</p></div></div>${run(T("j_abc2") + T("j_abc"), "is-back", 3)}</article>
-        <article class="f3 t2-tx"><div class="t2-fh" data-w="rise">${T("c_big", "", "big")}${T("ca_big", "", "big")}<div><h4 dir="ltr">Cocon Next Arabic</h4><p>${L("Body text, in both languages", "النصوص، باللغتين")}</p></div></div>${run(T("c_abc") + T("ca_abc2") + T("ca_abc"), "", 2)}</article>
+        <article class="f1"><div class="t2-fh" data-w="rise">${T("t_big", "", "big")}<div><h4 dir="ltr">The Last Trunks</h4><p>${L("Logo & headings", "اللوجو والعناوين")}</p></div></div>${run(T("t_abc") + T("t_abc2") + T("t_num"), "", 2)}</article>
+        <article class="f2"><div class="t2-fh" data-w="rise">${T("j_big", "", "big")}<div><h4 dir="ltr">Jenine Bold</h4><p>${L("Arabic headings", "العناوين العربية")}</p></div></div>${run(T("j_abc2") + T("j_abc"), "is-back", 3)}</article>
+        <article class="f3"><div class="t2-fh" data-w="rise">${T("c_big", "", "big")}${T("ca_big", "", "big")}<div><h4 dir="ltr">Cocon Next Arabic</h4><p>${L("Body text, in both languages", "النصوص، باللغتين")}</p></div></div>${run(T("c_abc") + T("ca_abc2") + T("ca_abc"), "", 2)}</article>
       </section>
 
       ${flag}
@@ -104,10 +94,7 @@
       <section class="t2-mock is-light">
         ${H("mock", L("In the wild", "على أرض الواقع"))}
         <div class="t2-shots">
-        ${shot("store", "m-store", "zoom")}
-        <div class="t2-wear">${shot("shirts", "m-shirts", "rise")}${shot("cap", "m-cap", "drop")}</div>
-        ${shot("cups", "m-cups", "zoom")}
-        ${rest.map((a) => `<figure class="m-cups" data-w="zoom">${h.media(a, { cls: "bc-img" })}</figure>`).join("")}
+          ${apps.map((a) => `<figure class="m-${esc(a.k || "x")}" data-w="zoom">${h.media(a, { cls: "bc-img" })}</figure>`).join("")}
         </div>
       </section>
 
@@ -216,15 +203,19 @@
   /* ============================ MAMACARE ============================ */
   // everything is made of one line: the "m" that is a mother hugging her child — and it has eyes
   const MM = "M369.18 319.49C369.18 319.49 366.2 294.44 378.94 283.39C390.9 273.03 414.32 277.21 420.72 298.3C421.78 301.79 421.49 305.57 419.79 308.79C418.63 311 417.5 312.16 414.61 313.12C409.52 314.82 403.73 309.67 402.72 304.63C401.87 300.38 402.31 295.08 403.57 291.89C406.53 284.42 414.58 272.07 431.87 266.83C444.68 262.96 458.67 268.16 465.23 279.82C469.79 287.92 472.94 300.37 471.92 319.49";
-  const MCUT = MM.indexOf("C409.52");
+  const WORM = "M582.44 520L582.44 426.09C582.63 349.3 574.46 295.89 556.16 263.4C529.84 216.65 473.73 195.78 422.39 211.34C353.04 232.35 320.75 281.86 308.9 311.81C303.83 324.62 302.09 345.87 305.49 362.89C309.54 383.11 332.74 403.76 353.17 396.95C364.74 393.09 369.28 388.45 373.95 379.58C380.75 366.67 381.91 351.5 377.67 337.54C351.98 252.96 249.5 227.97 210.13 277.75C168.03 330.98 168.03 419.3 168.03 419.3L168.03 520";
   const mLine = (at, w) => `<path class="mc-pen" pathLength="1" d="${MM}" ${at} stroke-width="${w}"/>`;
   const heart = `<svg class="mc-heart" viewBox="190 188 116 158" aria-hidden="true"><path d="M204 196C210 189 217 193 220 202C228 222 238 243 246 260C256 270 265 248 271 222C274 209 281 208 284 210C291 203 299 202 302 214C303 240 296 262 290 282C286 305 282 325 274 341C262 343 250 340 240 334C232 312 218 284 207 262C200 245 192 215 204 196Z"/></svg>`;
   const nest = (key, x, y, h, ar_) => { const s = h / ar_[1]; return `<svg class="w-art w-letters mc-let" data-art="mama.text.${key}" x="${(x - s).toFixed(2)}" y="${(y - s).toFixed(2)}" width="${((ar_[0] + 2) * s).toFixed(2)}" height="${((ar_[1] + 2) * s).toFixed(2)}"></svg>`; };
   // the two logos, placed exactly as in the guideline
   const mcLogo = (cls, w = "mpen") => `<svg class="mc-logo ${cls}" data-w="${w}" viewBox="50 146 205 32" role="img" aria-label="Mamacare">${mLine('transform="translate(-113.74 29.48) scale(.4551)"', 8.79)}${nest("word", 104.48, 155.05, 19.9, [410.9, 55.2])}</svg>`;
   const mcLogo2 = (cls, w = "mpen") => `<svg class="mc-logo ${cls}" data-w="${w}" viewBox="98 302 127 56" role="img" aria-label="Mamacare">${mLine('transform="translate(6.76 201.35) scale(.40724)"', 9.82)}${nest("sec1", 100.29, 304.8, 27.62, [138.9, 73])}${nest("sec2", 202.67, 312.46, 19.9, [53, 52.9])}${nest("sec3", 146, 334.75, 20.86, [206.2, 55.2])}</svg>`;
-  const worm = (cls) => `<svg class="mc-worm ${cls}" viewBox="140 168 470 252" aria-hidden="true"><g class="bod"><path d="M582.44 426.09C582.63 349.3 574.46 295.89 556.16 263.4C529.84 216.65 473.73 195.78 422.39 211.34C353.04 232.35 320.75 281.86 308.9 311.81C303.83 324.62 302.09 345.87 305.49 362.89C309.54 383.11 332.74 403.76 353.17 396.95C364.74 393.09 369.28 388.45 373.95 379.58C380.75 366.67 381.91 351.5 377.67 337.54C351.98 252.96 249.5 227.97 210.13 277.75C168.03 330.98 168.03 419.3 168.03 419.3L168.03 520M582.44 426L582.44 520"/>
-      ${[[423, 211.5], [496.5, 213.5]].map(([x, y]) => `<g class="eye" style="transform-origin:${x}px ${y}px"><circle class="wh" cx="${x}" cy="${y}" r="19.6"/><circle class="pu" cx="${x}" cy="${y}" r="10.8"/><circle class="gl" cx="${x + 3.6}" cy="${y - 4}" r="2.6"/></g>`).join("")}</g></svg>`;
+  // the friend: its line is drawn, then the eyes pop open
+  const worm = (cls) => `<svg class="mc-worm ${cls}" data-w="worm" viewBox="140 168 470 252" aria-hidden="true"><g class="bod"><path class="ln" pathLength="1" d="${WORM}"/>
+      ${[[423, 211.5], [496.5, 213.5]].map(([x, y], i) => `<g class="pop" style="--i:${i};transform-origin:${x}px ${y}px"><g class="eye" style="transform-origin:${x}px ${y}px"><circle class="wh" cx="${x}" cy="${y}" r="19.6"/><g class="look"><circle class="pu" cx="${x}" cy="${y}" r="10.8"/><circle class="gl" cx="${x + 3.6}" cy="${y - 4}" r="2.6"/></g></g></g>`).join("")}</g></svg>`;
+  const hearts = (n, cols) => `<div class="mc-rain" aria-hidden="true">${Array.from({ length: n }, (_, i) => `<i style="--x:${(i * 41 + 7) % 100}%;--d:${-(i * 1.9) % 15}s;--t:${11 + (i % 5) * 1.7}s;--s:${12 + (i % 4) * 6}px;--c:${cols[i % cols.length]}">${heart}</i>`).join("")}</div>`;
+  // the living cover on the home page
+  const mamaCover = () => `<span class="mc-cover">${hearts(9, ["#fff"])}<img src="${D}mamacare/logo-white.webp" alt="Mamacare" decoding="async">${worm("is-cover on")}</span>`;
 
   const mamacare = (b, h) => {
     const T = (key, label = "", cls = "") => A(`mama.text.${key}`, cls, label);
@@ -236,14 +227,15 @@
     const note = (k, en, a, txt) => (txt ? `<article class="mc-note n-${k}" data-w="note"><span class="tape" aria-hidden="true"></span><div><h4>${T(`${L("en", "ar")}_${k}`, L(en, a))}</h4><p>${esc(txt)}</p></div></article>` : "");
     // the checkerboard: a heart on colour, then the "m" on white — six tiles that repeat, shifted by three on every second row
     const pal = ["var(--pink)", "var(--sand)", "var(--mint)"];
-    const tiles = Array.from({ length: 7 * 12 }, (_, i) => { const r = Math.floor(i / 12), c = i % 12, k = (c + (r % 2) * 3) % 6, col = pal[k >> 1]; return k % 2 ? `<i class="m" style="--c:${col};--i:${r + c}"><svg viewBox="360 258 118 66"><path d="${MM}"/></svg></i>` : `<i class="q" style="--c:${col};--i:${r + c}">${heart}</i>`; }).join("");
+    const tiles = Array.from({ length: 4 * 24 }, (_, i) => { const r = Math.floor(i / 24), c = i % 24, k = (c + (r % 2) * 3) % 6, col = pal[k >> 1], st = `--c:${col};--i:${r + (c % 12)}`; return k % 2 ? `<i class="m" style="${st}"><svg viewBox="360 258 118 66"><path pathLength="1" d="${MM}"/></svg></i>` : `<i class="q" style="${st}">${heart}</i>`; }).join("");
     const gh = [243, 248, 254, 296], gv = [93, 101, 188, 195, 238, 243, 503];
-    const rain = `<div class="mc-rain" aria-hidden="true">${Array.from({ length: 16 }, (_, i) => `<i style="--x:${(i * 41 + 7) % 100}%;--d:${-(i * 1.9) % 15}s;--t:${11 + (i % 5) * 1.7}s;--s:${14 + (i % 4) * 7}px;--c:${["var(--pink)", "#fff", "var(--sand)"][i % 3]}">${heart}</i>`).join("")}</div>`;
     const font = (cls, big, name, role, abc) => `<article class="${cls}" data-w="card"><div class="big">${big}</div><h5 dir="ltr">${name}</h5><p>${role}</p><div class="abc">${abc}</div></article>`;
     return `
     <article class="sh w w-mama" data-world="mamacare">
       <header class="mc-hero">
-        ${mcLogo("is-hero")}
+        <svg class="mc-loop" viewBox="360 258 118 66" aria-hidden="true"><path d="${MM}"/></svg>
+        ${hearts(16, ["#fff", "#fff", "#8fd6d3"])}
+        ${mcLogo("is-hero is-white")}
         ${worm("is-hero")}
         <h2 class="w-vh" id="sheet-t">${esc(b.name)}</h2>
       </header>
@@ -259,10 +251,9 @@
         ${H("mean", "Meaning", "المعنى")}
         <div class="mc-hug">
           <figure class="mc-photo" data-w="hug"><span class="tape" aria-hidden="true"></span>
-            <svg viewBox="65.58 203 188.18 131.05" role="img" aria-label="${L("The logo line drawn over a mother hugging her baby", "خط اللوجو مرسوم فوق أم حاضنة طفلها")}"><defs><clipPath id="mcph"><rect x="65.58" y="208.5" width="188.18" height="125.44" rx="15"/></clipPath></defs><image href="${D}mamacare/hug.webp" x="65.58" y="208.5" width="188.18" height="125.44" clip-path="url(#mcph)"/>${mLine('transform="translate(-311.5 -98.47) scale(1.1307)"', 5.6)}</svg></figure>
+            ${img("mamacare/hug.webp", "", L("A mother hugging her baby", "أم حاضنة طفلها"))}</figure>
           <div class="mc-why">
-            <svg class="mc-two" data-w="two" viewBox="352 246 138 80" role="img" aria-label="${L("The small curve is the child, the large one is the mother", "القوس الصغير هو الطفل والكبير هو الأم")}">
-              <path class="mc-pen ch" pathLength="1" d="${MM.slice(0, MCUT)}" stroke-width="7"/><path class="mc-pen mo" pathLength="1" d="M414.61 313.12${MM.slice(MCUT)}" stroke-width="7"/></svg>
+            <svg class="mc-two" data-w="two" viewBox="92 200 142 126" role="img" aria-label="${L("The logo line hugging a mother and her child", "خط اللوجو حاضن الأم وطفلها")}"><image href="${D}mamacare/hug-cut.webp" x="65.58" y="208.5" width="188.18" height="125.44"/>${mLine('transform="translate(-311.5 -98.47) scale(1.1307)"', 5.6)}</svg>
             <div class="mc-who" dir="ltr"><span>${T(`${L("en", "ar")}_child`, L("Child", "الطفل"))}</span><span>${T(`${L("en", "ar")}_mother`, L("Mother", "الأم"))}</span></div>
             <p data-w="up">${esc(tv(b.meaning) || "")}</p>
           </div>
@@ -271,18 +262,18 @@
 
       <section class="mc-make">
         ${H("logo", "From sketch to logo", "من السكتش للوجو")}
-        <div class="mc-tiles" data-w="tiles2">
+        <div class="mc-tiles" data-w="tiles2" data-soon>
           <figure class="a">${A("mama.skM", "w-draw")}</figure>
           <figure class="b">${A("mama.skW", "w-draw")}</figure>
-          <figure class="c">${mcLogo("", "mpen")}</figure>
-          <figure class="d">${mcLogo2("is-white", "mpen")}</figure>
+          <figure class="c">${mcLogo("is-white", "mpen")}</figure>
+          <figure class="d">${mcLogo2("", "mpen")}</figure>
         </div>
       </section>
 
       <section class="mc-grid">
         <div class="mc-board">
           ${H("grid", "Logo construction", "بناء اللوجو")}
-          <svg class="mc-con" data-w="mpen" viewBox="44 186 516 168" role="img" aria-label="${L("Mamacare logo on its construction grid", "لوجو Mamacare على شبكة البناء")}">
+          <svg class="mc-con" data-w="mpen" data-soon viewBox="44 186 516 168" role="img" aria-label="${L("Mamacare logo on its construction grid", "لوجو Mamacare على شبكة البناء")}">
             ${gh.map((y, i) => `<line class="cn-h" x1="44" x2="558" y1="${y}" y2="${y}" style="--i:${i}"/>`).join("")}${gv.map((x, i) => `<line class="cn-v" x1="${x}" x2="${x}" y1="189" y2="350" style="--i:${i + 3}"/>`).join("")}
             ${mLine('transform="translate(-240.74 2.46) scale(.9152)"', 6.556)}${nest("word", 198, 254.7, 41.1, [410.9, 55.2])}
           </svg>
@@ -307,30 +298,50 @@
 
       <section class="mc-pat">
         ${H("pattern", "The pattern", "النقشة")}
-        <div class="mc-check" data-w="check" aria-hidden="true">${tiles}</div>
+        <div class="mc-check" data-w="check" aria-hidden="true"><div>${tiles}</div></div>
       </section>
 
       <section class="mc-mock">
         ${H("mock", "In real life", "على أرض الواقع")}
-        <div class="mc-shots">
-          ${shot("tags", "hang")}${shot("bag", "bag")}${shot("phone", "card")}${shot("boxes", "slide")}${shot("cards", "slide2")}${shot("flat", "card")}
+        <div class="mc-stage">
+          <div class="mc-st1" data-w="st1">${hearts(12, ["#f9cdd6", "#c4e5e3", "#ecdfda"])}<i class="sq" aria-hidden="true"></i>${shot("tags", "hang")}${shot("bag", "bag")}</div>
+          ${shot("phone", "card")}
+          <div class="mc-st2" data-w="st1"><i class="band" aria-hidden="true"></i><i class="sun" aria-hidden="true"></i>${shot("boxes", "slide")}${shot("cards", "slide2")}</div>
+          ${shot("flat", "card")}
           ${apps.filter((a) => !known.includes(a.k)).map((a) => `<figure class="mc-s s-phone" data-w="card">${h.media(a, { cls: "bc-img" })}</figure>`).join("")}
         </div>
       </section>
 
       <footer class="mc-end">
-        ${rain}
+        ${hearts(12, ["var(--pink)", "#fff", "var(--sand)"])}
         ${mcLogo2("is-white is-end")}
         <div class="mc-thanks" data-w="up">${T("en_thanks", "Thank you for choosing Mamacare")}</div>
         ${worm("is-end")}
       </footer>
     </article>`;
   };
-  // the eyes follow the pointer; without one they look around on their own (CSS)
+  // the eyes glide after the pointer; when it rests (or on a touch screen) they look around on their own (CSS)
   const mamaEyes = (root) => {
     const ws = [...root.querySelectorAll(".mc-worm")]; if (!ws.length || !matchMedia("(hover:hover)").matches) return;
-    let raf = 0, e;
-    root.addEventListener("pointermove", (ev) => { e = ev; raf = raf || requestAnimationFrame(() => { raf = 0; ws.forEach((w) => { const r = w.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) return; const dx = e.clientX - (r.left + r.width * 0.68), dy = e.clientY - (r.top + r.height * 0.18), d = Math.hypot(dx, dy) || 1, k = Math.min(1, d / 160) * 8; w.classList.add("sees"); w.style.setProperty("--ex", `${(dx / d * k).toFixed(1)}px`); w.style.setProperty("--ey", `${(dy / d * k).toFixed(1)}px`); }); }); });
+    let on = false, px = 0, py = 0, rest = 0; const at = new Map(ws.map((w) => [w, [0, 0]]));
+    const step = () => {
+      let busy = false;
+      ws.forEach((w) => {
+        const r = w.getBoundingClientRect(), p = at.get(w); if (!r.width || r.bottom < 0 || r.top > innerHeight) return;
+        const dx = px - (r.left + r.width * 0.68), dy = py - (r.top + r.height * 0.18), d = Math.hypot(dx, dy) || 1, k = 8 * (1 - Math.exp(-d / (r.width * 0.35)));
+        p[0] += ((dx / d) * k - p[0]) * 0.085; p[1] += ((dy / d) * k - p[1]) * 0.085;
+        if (Math.abs((dx / d) * k - p[0]) + Math.abs((dy / d) * k - p[1]) > 0.02) busy = true;
+        w.style.setProperty("--ex", `${p[0].toFixed(2)}px`); w.style.setProperty("--ey", `${p[1].toFixed(2)}px`);
+      });
+      if (busy && ws[0].isConnected) requestAnimationFrame(step); else on = false;
+    };
+    const move = (e) => {
+      if (!ws[0].isConnected) return document.removeEventListener("pointermove", move);
+      px = e.clientX; py = e.clientY; ws.forEach((w) => w.classList.add("sees"));
+      clearTimeout(rest); rest = setTimeout(() => ws.forEach((w) => w.classList.remove("sees")), 6000);
+      if (!on) { on = true; requestAnimationFrame(step); }
+    };
+    document.addEventListener("pointermove", move, { passive: true });
   };
 
   /* ============================== shared ============================== */
@@ -367,12 +378,14 @@
       root.classList.add("ready");
       if (reduce || !("IntersectionObserver" in window)) return els.forEach((e) => e.classList.add("on"));
       const io = new IntersectionObserver((en) => en.forEach((x) => { if (x.isIntersecting) { x.target.classList.add("on"); io.unobserve(x.target); } }), { root: scroller, threshold: 0.2, rootMargin: "0px 0px -6% 0px" });
-      els.forEach((e) => io.observe(e));
+      const soon = new IntersectionObserver((en) => en.forEach((x) => { if (x.isIntersecting) { x.target.classList.add("on"); soon.unobserve(x.target); } }), { root: scroller, threshold: 0.02 });
+      els.forEach((e) => ("soon" in e.dataset ? soon : io).observe(e));
     });
     root.addEventListener("click", (e) => {
       const s = e.target.closest("[data-hex]"); if (!s || !navigator.clipboard) return;
       navigator.clipboard.writeText(s.dataset.hex).then(() => { s.classList.add("copied"); s.dataset.msg = L("Copied", "انتسخ"); setTimeout(() => s.classList.remove("copied"), 1300); }).catch(() => {});
     });
   };
-  window.MMWorlds = { trip, denthouse, mamacare, mount };
+  const covers = { mamacare: mamaCover };
+  window.MMWorlds = { trip, denthouse, mamacare, mount, covers, eyes: mamaEyes };
 })();
