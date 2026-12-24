@@ -711,8 +711,8 @@
           { "k": "cap", "src": "images/2026-12/trip/cap.webp", "label": { "en": "Cap", "ar": "الكاب" } },
           { "k": "cups", "src": "images/2026-12/trip/cups.webp", "label": { "en": "Paper cups", "ar": "الكاسات الورقية" } }
         ],
-        "teaser": { "src": "images/2026-12/trip/teaser.webp", "alt": { "en": "TRIP — brand cover", "ar": "غلاف براند TRIP" } },
-        "cover": { "src": "images/2026-12/trip/cover.webp", "alt": { "en": "TRIP — brand cover", "ar": "غلاف براند TRIP" } }
+        "teaser": { "src": "images/2026-12/trip/teaser2.webp", "alt": { "en": "TRIP — brand cover", "ar": "غلاف براند TRIP" } },
+        "cover": { "src": "images/2026-12/trip/cover2.webp", "alt": { "en": "TRIP — brand cover", "ar": "غلاف براند TRIP" } }
       },
       {
         "id": "denthouse",

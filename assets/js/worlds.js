@@ -21,113 +21,80 @@
   const swatchBtn = (p, i, cls, inner) => `<button type="button" class="${cls}" data-hex="${esc(p.hex)}" style="--c:${p.hex};--ink:${dark(p.hex) ? "#fff" : "var(--w-ink)"};--i:${i}" title="${L("Copy the colour code", "انسخ كود اللون")}">${inner}</button>`;
 
   /* ============================== TRIP ============================== */
+  // a Jamaican street poster: flat brand colours edge to edge, sun rays, big lettering
   const trip = (b, h) => {
-    const H = (key, label, cls = "") => `<h3 class="w-h ${cls}" data-w="head">${A(`trip.text.${L("en", "ar")}_${key}`, "w-ht", label)}</h3>`;
-    const strip = (cls = "") => `<div class="tp-strip ${cls}" aria-hidden="true"></div>`;
-    const bamboo = `<div class="tp-bamboo" aria-hidden="true">${"<i></i>".repeat(9)}</div>`;
+    const T = (key, label, cls = "") => A(`trip.text.${key}`, cls, label);
+    const H = (key, label, cls = "") => `<h3 class="t2-h ${cls}" data-w="rise">${T(`${L("en", "ar")}_${key}`, label)}</h3>`;
+    const run = (inner, cls = "", n = 6) => `<div class="t2-run ${cls}" aria-hidden="true"><div>${`<span>${inner}</span>`.repeat(n)}</div></div>`;
     const apps = (b.applications || []).filter((a) => a && a.src);
     const by = (k) => apps.find((a) => a.k === k);
-    const shot = (a, cls) => (a ? `<figure class="tp-shot ${cls}" data-w="up">${h.media(a, { cls: "bc-img" })}</figure>` : "");
+    const shot = (k, cls, w) => { const a = by(k); return a ? `<figure class="${cls}" data-w="${w}">${h.media(a, { cls: "bc-img" })}</figure>` : ""; };
     const rest = apps.filter((a) => !["store", "cups", "shirts", "cap"].includes(a.k));
     const paras = tv(b.storyParas) || [];
     // the construction lines, exactly as drawn in the guideline (tilted with the mask)
     const gl = [[655, 1268, 1110, 1206], [670, 1384, 1128, 1323], [688, 1519, 1142, 1458], [708, 1647, 1156, 1590], [735, 1206, 805, 1690], [795, 1202, 860, 1680], [951, 1183, 1005, 1666], [1022, 1174, 1075, 1660]];
+    const slogan = T("not1", "", "a") + T("not2", "", "b") + `<i class="t2-dot"></i>`;
     return `
     <article class="sh w w-trip" data-world="trip">
-      <header class="tp-hero">
-        <div class="tp-grill">${img("trip/grill.webp")}</div>
-        <div class="tp-embers" aria-hidden="true">${Array.from({ length: 22 }, (_, i) => `<i style="--x:${(i * 37) % 100}%;--s:${2 + (i % 4)}px;--t:${5 + (i % 5) * 1.3}s;--d:${-(i * 0.83).toFixed(2)}s;--dx:${(i % 2 ? 1 : -1) * (14 + (i * 11) % 60)}px"></i>`).join("")}</div>
-        <div class="tp-logo">${img("trip/logo.webp", "", "TRIP")}</div>
+      <header class="t2-hero">
+        <div class="t2-sun" aria-hidden="true"></div>
+        <div class="t2-logo">${img("trip/logo.webp", "", "TRIP")}</div>
         <h2 class="w-vh" id="sheet-t">${esc(b.name)}</h2>
-        <div class="tp-lines">${A("trip.text.not1", "", "Not just chicken…")}${A("trip.text.not2", "is-hot", "It’s jerk")}</div>
-        <div class="tp-branch" aria-hidden="true">${img("trip/branch.webp")}</div>
+        ${run(slogan, "is-slogan", 5)}
       </header>
 
-      <section class="tp-story tp-green">
-        <div class="tp-leaf tp-leaf--r" aria-hidden="true">${img("trip/monstera.webp")}</div>
-        <div class="tp-leaf tp-leaf--l" aria-hidden="true">${img("trip/monstera.webp")}</div>
-        <div class="tp-in tp-story-g">
-          <div class="tp-cloth" data-w="cloth">
-            <span class="tp-rod" aria-hidden="true"><i></i><i></i><i></i></span>
-            <div class="tp-cloth-b">${A(`trip.text.${L("en", "ar")}_story`, "w-ht", L("The trip", "الرحلة"))}${paras.map((p) => `<p>${esc(p)}</p>`).join("")}</div>
-          </div>
-          <div class="tp-mask" data-w="pop"><span class="tp-fire" aria-hidden="true"></span>${img("trip/mask.webp", "", L("The TRIP mask", "ماسك TRIP"))}</div>
-        </div>
-        <div class="tp-torch" aria-hidden="true"><span></span>${img("trip/torch.webp")}</div>
+      <section class="t2-story">
+        <div class="t2-text" data-w="rise">${T(`${L("en", "ar")}_story`, L("The trip", "الرحلة"), "t2-st")}${paras.map((p) => `<p>${esc(p)}</p>`).join("")}</div>
+        <div class="t2-plate" data-w="spin"><i aria-hidden="true"></i>${img("trip/wing.webp", "", L("Jerk chicken", "دجاج جيرك"))}</div>
       </section>
 
-      <section class="tp-wood">
-        ${strip()}
-        <div class="tp-in">
-          ${H("logo", L("From sketch to sign", "من السكتش للوجو"))}
-          <div class="tp-steps">
-            <figure data-w="draw">${A("trip.skA", "w-draw")}</figure>
-            <i class="tp-arrow" aria-hidden="true"></i>
-            <figure data-w="draw">${A("trip.skB", "w-draw")}</figure>
-            <i class="tp-arrow" aria-hidden="true"></i>
-            <figure class="tp-final" data-w="pop">${img("trip/mask.webp", "", L("The finished mask", "الماسك بشكله النهائي"))}</figure>
-          </div>
-          <div class="tp-steps tp-steps--w">
-            <figure data-w="draw">${A("trip.skT", "w-draw")}</figure>
-            <i class="tp-arrow" aria-hidden="true"></i>
-            <figure class="tp-final" data-w="pop">${img("trip/word.webp", "", "TRIP")}</figure>
-          </div>
+      <section class="t2-make">
+        ${H("logo", L("From sketch to sign", "من السكتش للوجو"))}
+        <div class="t2-tiles" data-w="tiles">
+          <figure class="c1" style="--i:0">${A("trip.skA")}</figure>
+          <figure class="c2" style="--i:1">${A("trip.skB")}</figure>
+          <figure class="c3" style="--i:2">${img("trip/mask.webp", "", L("The finished mask", "الماسك بشكله النهائي"))}</figure>
+          <figure class="c4 wide" style="--i:0">${A("trip.skT")}</figure>
+          <figure class="c5 wide" style="--i:1">${img("trip/word.webp", "", "TRIP")}</figure>
         </div>
       </section>
 
-      <section class="tp-wood tp-wood--b">
-        ${strip()}
-        <div class="tp-in">
-          ${H("grid", L("Logo construction", "بناء اللوجو"))}
-          <svg class="tp-con" data-w="grid" viewBox="640 1160 530 545" role="img" aria-label="${L("TRIP logo on its construction grid", "لوجو TRIP على شبكة البناء")}">
-            <image class="tp-con-g" href="${D}trip/logo.webp" x="782" y="1237" width="279" height="395"/>
-            <image class="tp-con-c" href="${D}trip/logo.webp" x="782" y="1237" width="279" height="395"/>
-            ${gl.map((g, i) => `<line x1="${g[0]}" y1="${g[1]}" x2="${g[2]}" y2="${g[3]}" style="--i:${i}"/>`).join("")}
-            ${gl.slice(0, 4).map((g) => gl.slice(4).map((v) => { const d = (g[0] - g[2]) * (v[1] - v[3]) - (g[1] - g[3]) * (v[0] - v[2]), p = g[0] * g[3] - g[1] * g[2], q = v[0] * v[3] - v[1] * v[2]; return `<circle cx="${((p * (v[0] - v[2]) - (g[0] - g[2]) * q) / d).toFixed(1)}" cy="${((p * (v[1] - v[3]) - (g[1] - g[3]) * q) / d).toFixed(1)}" r="3.4"/>`; }).join("")).join("")}
-          </svg>
-        </div>
+      <section class="t2-grid">
+        ${H("grid", L("Logo construction", "بناء اللوجو"), "is-cream")}
+        <svg class="t2-con" data-w="con2" viewBox="640 1160 530 545" role="img" aria-label="${L("TRIP logo on its construction grid", "لوجو TRIP على شبكة البناء")}">
+          <image href="${D}trip/logo.webp" x="782" y="1237" width="279" height="395"/>
+          ${gl.map((g, i) => `<line class="${i < 4 ? "h" : "v"}" x1="${g[0]}" y1="${g[1]}" x2="${g[2]}" y2="${g[3]}" style="--i:${i};--s:${i % 2 ? 1 : -1}"/>`).join("")}
+        </svg>
       </section>
 
-      <section class="tp-col tp-green">
-        <div class="tp-in">
-          ${H("colour", L("Color palette", "لوحة الألوان"), "is-cream")}
-          <div class="tp-flags" data-w="flags">${bamboo}
-            <div class="tp-flags-r">${(b.palette || []).map((p, i) => swatchBtn(p, i, "tp-flag", `<i aria-hidden="true"></i><b>${esc(tv(p.name))}</b><span dir="ltr">${esc(p.hex)}</span><small dir="ltr">RGB ${rgb(p.hex)}</small>`)).join("")}</div>
-          </div>
-        </div>
+      <section class="t2-colour">
+        ${H("colour", L("Color palette", "لوحة الألوان"))}
+        <div class="t2-bands" data-w="bands">${(b.palette || []).map((p, i) => swatchBtn(p, i, "t2-band", `<b>${esc(tv(p.name))}</b><span dir="ltr">${esc(p.hex)}</span><small dir="ltr">RGB ${rgb(p.hex)}</small>`)).join("")}</div>
       </section>
 
-      <section class="tp-type tp-wood">
-        <div class="tp-in">
-          ${H("type", L("Typography", "الخطوط"))}
-          <div class="tp-fonts">
-            <article class="is-a" data-w="up">${A("trip.text.t_big", "big")}<div><h4 dir="ltr">The Last Trunks</h4><p>${L("Logo & headings", "اللوجو والعناوين")}</p>${A("trip.text.t_abc")}${A("trip.text.t_abc2")}${A("trip.text.t_num")}</div></article>
-            <article class="is-b" data-w="up">${A("trip.text.j_big", "big")}<div><h4 dir="ltr">Jenine Bold</h4><p>${L("Arabic headings", "العناوين العربية")}</p>${A("trip.text.j_abc")}${A("trip.text.j_abc2")}</div></article>
-            <article class="is-c" data-w="up"><span class="two">${A("trip.text.c_big", "big")}${A("trip.text.ca_big", "big")}</span><div><h4 dir="ltr">Cocon Next Arabic</h4><p>${L("Body text, in both languages", "النصوص، باللغتين")}</p>${A("trip.text.c_abc")}${A("trip.text.ca_abc")}${A("trip.text.ca_abc2")}</div></article>
-          </div>
-        </div>
+      <section class="t2-type">
+        ${H("type", L("Typography", "الخطوط"))}
+        <article class="f1"><div class="t2-fh" data-w="rise">${T("t_big", "", "big")}<div><h4 dir="ltr">The Last Trunks</h4><p>${L("Logo & headings", "اللوجو والعناوين")}</p></div></div>${run(T("t_abc") + T("t_abc2") + T("t_num"), "", 2)}</article>
+        <article class="f2"><div class="t2-fh" data-w="rise">${T("j_big", "", "big")}<div><h4 dir="ltr">Jenine Bold</h4><p>${L("Arabic headings", "العناوين العربية")}</p></div></div>${run(T("j_abc2") + T("j_abc"), "is-back", 3)}</article>
+        <article class="f3"><div class="t2-fh" data-w="rise">${T("c_big", "", "big")}${T("ca_big", "", "big")}<div><h4 dir="ltr">Cocon Next Arabic</h4><p>${L("Body text, in both languages", "النصوص، باللغتين")}</p></div></div>${run(T("c_abc") + T("ca_abc2") + T("ca_abc"), "", 2)}</article>
       </section>
 
-      <section class="tp-pat">
-        <div class="tp-pat-r r1" aria-hidden="true"></div><div class="tp-pat-r r2" aria-hidden="true"></div><div class="tp-pat-r r3" aria-hidden="true"></div>
-        <div class="tp-pat-t" data-w="pop"><h3 class="w-h is-cream">${A(`trip.text.${L("en", "ar")}_pattern`, "w-ht", L("The pattern", "النقشة"))}</h3></div>
+      <section class="t2-pat">
+        ${H("pattern", L("The pattern", "النقشة"), "is-cream")}
+        <div class="t2-tapes" aria-hidden="true"><div class="r1"><i></i></div><div class="r2"><i></i></div></div>
       </section>
 
-      <section class="tp-wood tp-mock">
-        <div class="tp-in">${H("mock", L("In the wild", "على أرض الواقع"))}</div>
-        <div class="tp-in">
-          ${shot(by("store"), "is-store")}
-          <div class="tp-wear">${by("shirts") ? `<figure class="is-shirts" data-w="up">${h.media(by("shirts"), { cls: "bc-img" })}</figure>` : ""}${by("cap") ? `<figure class="is-cap" data-w="pop">${h.media(by("cap"), { cls: "bc-img" })}</figure>` : ""}</div>
-          ${shot(by("cups"), "is-cups")}
-          ${rest.length ? `<div class="tp-rest">${rest.map((a) => shot(a, "")).join("")}</div>` : ""}
-        </div>
+      <section class="t2-mock">
+        ${H("mock", L("In the wild", "على أرض الواقع"))}
+        ${shot("store", "m-store", "zoom")}
+        <div class="t2-wear">${shot("shirts", "m-shirts", "rise")}${shot("cap", "m-cap", "drop")}</div>
+        ${shot("cups", "m-cups", "zoom")}
+        ${rest.map((a) => `<figure class="m-cups" data-w="zoom">${h.media(a, { cls: "bc-img" })}</figure>`).join("")}
       </section>
 
-      <footer class="tp-end tp-green">
-        <div class="tp-wing" data-w="pop" aria-hidden="true">${img("trip/wing.webp")}</div>
-        <div class="tp-three" data-w="three">${A("trip.text.s1", "", "Smoked.")}${A("trip.text.s2", "", "Spiced.")}${A("trip.text.s3", "", "Unforgettable.")}</div>
-        <div class="tp-endlogo" data-w="pop">${img("trip/logo.webp", "", "TRIP")}</div>
-        ${strip("is-cream")}
+      <footer class="t2-end">
+        <div class="t2-sun" aria-hidden="true"></div>
+        <div class="t2-three" data-w="three">${T("s1", "Smoked.")}${T("s2", "Spiced.")}${T("s3", "Unforgettable.")}</div>
       </footer>
     </article>`;
   };
@@ -160,9 +127,9 @@
       <section class="dh-idea">
         ${H("idea", "The Idea", "الفكرة")}
         <div class="dh-eq" data-w="eq">
-          <figure class="e1">${A("dent.tooth", "w-draw is-fill")}<figcaption>${L("Tooth", "سن")}</figcaption></figure>
+          <figure class="e1">${A("dent.tooth", "")}<figcaption>${L("Tooth", "سن")}</figcaption></figure>
           <b class="e2" aria-hidden="true">+</b>
-          <figure class="e3">${A("dent.house", "w-draw is-fill")}<figcaption>${L("Curve house", "بيت منحني")}</figcaption></figure>
+          <figure class="e3">${A("dent.house", "")}<figcaption>${L("Curve house", "بيت منحني")}</figcaption></figure>
           <b class="e4" aria-hidden="true">=</b>
           <figure class="e5">${dhMark("")}<figcaption dir="ltr">DentHouse</figcaption></figure>
         </div>
@@ -192,11 +159,8 @@
 
       <section class="dh-shade">
         <div class="dh-wrap">
-          ${H("colour", "The Shade Guide", "دليل درجات الألوان")}
-          <p class="dh-sub" data-w="up">${L("The palette, set out like a dentist’s shade guide", "الألوان مرتّبة مثل دليل درجات الأسنان في العيادة")}</p>
-          <div class="dh-guide" data-w="guide"><span class="bar" aria-hidden="true"></span>
-            ${(b.palette || []).map((p, i) => swatchBtn(p, i, "dh-tab", `<i class="stem" aria-hidden="true"></i><i class="tooth" aria-hidden="true"></i><b>${esc(tv(p.name))}</b><span dir="ltr">${esc(p.hex)}</span><small dir="ltr">RGB ${rgb(p.hex)}</small>`)).join("")}
-          </div>
+          ${H("colour", "Color Palette", "لوحة الألوان")}
+          <div class="dh-arches" data-w="arches">${(b.palette || []).map((p, i) => swatchBtn(p, i, "dh-arch", `<b>${esc(tv(p.name))}</b><span dir="ltr">${esc(p.hex)}</span><small dir="ltr">RGB ${rgb(p.hex)}</small>`)).join("")}</div>
         </div>
       </section>
 
