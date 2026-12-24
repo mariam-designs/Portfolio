@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-23T19:31:30.921Z",
+  "updated": "2026-12-24T21:00:02.656Z",
   "site": {
     "name": {
       "en": "Mariam Mustafa",
@@ -311,6 +311,38 @@
       {
         "name": "",
         "logo": "images/2026-12/image-49hsr.png"
+      },
+      {
+        "name": "",
+        "logo": "images/2026-12/simsimyeh-logo-01-nbcpn.png"
+      },
+      {
+        "name": "",
+        "logo": "images/2026-12/ma3lom-tjvvl.png"
+      },
+      {
+        "name": "",
+        "logo": "images/2026-12/kow-co-11-g952u.png"
+      },
+      {
+        "name": "",
+        "logo": "images/2026-12/red-calligraphy-logo-qwfjh.png"
+      },
+      {
+        "name": "",
+        "logo": "images/2026-12/logo-black-illat.png"
+      },
+      {
+        "name": "",
+        "logo": "images/2026-12/shawarma-logo-transparent-xbt0o.png"
+      },
+      {
+        "name": "",
+        "logo": "images/2026-12/hekaya-saj-4-01-dfa6j.png"
+      },
+      {
+        "name": "",
+        "logo": "images/2026-12/logo-png-yolvy.png"
       }
     ],
     "branding": [
@@ -679,9 +711,15 @@
         "world": "trip",
         "name": "TRIP",
         "nameAr": "TRIP",
-        "industry": { "en": "Jamaican jerk chicken restaurant", "ar": "مطعم دجاج جيرك جامايكي" },
+        "industry": {
+          "en": "Jamaican jerk chicken restaurant",
+          "ar": "مطعم دجاج جيرك جامايكي"
+        },
         "accent": "#EB9223",
-        "tagline": { "en": "Not just chicken… it’s jerk.", "ar": "مش بس دجاج… هاد جيرك." },
+        "tagline": {
+          "en": "Not just chicken… it’s jerk.",
+          "ar": "مش بس دجاج… هاد جيرك."
+        },
         "storyParas": {
           "en": [
             "TRIP is a Jamaican-style jerk chicken restaurant that brings bold Caribbean flavors into a modern and distinctive experience. The concept is built around the idea of a “Trip” — not just having a meal, but stepping into a vibrant, energetic atmosphere.",
@@ -693,26 +731,113 @@
           ]
         },
         "palette": [
-          { "name": { "en": "Green", "ar": "أخضر" }, "hex": "#015445" },
-          { "name": { "en": "Orange", "ar": "برتقالي" }, "hex": "#EB9223" },
-          { "name": { "en": "Red", "ar": "أحمر" }, "hex": "#D22027" },
-          { "name": { "en": "Dark green", "ar": "أخضر غامق" }, "hex": "#033A30" },
-          { "name": { "en": "Brown", "ar": "بني" }, "hex": "#755138" },
-          { "name": { "en": "Cream", "ar": "كريمي" }, "hex": "#F1E6D1" }
+          {
+            "name": {
+              "en": "Green",
+              "ar": "أخضر"
+            },
+            "hex": "#015445"
+          },
+          {
+            "name": {
+              "en": "Orange",
+              "ar": "برتقالي"
+            },
+            "hex": "#EB9223"
+          },
+          {
+            "name": {
+              "en": "Red",
+              "ar": "أحمر"
+            },
+            "hex": "#D22027"
+          },
+          {
+            "name": {
+              "en": "Dark green",
+              "ar": "أخضر غامق"
+            },
+            "hex": "#033A30"
+          },
+          {
+            "name": {
+              "en": "Brown",
+              "ar": "بني"
+            },
+            "hex": "#755138"
+          },
+          {
+            "name": {
+              "en": "Cream",
+              "ar": "كريمي"
+            },
+            "hex": "#F1E6D1"
+          }
         ],
         "fonts": [
-          { "family": "The Last Trunks", "role": { "en": "Logo & headings", "ar": "اللوجو والعناوين" } },
-          { "family": "Jenine Bold", "role": { "en": "Arabic headings", "ar": "العناوين العربية" } },
-          { "family": "Cocon Next Arabic", "role": { "en": "Body text", "ar": "النصوص" } }
+          {
+            "family": "The Last Trunks",
+            "role": {
+              "en": "Logo & headings",
+              "ar": "اللوجو والعناوين"
+            }
+          },
+          {
+            "family": "Jenine Bold",
+            "role": {
+              "en": "Arabic headings",
+              "ar": "العناوين العربية"
+            }
+          },
+          {
+            "family": "Cocon Next Arabic",
+            "role": {
+              "en": "Body text",
+              "ar": "النصوص"
+            }
+          }
         ],
         "applications": [
-          { "k": "store", "src": "images/2026-12/trip/store.webp", "label": { "en": "Restaurant interior", "ar": "المطعم من الداخل" } },
+          {
+            "k": "store",
+            "src": "images/2026-12/trip/store.webp",
+            "label": {
+              "en": "Restaurant interior",
+              "ar": "المطعم من الداخل"
+            }
+          },
           { "k": "bag", "src": "images/2026-12/trip/bag.webp", "label": { "en": "Takeaway bag", "ar": "كيس التيك أواي" } },
-          { "k": "apron", "src": "images/2026-12/trip/apron4.webp", "label": { "en": "Staff apron", "ar": "مريلة الموظفين" } },
-          { "k": "cups", "src": "images/2026-12/trip/cups.webp", "label": { "en": "Paper cups", "ar": "الكاسات الورقية" } }
+          {
+            "k": "apron",
+            "src": "images/2026-12/trip/apron4.webp",
+            "label": {
+              "en": "Staff apron",
+              "ar": "مريلة الموظفين"
+            }
+          },
+          {
+            "k": "cups",
+            "src": "images/2026-12/trip/cups.webp",
+            "label": {
+              "en": "Paper cups",
+              "ar": "الكاسات الورقية"
+            }
+          }
         ],
-        "teaser": { "src": "images/2026-12/trip/teaser5.webp", "alt": { "en": "TRIP — brand cover", "ar": "غلاف براند TRIP" } },
-        "cover": { "src": "images/2026-12/trip/cover4.webp", "alt": { "en": "TRIP — brand cover", "ar": "غلاف براند TRIP" } }
+        "teaser": {
+          "src": "images/2026-12/trip/teaser5.webp",
+          "alt": {
+            "en": "TRIP — brand cover",
+            "ar": "غلاف براند TRIP"
+          }
+        },
+        "cover": {
+          "src": "images/2026-12/trip/cover4.webp",
+          "alt": {
+            "en": "TRIP — brand cover",
+            "ar": "غلاف براند TRIP"
+          }
+        }
       },
       {
         "id": "denthouse",
@@ -720,9 +845,15 @@
         "world": "denthouse",
         "name": "DentHouse",
         "nameAr": "DentHouse",
-        "industry": { "en": "Dental & facial aesthetic care", "ar": "عيادة أسنان وتجميل للوجه" },
+        "industry": {
+          "en": "Dental & facial aesthetic care",
+          "ar": "عيادة أسنان وتجميل للوجه"
+        },
         "accent": "#F4C8D3",
-        "tagline": { "en": "Because every detail matters.", "ar": "لأن كل تفصيلة بتفرق." },
+        "tagline": {
+          "en": "Because every detail matters.",
+          "ar": "لأن كل تفصيلة بتفرق."
+        },
         "intro": {
           "en": "DentHouse was created to feel comforting and reassuring from the very first visit. Dental and facial aesthetic care in a calm, welcoming environment, where families feel safe, women feel understood, and every patient feels genuinely cared for.",
           "ar": "DentHouse انعمل عشان تحس بالراحة والطمأنينة من أول زيارة. عناية بالأسنان وتجميل الوجه بمكان هادي ومرحّب، تحس فيه العائلات بالأمان، والنساء بأنهن مفهومات، وكل مريض بأنه محل اهتمام حقيقي."
@@ -742,24 +873,105 @@
           "ar": "رؤيتنا بيئة دافئة ومطمئنة تلتقي فيها أعلى المعايير الطبية مع التعاطف، ليكبر الأطفال بدون خوف من زيارة طبيب الأسنان، وتختار النساء بثقة علاجات تجميلية تُبرز جمالهن ولا تغيّره."
         },
         "palette": [
-          { "name": { "en": "Navy", "ar": "كحلي" }, "hex": "#2E4157" },
-          { "name": { "en": "Light blue", "ar": "أزرق فاتح" }, "hex": "#C7D9E4" },
-          { "name": { "en": "Blush", "ar": "زهري فاتح" }, "hex": "#FCE1E8" },
-          { "name": { "en": "Pink", "ar": "زهري" }, "hex": "#F4C8D3" },
-          { "name": { "en": "Off-white", "ar": "أوف وايت" }, "hex": "#F3EFEB" }
+          {
+            "name": {
+              "en": "Navy",
+              "ar": "كحلي"
+            },
+            "hex": "#2E4157"
+          },
+          {
+            "name": {
+              "en": "Light blue",
+              "ar": "أزرق فاتح"
+            },
+            "hex": "#C7D9E4"
+          },
+          {
+            "name": {
+              "en": "Blush",
+              "ar": "زهري فاتح"
+            },
+            "hex": "#FCE1E8"
+          },
+          {
+            "name": {
+              "en": "Pink",
+              "ar": "زهري"
+            },
+            "hex": "#F4C8D3"
+          },
+          {
+            "name": {
+              "en": "Off-white",
+              "ar": "أوف وايت"
+            },
+            "hex": "#F3EFEB"
+          }
         ],
         "fonts": [
-          { "family": "Berlin Sans FB", "role": { "en": "Logo font", "ar": "خط اللوجو" } },
-          { "family": "Tajawal", "role": { "en": "Text font", "ar": "خط النصوص" } },
-          { "family": "(A) Arslan Wessam A", "role": { "en": "Arabic", "ar": "عربي" } }
+          {
+            "family": "Berlin Sans FB",
+            "role": {
+              "en": "Logo font",
+              "ar": "خط اللوجو"
+            }
+          },
+          {
+            "family": "Tajawal",
+            "role": {
+              "en": "Text font",
+              "ar": "خط النصوص"
+            }
+          },
+          {
+            "family": "(A) Arslan Wessam A",
+            "role": {
+              "en": "Arabic",
+              "ar": "عربي"
+            }
+          }
         ],
         "applications": [
-          { "k": "sign", "src": "images/2026-12/denthouse/sign.webp", "label": { "en": "Clinic sign", "ar": "يافطة العيادة" } },
-          { "k": "set", "src": "images/2026-12/denthouse/set.webp", "label": { "en": "Packaging & stationery", "ar": "الباكجينج والقرطاسية" } },
-          { "k": "card", "src": "images/2026-12/denthouse/card.webp", "label": { "en": "Business card", "ar": "بطاقة العمل" } }
+          {
+            "k": "sign",
+            "src": "images/2026-12/denthouse/sign.webp",
+            "label": {
+              "en": "Clinic sign",
+              "ar": "يافطة العيادة"
+            }
+          },
+          {
+            "k": "set",
+            "src": "images/2026-12/denthouse/set.webp",
+            "label": {
+              "en": "Packaging & stationery",
+              "ar": "الباكجينج والقرطاسية"
+            }
+          },
+          {
+            "k": "card",
+            "src": "images/2026-12/denthouse/card.webp",
+            "label": {
+              "en": "Business card",
+              "ar": "بطاقة العمل"
+            }
+          }
         ],
-        "teaser": { "src": "images/2026-12/denthouse/teaser4.webp", "alt": { "en": "DentHouse — brand cover", "ar": "غلاف براند DentHouse" } },
-        "cover": { "src": "images/2026-12/denthouse/cover2.webp", "alt": { "en": "DentHouse — brand cover", "ar": "غلاف براند DentHouse" } }
+        "teaser": {
+          "src": "images/2026-12/denthouse/teaser4.webp",
+          "alt": {
+            "en": "DentHouse — brand cover",
+            "ar": "غلاف براند DentHouse"
+          }
+        },
+        "cover": {
+          "src": "images/2026-12/denthouse/cover2.webp",
+          "alt": {
+            "en": "DentHouse — brand cover",
+            "ar": "غلاف براند DentHouse"
+          }
+        }
       },
       {
         "id": "mamacare",
@@ -767,7 +979,10 @@
         "world": "mamacare",
         "name": "Mamacare",
         "nameAr": "Mamacare",
-        "industry": { "en": "Mother & baby essentials", "ar": "مستلزمات الأم والطفل" },
+        "industry": {
+          "en": "Mother & baby essentials",
+          "ar": "مستلزمات الأم والطفل"
+        },
         "accent": "#F6B4C1",
         "intro": {
           "en": "MamaCare was born from a simple yet powerful inspiration: the moment we began building our own family. What started as a personal effort to support my wife soon grew into a deeper mission, to simplify and elevate the parenting journey for families everywhere.",
@@ -786,26 +1001,121 @@
           "ar": "اللوجو مستوحى من حضن الأم لطفلها. القوس الصغير هو الطفل، والقوس الكبير هو الأم، ليعكسا رابط الحب والعناية والحماية بينهما."
         },
         "palette": [
-          { "name": { "en": "Mint", "ar": "نعناعي" }, "hex": "#69C2BF" },
-          { "name": { "en": "Pink", "ar": "زهري" }, "hex": "#F6B4C1" },
-          { "name": { "en": "Off-white", "ar": "أوف وايت" }, "hex": "#F7F7F7" },
-          { "name": { "en": "Beige", "ar": "بيج" }, "hex": "#E0CEC7" }
+          {
+            "name": {
+              "en": "Mint",
+              "ar": "نعناعي"
+            },
+            "hex": "#69C2BF"
+          },
+          {
+            "name": {
+              "en": "Pink",
+              "ar": "زهري"
+            },
+            "hex": "#F6B4C1"
+          },
+          {
+            "name": {
+              "en": "Off-white",
+              "ar": "أوف وايت"
+            },
+            "hex": "#F7F7F7"
+          },
+          {
+            "name": {
+              "en": "Beige",
+              "ar": "بيج"
+            },
+            "hex": "#E0CEC7"
+          }
         ],
         "fonts": [
-          { "family": "Cheese Matcha", "role": { "en": "English headings", "ar": "العناوين الإنجليزية" } },
-          { "family": "Palestine", "role": { "en": "Arabic headings", "ar": "العناوين العربية" } },
-          { "family": "Montserrat", "role": { "en": "English text", "ar": "النصوص الإنجليزية" } },
-          { "family": "Tajawal", "role": { "en": "Arabic text", "ar": "النصوص العربية" } }
+          {
+            "family": "Cheese Matcha",
+            "role": {
+              "en": "English headings",
+              "ar": "العناوين الإنجليزية"
+            }
+          },
+          {
+            "family": "Palestine",
+            "role": {
+              "en": "Arabic headings",
+              "ar": "العناوين العربية"
+            }
+          },
+          {
+            "family": "Montserrat",
+            "role": {
+              "en": "English text",
+              "ar": "النصوص الإنجليزية"
+            }
+          },
+          {
+            "family": "Tajawal",
+            "role": {
+              "en": "Arabic text",
+              "ar": "النصوص العربية"
+            }
+          }
         ],
         "applications": [
-          { "k": "tags", "src": "images/2026-12/mamacare/tags.webp", "label": { "en": "Product tags", "ar": "بطاقات المنتجات" } },
-          { "k": "bag", "src": "images/2026-12/mamacare/bag.webp", "label": { "en": "Shopping bag", "ar": "كيس التسوق" } },
-          { "k": "phone", "src": "images/2026-12/mamacare/phone.webp", "label": { "en": "App icon", "ar": "أيقونة التطبيق" } },
-          { "k": "boxes", "src": "images/2026-12/mamacare/boxes.webp", "label": { "en": "Gift boxes", "ar": "علب الهدايا" } },
-          { "k": "cards", "src": "images/2026-12/mamacare/cards.webp", "label": { "en": "Business cards", "ar": "بطاقات العمل" } }
+          {
+            "k": "tags",
+            "src": "images/2026-12/mamacare/tags.webp",
+            "label": {
+              "en": "Product tags",
+              "ar": "بطاقات المنتجات"
+            }
+          },
+          {
+            "k": "bag",
+            "src": "images/2026-12/mamacare/bag.webp",
+            "label": {
+              "en": "Shopping bag",
+              "ar": "كيس التسوق"
+            }
+          },
+          {
+            "k": "phone",
+            "src": "images/2026-12/mamacare/phone.webp",
+            "label": {
+              "en": "App icon",
+              "ar": "أيقونة التطبيق"
+            }
+          },
+          {
+            "k": "boxes",
+            "src": "images/2026-12/mamacare/boxes.webp",
+            "label": {
+              "en": "Gift boxes",
+              "ar": "علب الهدايا"
+            }
+          },
+          {
+            "k": "cards",
+            "src": "images/2026-12/mamacare/cards.webp",
+            "label": {
+              "en": "Business cards",
+              "ar": "بطاقات العمل"
+            }
+          }
         ],
-        "teaser": { "src": "images/2026-12/mamacare/teaser.webp", "alt": { "en": "Mamacare — brand cover", "ar": "غلاف براند Mamacare" } },
-        "cover": { "src": "images/2026-12/mamacare/cover.webp", "alt": { "en": "Mamacare — brand cover", "ar": "غلاف براند Mamacare" } }
+        "teaser": {
+          "src": "images/2026-12/mamacare/teaser.webp",
+          "alt": {
+            "en": "Mamacare — brand cover",
+            "ar": "غلاف براند Mamacare"
+          }
+        },
+        "cover": {
+          "src": "images/2026-12/mamacare/cover.webp",
+          "alt": {
+            "en": "Mamacare — brand cover",
+            "ar": "غلاف براند Mamacare"
+          }
+        }
       },
       {
         "id": "أول بيت",
@@ -1812,30 +2122,37 @@
     ],
     "socialCarousels": [
       {
-        "brand": "Lune Skin",
+        "brand": "200 Burger",
         "slides": [
-          "lune.post",
-          "lune.tile1",
-          "lune.tile4",
-          "lune.tile2",
-          "lune.tile5"
+          {
+            "src": "images/2026-12/200-posts-page-0001-z6lb6.jpg"
+          },
+          {
+            "src": "images/2026-12/200-posts-page-0002-ga91l.jpg"
+          },
+          {
+            "src": "images/2026-12/200-posts-page-0003-m0crx.jpg"
+          },
+          {
+            "src": "images/2026-12/200-posts-page-0004-wnhub.jpg"
+          },
+          {
+            "src": "images/2026-12/200-posts-page-0005-wm31q.jpg"
+          }
         ]
       },
       {
-        "brand": "Hayl Coffee",
+        "brand": "Jarwan Coffee",
         "slides": [
-          "hayl.post",
-          "hayl.cup",
-          "hayl.bag",
-          "hayl.cards"
-        ]
-      },
-      {
-        "brand": "Samra Chocolate",
-        "slides": [
-          "samra.bars",
-          "samra.box",
-          "samra.pattern"
+          {
+            "src": "images/2026-12/porrtt-13-uth2y.png"
+          },
+          {
+            "src": "images/2026-12/porrtt-11-abq7i.png"
+          },
+          {
+            "src": "images/2026-12/porrtt-12-apy0o.png"
+          }
         ]
       }
     ],
