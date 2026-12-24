@@ -711,8 +711,8 @@
           { "k": "cap", "src": "images/2026-12/trip/cap.webp", "label": { "en": "Cap", "ar": "الكاب" } },
           { "k": "cups", "src": "images/2026-12/trip/cups.webp", "label": { "en": "Paper cups", "ar": "الكاسات الورقية" } }
         ],
-        "teaser": { "src": "images/2026-12/trip/teaser2.webp", "alt": { "en": "TRIP — brand cover", "ar": "غلاف براند TRIP" } },
-        "cover": { "src": "images/2026-12/trip/cover2.webp", "alt": { "en": "TRIP — brand cover", "ar": "غلاف براند TRIP" } }
+        "teaser": { "src": "images/2026-12/trip/teaser3.webp", "alt": { "en": "TRIP — brand cover", "ar": "غلاف براند TRIP" } },
+        "cover": { "src": "images/2026-12/trip/cover3.webp", "alt": { "en": "TRIP — brand cover", "ar": "غلاف براند TRIP" } }
       },
       {
         "id": "denthouse",
@@ -758,8 +758,8 @@
           { "k": "set", "src": "images/2026-12/denthouse/set.webp", "label": { "en": "Packaging & stationery", "ar": "الباكجينج والقرطاسية" } },
           { "k": "card", "src": "images/2026-12/denthouse/card.webp", "label": { "en": "Business card", "ar": "بطاقة العمل" } }
         ],
-        "teaser": { "src": "images/2026-12/denthouse/teaser.webp", "alt": { "en": "DentHouse — brand cover", "ar": "غلاف براند DentHouse" } },
-        "cover": { "src": "images/2026-12/denthouse/cover.webp", "alt": { "en": "DentHouse — brand cover", "ar": "غلاف براند DentHouse" } }
+        "teaser": { "src": "images/2026-12/denthouse/teaser2.webp", "alt": { "en": "DentHouse — brand cover", "ar": "غلاف براند DentHouse" } },
+        "cover": { "src": "images/2026-12/denthouse/cover2.webp", "alt": { "en": "DentHouse — brand cover", "ar": "غلاف براند DentHouse" } }
       },
       {
         "id": "أول بيت",
