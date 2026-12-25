@@ -466,7 +466,7 @@
     const ac = regAC || (regAC = new AC()), sr = ac.sampleRate, out = ac.createGain(), hp = ac.createBiquadFilter(), lp = ac.createBiquadFilter(), pk = ac.createBiquadFilter();
     hp.type = "highpass"; hp.frequency.value = 150; lp.type = "lowpass"; lp.frequency.value = 3400; pk.type = "peaking"; pk.frequency.value = 1100; pk.gain.value = 5;   // the horn's narrow, warm voice
     hp.connect(pk).connect(lp).connect(out).connect(ac.destination);
-    out.gain.setValueAtTime(0, ac.currentTime); out.gain.linearRampToValueAtTime(0.62, ac.currentTime + 0.8);
+    out.gain.setValueAtTime(0, ac.currentTime); out.gain.linearRampToValueAtTime(touch ? 1.3 : 0.62, ac.currentTime + 0.2);
     const hz = (m) => 440 * Math.pow(2, (m - 69) / 12), buf = {};
     // one piano string: a few partials, the high ones dying first
     const string = (m) => buf[m] || (buf[m] = (() => {
@@ -484,7 +484,7 @@
     const cs = ac.createBufferSource(); cs.buffer = cr; cs.loop = true; cs.connect(lp); cs.start();
     const G = [43, [59, 62, 66]], D = [38, [57, 61, 66]], A1 = [[0, 1], [78, 1], [81, 1]], A2 = [[79, 1], [78, 1], [73, 1]], A3 = [[71, 1], [73, 1], [74, 1]];
     const S = [[G], [D], [G], [D], [G, A1], [D, A2], [G, A3], [D, [[69, 3]]], [G, [[66, 3]]], [D], [G], [D], [G, A1], [D, A2], [G, A3], [D, [[69, 3]]], [[42, [57, 61, 66]], [[73, 3]]], [[35, [59, 62, 66]], [[78, 3]]], [[40, [55, 59, 64]], [[64, 3]]], [[45, [55, 61, 64]]]];
-    const E = 0.8; let t = ac.currentTime + 0.7, k = 0;
+    const E = 0.8; let t = ac.currentTime + 0.15, k = 0;
     const tick = () => {
       if (onEnd()) return stop();
       while (t < ac.currentTime + 0.6) {
@@ -505,15 +505,17 @@
     const gone = () => !root.isConnected || document.hidden || !scroller.closest(".open");
     root.addEventListener("click", (e) => {
       if (!e.target.closest("[data-play]")) return;
-      if (tune) { tune.stop(); set(false); } else play();
+      if (tune) { off = true; tune.stop(); set(false); loud(false, root); } else { off = false; play(); }
     });
+    let off = false;
     // the record plays by itself as soon as the house opens; the gramophone (or the small record) stops it
     const play = () => {
       if (tune) tune.stop();
-      const me = tune = abTune(() => { if (gone()) { set(false); return true; } return false; }); set(!!me);
-      if (me) setTimeout(() => { if (tune === me && me.ac.state !== "running") { me.stop(); set(false); } }, 900);   // the browser refused sound: wait for a tap
+      loud(true, root);
+      const me = tune = abTune(() => { if (gone()) { set(false); loud(false, root); return true; } return false; }); set(!!me);
+      if (me) setTimeout(() => { if (tune === me && me.ac.state !== "running") { me.stop(); set(false); loud(false, root); } }, 900);   // the browser refused sound: wait for a tap
     };
-    play();
+    play(); nudge(root, () => !off && !tune && !gone(), play);
     // two ways in: scroll and the frame grows around you, or press it and it walks in by itself
     const sec = root.querySelector(".aw-enter"), room = sec.querySelector(".aw-room"), win = room.querySelector(".aw-win"), fr = room.querySelector(".aw-frame");
     const A0 = 0.04, A1 = 0.84; let p = 0, walk = 0;
@@ -551,7 +553,38 @@
     if (!e.target.closest(".teaser,[data-open-all],[data-sheet-prev],[data-sheet-next]")) return;
     const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
     try { regAC = regAC || new AC(); regAC.resume(); } catch (x) {}
+    loud(true); setTimeout(() => { if (!boss) loud(false); }, 4000);
   }, true);
+  // an iPhone on silent mutes music made by the browser; asking for "playback" lets it through like any song (older iPhones need a silent player running beside it)
+  let hush = null, boss = null;   // boss: the brand page whose music is on
+  const loud = (on, who = null) => {
+    if (!on && who && boss !== who) return;   // a page that just closed must not mute the next one
+    boss = on ? who : null;
+    try {
+      if (navigator.audioSession) { navigator.audioSession.type = on ? "playback" : "auto"; return; }
+      if (!/iP(hone|ad|od)/.test(navigator.userAgent) && !(/Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1)) return;
+      if (!on) { if (hush) hush.pause(); return; }
+      if (!hush) {
+        const n = 8000, v = new DataView(new ArrayBuffer(44 + n)), w = (o, s) => [...s].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)));
+        w(0, "RIFF"); v.setUint32(4, 36 + n, true); w(8, "WAVEfmt "); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, 8000, true); v.setUint32(28, 8000, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true); w(36, "data"); v.setUint32(40, n, true);
+        for (let i = 0; i < n; i++) v.setUint8(44 + i, 128);
+        hush = new Audio(URL.createObjectURL(new Blob([v.buffer], { type: "audio/wav" }))); hush.loop = true; hush.setAttribute("playsinline", "");
+      }
+      hush.play().catch(() => {});
+    } catch (x) {}
+  };
+  // if the phone refused the music, or paused it (locked screen, another app), the next touch anywhere on the page starts it
+  const nudge = (root, wants, go) => {
+    const evs = ["touchend", "click", "keydown"], off = () => { evs.forEach((n) => document.removeEventListener(n, on, true)); document.removeEventListener("visibilitychange", on); };
+    const on = (e) => {
+      if (!root.isConnected) return off();
+      if (!wants() || !regAC || (e.target.closest && e.target.closest("[data-play],.t2-play,[data-sheet-close],[data-sheet-back],[data-sheet-prev],[data-sheet-next]"))) return;
+      if (e.type !== "visibilitychange") loud(true, root);
+      regAC.resume().then(() => { if (root.isConnected && wants()) go(); }).catch(() => {});
+    };
+    evs.forEach((n) => document.addEventListener(n, on, { capture: true, passive: true })); document.addEventListener("visibilitychange", on);
+  };
+  const touch = matchMedia("(pointer:coarse)").matches;
   const regLoop = () => regBuf || (regBuf = (async () => {
     const OC = window.OfflineAudioContext || window.webkitOfflineAudioContext, sr = 22050, B = 60 / 76, bars = 8, n = Math.round(bars * 4 * B * sr), hz = (m) => 440 * Math.pow(2, (m - 69) / 12);
     // each sound is made once, very short, then the loop is mixed from them — ready in a moment, even on a phone
@@ -593,28 +626,31 @@
     return { sr, out };
   })().catch(() => { regBuf = null; return null; }));
   const tripMusic = (root, scroller) => {
-    if (root.dataset.world !== "trip") { if (root.dataset.world !== "awal" && regAC && regAC.state === "running") regAC.suspend().catch(() => {}); return; }
+    if (root.dataset.world !== "trip") { if (root.dataset.world !== "awal") { loud(false); if (regAC && regAC.state === "running") regAC.suspend().catch(() => {}); } return; }
     const bt = root.querySelector(".t2-play"); if (!bt) return;
     root.style.setProperty("--awtop", getComputedStyle(scroller).paddingTop);
-    let src = null, gain = null, watch = 0, busy = false;
+    let src = null, gain = null, watch = 0, busy = false, off = false;
     const gone = () => !root.isConnected || document.hidden || !scroller.closest(".open");
     const show = (on) => { root.classList.toggle("is-playing", on); bt.setAttribute("aria-pressed", on); };
-    const stop = () => { clearInterval(watch); show(false); if (!src) return; const s = src, t = regAC.currentTime; src = null; gain.gain.cancelScheduledValues(t); gain.gain.setTargetAtTime(0, t, 0.12); s.stop(t + 0.7); };
+    const stop = () => { clearInterval(watch); show(false); if (!src) return; const s = src, t = regAC.currentTime; src = null; gain.gain.cancelScheduledValues(t); gain.gain.setTargetAtTime(0, t, 0.12); s.stop(t + 0.7); loud(false, root); };
     const start = async () => {
-      if (src || busy) return; busy = true;
+      if (src || busy) return; busy = true; loud(true, root);
       try {
         const AC = window.AudioContext || window.webkitAudioContext; regAC = regAC || new AC(); const up = regAC.resume();
         const L0 = await regLoop(); await Promise.race([up, new Promise((r) => setTimeout(r, 400))]);
-        if (!L0 || gone() || regAC.state !== "running") return;
+        if (!L0 || gone() || regAC.state !== "running") return loud(false, root);
         const b = regAC.createBuffer(1, L0.out.length, L0.sr); b.getChannelData(0).set(L0.out);
-        src = regAC.createBufferSource(); src.buffer = b; src.loop = true; gain = regAC.createGain(); gain.gain.setValueAtTime(0, regAC.currentTime); gain.gain.linearRampToValueAtTime(0.3, regAC.currentTime + 1.6);   // soft, in the background
+        src = regAC.createBufferSource(); src.buffer = b; src.loop = true; gain = regAC.createGain(); gain.gain.setValueAtTime(0, regAC.currentTime); gain.gain.linearRampToValueAtTime(touch ? 0.8 : 0.3, regAC.currentTime + 0.4);   // soft, in the background; a phone speaker needs more
         src.connect(gain).connect(regAC.destination); src.start(); show(true);
         watch = setInterval(() => { if (gone()) stop(); }, 250);
       } catch (x) { show(false); } finally { busy = false; }
     };
-    bt.addEventListener("click", () => (src ? stop() : start()));
-    start();
+    bt.addEventListener("click", () => { off = !!src; src ? stop() : start(); });
+    start(); nudge(root, () => !off && !src && !busy && !gone(), start);
   };
+  // both are made ready while the visitor is still on the home page, so the music starts the moment a brand opens
+  const ready = () => { if (document.querySelector(".teaser")) { load(); regLoop(); } };
+  addEventListener("load", () => setTimeout(ready, 2500));
   // every brand opens with a small sign to scroll
   const downSign = (root, scroller, reduce) => {
     const hero = root.querySelector("header"); if (!hero) return;
