@@ -379,363 +379,155 @@
     ],
     "branding": [
       {
+        "accent": "#8A4730",
+        "applications": [
+          {
+            "k": "sign",
+            "label": {
+              "ar": "رفع اليافطة",
+              "en": "Raising the sign"
+            },
+            "src": "images/2026-12/awal/sign.webp"
+          },
+          {
+            "k": "bag",
+            "label": {
+              "ar": "كيس التسوق",
+              "en": "Shopping bag"
+            },
+            "src": "images/2026-12/awal/bag.webp"
+          },
+          {
+            "k": "billboard",
+            "label": {
+              "ar": "لوحة إعلانية",
+              "en": "Billboard"
+            },
+            "src": "images/2026-12/awal/billboard.webp"
+          },
+          {
+            "k": "cups",
+            "label": {
+              "ar": "أكواب القهوة",
+              "en": "Coffee cups"
+            },
+            "src": "images/2026-12/awal/cups.webp"
+          },
+          {
+            "k": "wrap",
+            "label": {
+              "ar": "تغليف وملصق",
+              "en": "Wrapping & sticker"
+            },
+            "src": "images/2026-12/awal/wrap.webp"
+          },
+          {
+            "k": "cards",
+            "label": {
+              "ar": "بطاقات العمل",
+              "en": "Business cards"
+            },
+            "src": "images/2026-12/awal/cards.webp"
+          },
+          {
+            "k": "front",
+            "label": {
+              "ar": "يافطة المحل",
+              "en": "Storefront sign"
+            },
+            "src": "images/2026-12/awal/front.webp"
+          }
+        ],
+        "closing": {
+          "ar": "شيءٌ من شعور أول بيت",
+          "en": "A little of the feeling of a first home."
+        },
+        "cover": {
+          "alt": {
+            "ar": "غلاف براند أول بيت",
+            "en": "Awal Beit — brand cover"
+          },
+          "src": "images/2026-12/awal/cover.webp"
+        },
         "id": "awal-beit",
-        "layout": "case",
+        "industry": {
+          "ar": "تحف · قهوة · والمزيد",
+          "en": "Antique · Coffee · More"
+        },
+        "layout": "world",
         "name": "Awal Beit",
         "nameAr": "أول بيت",
-        "industry": {
-          "en": "Antique · Coffee · More",
-          "ar": "تحف · قهوة · والمزيد"
-        },
-        "accent": "#8A4730",
-        "tagline": {
-          "en": "Contemporary heritage — an identity for antiques, coffee and more, born from the memory of a first home.",
-          "ar": "تراث بروح معاصرة — هوية لمكان يجمع التحف والقهوة، وُلدت من ذكرى أول بيت."
-        },
-        "logoVector": {
-          "w": 1365,
-          "h": 420,
-          "color": "#494933",
-          "d": "M1250,22L1330,22L1330,50L1292,58L1292,68L1348,70L1350,112L1228,112L1228,66L1250,66ZM876,120L976,120L976,198L948,206L950,354L740,356L742,212L832,212L834,280L876,280ZM160,126L196,158L164,194L158,194L126,162ZM232,126L236,126L268,158L268,162L236,194L232,194L212,172L208,172L200,164L200,158ZM1242,130L1336,130L1336,192L1310,200L1312,350L1216,352L1216,270L1240,268ZM1190,146L1192,382L1008,382L1008,352L1086,326L1094,326L1096,322L972,322L974,258L1000,258L1000,184ZM274,186L358,186L360,252L388,250L388,188L540,188L540,250L630,250L632,186L714,186L714,320L610,324L470,324L470,262L444,260L442,334L16,336L16,208L104,208L106,254L274,252ZM1064,236L1060,258L1112,258L1112,236ZM670,336L674,336L702,364L702,368L684,384L684,388L674,398L670,398L648,374L640,370L640,366ZM564,338L596,368L566,400L562,400L536,372L532,372L508,400L504,400L474,372L478,364L502,340L514,346L536,368Z",
-          "gx": [
-            16,
-            104,
-            274,
-            388,
-            470,
-            540,
-            632,
-            714,
-            740,
-            876,
-            976,
-            1000,
-            1112,
-            1190,
-            1216,
-            1350
-          ],
-          "gy": [
-            22,
-            112,
-            130,
-            186,
-            254,
-            322,
-            356,
-            400
-          ]
-        },
-        "words": {
-          "src": "assets/branding/awwal-bayt/words-text.png",
-          "alt": {
-            "en": "Antique • Coffee • More",
-            "ar": "Antique • Coffee • More"
-          }
-        },
-        "teaser": {
-          "src": "assets/branding/awwal-bayt/teaser.jpg"
-        },
-        "frame": {
-          "src": "assets/branding/awwal-bayt/frame-house.png",
-          "alt": {
-            "en": "The Awal Beit house in an antique gilded frame",
-            "ar": "بيت أول بيت داخل برواز أنتيك مذهّب"
-          }
-        },
-        "storyTitle": {
-          "en": {
-            "src": "assets/branding/awwal-bayt/story-title-en.png",
-            "alt": "Our Story"
+        "palette": [
+          {
+            "cmyk": "31 · 75 · 84 · 28",
+            "hex": "#8A4730",
+            "name": {
+              "ar": "تيراكوتا",
+              "en": "Terracotta"
+            },
+            "rgb": "138 · 71 · 48"
           },
-          "ar": {
-            "src": "assets/branding/awwal-bayt/story-title-ar.png",
-            "alt": "قصة الهوية"
+          {
+            "cmyk": "61 · 53 · 77 · 46",
+            "hex": "#494933",
+            "name": {
+              "ar": "زيتي",
+              "en": "Olive"
+            },
+            "rgb": "73 · 73 · 51"
+          },
+          {
+            "cmyk": "52 · 68 · 78 · 66",
+            "hex": "#3F291B",
+            "name": {
+              "ar": "بنّي القهوة",
+              "en": "Coffee"
+            },
+            "rgb": "63 · 41 · 27"
+          },
+          {
+            "cmyk": "17 · 25 · 39 · 0",
+            "hex": "#D5BA9C",
+            "name": {
+              "ar": "رملي",
+              "en": "Sand"
+            },
+            "rgb": "213 · 186 · 156"
+          },
+          {
+            "cmyk": "8 · 9 · 15 · 0",
+            "hex": "#E8E0D4",
+            "name": {
+              "ar": "عاجي",
+              "en": "Ivory"
+            },
+            "rgb": "232 · 224 · 212"
           }
-        },
+        ],
         "storyParas": {
-          "en": [
-            "In 1410 AH, I first came to Al Khobar, arriving in Dhahran as a student — and the first home I lived in was one of these beautiful villas.",
-            "Since then, that house was never just a passing place to live; it was the beginning of a story whose details stayed in my memory, tied to the most beautiful beginnings.",
-            "Today I wanted to share with you a little of the feeling of a first home — the place that held my first days and left a memory in the heart that is still present."
-          ],
           "ar": [
             "في عام ١٤١٠ هـ، كان لقائي الأول بمدينة الخبر، حين جئت إلى الظهران طالبًا للعلم، وكان أول بيتٍ سكنتُه واحدًا من هذه الفلل الجميلة.",
             "ومنذ ذلك الحين، لم يكن البيت مجرد مسكنٍ عابر، بل كان بداية حكايةٍ بقيت تفاصيلها عالقةً في الذاكرة، وارتبطت بها أجمل البدايات.",
             "أحببتُ أن أشارككم اليوم شيئًا من شعور أول بيت، ذلك المكان الذي احتضن أول أيامي، وترك في القلب ذكرى لا تزال حاضرة."
+          ],
+          "en": [
+            "In 1410 AH, I first came to Al Khobar, arriving in Dhahran as a student — and the first home I lived in was one of these beautiful villas.",
+            "Since then, that house was never just a passing place to live; it was the beginning of a story whose details stayed in my memory, tied to the most beautiful beginnings.",
+            "Today I wanted to share with you a little of the feeling of a first home — the place that held my first days and left a memory in the heart that is still present."
           ]
         },
-        "storyProps": [
-          {
-            "src": "assets/branding/awwal-bayt/cut-radio.png",
-            "alt": {
-              "en": "Vintage radio",
-              "ar": "راديو قديم"
-            },
-            "cls": "radio"
-          },
-          {
-            "src": "assets/branding/awwal-bayt/cut-gramophone.png",
-            "alt": {
-              "en": "Gramophone",
-              "ar": "غرامافون"
-            },
-            "cls": "gramo"
-          }
-        ],
-        "board": [
-          {
-            "src": "assets/branding/awwal-bayt/vb-chair.jpg",
-            "t": "photo",
-            "alt": {
-              "en": "Café chair and table",
-              "ar": "كرسي وطاولة المقهى"
-            },
-            "p": "3,8,27,-3,2",
-            "m": "2,4,46,-3,2"
-          },
-          {
-            "src": "assets/branding/awwal-bayt/vb-house.jpg",
-            "t": "photo",
-            "alt": {
-              "en": "The Awal Beit storefront",
-              "ar": "واجهة أول بيت"
-            },
-            "p": "33,4,31,2,3",
-            "m": "50,10,48,3,3"
-          },
-          {
-            "src": "assets/branding/awwal-bayt/vb-objects.jpg",
-            "t": "photo",
-            "alt": {
-              "en": "Antique objects",
-              "ar": "قطع أنتيك"
-            },
-            "p": "67,12,31,-2,2",
-            "m": "4,40,60,2,2"
-          },
-          {
-            "src": "assets/branding/awwal-bayt/vb-arches.png",
-            "t": "cut",
-            "alt": {
-              "en": "Arched antique vignettes",
-              "ar": "لوحات مقوّسة من عالم البراند"
-            },
-            "p": "30,60,44,0,4",
-            "m": "2,72,96,0,4"
-          },
-          {
-            "src": "assets/branding/awwal-bayt/cut-radio.png",
-            "t": "cut",
-            "alt": {
-              "en": "Vintage radio",
-              "ar": "راديو قديم"
-            },
-            "p": "15,0,16,-7,5",
-            "m": "60,40,36,-6,5"
-          },
-          {
-            "src": "assets/branding/awwal-bayt/cut-rug.png",
-            "t": "cut",
-            "alt": {
-              "en": "Woven rug",
-              "ar": "سجادة منسوجة"
-            },
-            "p": "2,58,25,9,3",
-            "m": "2,57,30,-8,5"
-          },
-          {
-            "src": "assets/branding/awwal-bayt/cut-gramophone.png",
-            "t": "cut",
-            "alt": {
-              "en": "Gramophone",
-              "ar": "غرامافون"
-            },
-            "p": "77,52,21,0,5",
-            "m": "62,52,34,0,5"
-          },
-          {
-            "src": "assets/branding/awwal-bayt/cut-olive.png",
-            "t": "cut",
-            "alt": {
-              "en": "Olive branch",
-              "ar": "غصن زيتون"
-            },
-            "p": "62,48,11,-20,6",
-            "m": "40,64,18,-20,6"
-          },
-          {
-            "src": "assets/branding/awwal-bayt/ribbon.png",
-            "t": "cut",
-            "alt": {
-              "en": "Antique • Coffee • More",
-              "ar": "Antique • Coffee • More"
-            },
-            "p": "38,40,30,-3,6",
-            "m": "20,33,60,-3,6"
-          }
-        ],
-        "story": {
-          "en": "In 1410 AH, I first came to Al Khobar, arriving in Dhahran as a student — and the first home I lived in was one of these beautiful villas. Since then, that house was never just a passing place to live; it was the beginning of a story whose details stayed in my memory, tied to the most beautiful beginnings. Today I wanted to share with you a little of the feeling of a first home — the place that held my first days and left a memory in the heart that is still present.",
-          "ar": "في عام ١٤١٠ هـ، كان لقائي الأول بمدينة الخبر، حين جئت إلى الظهران طالبًا للعلم، وكان أول بيتٍ سكنتُه واحدًا من هذه الفلل الجميلة. ومنذ ذلك الحين، لم يكن البيت مجرد مسكنٍ عابر، بل كان بداية حكايةٍ بقيت تفاصيلها عالقةً في الذاكرة، وارتبطت بها أجمل البدايات. أحببتُ أن أشارككم اليوم شيئًا من شعور أول بيت، ذلك المكان الذي احتضن أول أيامي، وترك في القلب ذكرى لا تزال حاضرة."
+        "tagline": {
+          "ar": "تراث بروح معاصرة — هوية لمكان يجمع التحف والقهوة، وُلدت من ذكرى أول بيت.",
+          "en": "Contemporary heritage — an identity for antiques, coffee and more, born from the memory of a first home."
         },
-        "palette": [
-          {
-            "hex": "#8A4730",
-            "rgb": "138 · 71 · 48",
-            "cmyk": "31 · 75 · 84 · 28",
-            "name": {
-              "en": "Terracotta",
-              "ar": "تيراكوتا"
-            }
+        "teaser": {
+          "alt": {
+            "ar": "غلاف براند أول بيت",
+            "en": "Awal Beit — brand cover"
           },
-          {
-            "hex": "#494933",
-            "rgb": "73 · 73 · 51",
-            "cmyk": "61 · 53 · 77 · 46",
-            "name": {
-              "en": "Olive",
-              "ar": "زيتي"
-            }
-          },
-          {
-            "hex": "#3F291B",
-            "rgb": "63 · 41 · 27",
-            "cmyk": "52 · 68 · 78 · 66",
-            "name": {
-              "en": "Coffee",
-              "ar": "بنّي القهوة"
-            }
-          },
-          {
-            "hex": "#D5BA9C",
-            "rgb": "213 · 186 · 156",
-            "cmyk": "17 · 25 · 39 · 0",
-            "name": {
-              "en": "Sand",
-              "ar": "رملي"
-            }
-          },
-          {
-            "hex": "#E8E0D4",
-            "rgb": "232 · 224 · 212",
-            "cmyk": "8 · 9 · 15 · 0",
-            "name": {
-              "en": "Ivory",
-              "ar": "عاجي"
-            }
-          }
-        ],
-        "fonts": [
-          {
-            "family": "NT Panorama Naskh Mod",
-            "script": "ar",
-            "src": "assets/branding/awwal-bayt/t2-panorama.png"
-          },
-          {
-            "family": "AmmanV3 Sans",
-            "script": "ar",
-            "src": "assets/branding/awwal-bayt/t2-amman.png"
-          },
-          {
-            "family": "Tajawal",
-            "script": "ar",
-            "src": "assets/branding/awwal-bayt/t2-tajawal.png"
-          },
-          {
-            "family": "Stylus BT",
-            "script": "en",
-            "src": "assets/branding/awwal-bayt/t2-stylus.png"
-          },
-          {
-            "family": "Britannic Bold",
-            "script": "en",
-            "src": "assets/branding/awwal-bayt/t2-britannic.png"
-          },
-          {
-            "family": "Get Show",
-            "script": "en",
-            "src": "assets/branding/awwal-bayt/t2-getshow.png"
-          }
-        ],
-        "applications": [
-          {
-            "src": "assets/branding/awwal-bayt/p18.jpg",
-            "label": {
-              "en": "Shopping bag",
-              "ar": "حقيبة التسوق"
-            }
-          },
-          {
-            "src": "assets/branding/awwal-bayt/p19.jpg",
-            "label": {
-              "en": "Billboard",
-              "ar": "لوحة إعلانية"
-            }
-          },
-          {
-            "src": "assets/branding/awwal-bayt/p20.jpg",
-            "label": {
-              "en": "Coffee cup",
-              "ar": "كوب القهوة"
-            }
-          },
-          {
-            "src": "assets/branding/awwal-bayt/p21.jpg",
-            "label": {
-              "en": "Wrapping & sticker",
-              "ar": "تغليف وملصق"
-            }
-          },
-          {
-            "src": "assets/branding/awwal-bayt/p22.jpg",
-            "label": {
-              "en": "Business card",
-              "ar": "بطاقة العمل"
-            }
-          }
-        ],
-        "patternSet": {
-          "band": {
-            "src": "assets/branding/awwal-bayt/pattern-band.png"
-          },
-          "elements": [
-            {
-              "src": "assets/branding/awwal-bayt/el-palm.png",
-              "label": {
-                "en": "Palm tree",
-                "ar": "النخلة"
-              }
-            },
-            {
-              "src": "assets/branding/awwal-bayt/el-star.png",
-              "label": {
-                "en": "Geometric star",
-                "ar": "النجمة الهندسية"
-              }
-            },
-            {
-              "src": "assets/branding/awwal-bayt/el-vessel.png",
-              "label": {
-                "en": "Heritage vessel",
-                "ar": "الجرة التراثية"
-              }
-            }
-          ]
+          "src": "images/2026-12/awal/cover.webp"
         },
-        "closing": {
-          "en": "A little of the feeling of a first home.",
-          "ar": "شيءٌ من شعور أول بيت"
-        },
-        "cover": {
-          "src": ""
-        },
-        "logo": {
-          "src": ""
-        },
-        "pattern": {
-          "src": ""
-        }
+        "world": "awal"
       },
       {
         "id": "trip",

@@ -1,6 +1,6 @@
 /* =====================================================================
    BRAND WORLDS — a brand page designed in the brand's own style
-   (branding item with  layout:"world"  and  world:"trip" | "denthouse" | "mamacare")
+   (branding item with  layout:"world"  and  world:"awal" | "trip" | "denthouse" | "mamacare")
    The texts, colours and mockups come from data/site.json;
    the line art (logo outlines, sketches, lettering) from assets/worlds/art.json,
    which is only downloaded when one of these brands is opened.
@@ -360,6 +360,169 @@
     scroller.addEventListener("scroll", blow, { passive: true });
   };
 
+  /* ============================ AWAL BEIT ============================ */
+  // an old house you walk into: the sign hangs on the wall, a gramophone plays, the gilded frame is the door
+  const AW = "M1431 362H1498.5V386L1467 394V402H1514.5L1515 439H1413V399H1431ZM1427 457H1507.5V508L1485.5 515L1488 642.5H1406V574L1427 573ZM1382.5 443V642.5H1233V617.5L1309 593L1203 591.5V538L1227 533.5V474ZM1278 518V538H1321V518ZM1120 443H1204L1203.5 509L1180 516L1181.5 642H1005.5V518.5H1079L1084 579H1119ZM395 518L465 517L471 556L612 554.5L612.5 499H684V554H708V500.5H836V553.5L913 553L913.5 499.5L982.5 499V614H777.5L777 562H755L754.5 624L395 625.5ZM514 447.5L544 477L514 507L484 477.5ZM575 447.5L605 477L575 507L545 477.5ZM807 628L833 654L807 681L780.5 654.5ZM857.5 627.5L884 654L857.5 680L831.5 654ZM947.5 628L974 654L947.5 681L920.5 655Z";
+  const abLogo = (cls = "", hide = false) => `<svg class="aw-logo ${cls}" viewBox="393 360 1124 323" ${hide ? 'aria-hidden="true"' : 'role="img" aria-label="أول بيت — Awal Beit"'}><path fill-rule="evenodd" d="${AW}"/></svg>`;
+  const abImg = (n, cls = "", alt = "") => img(`awal/${n}.webp`, cls, alt);
+  const NOTES = ["M9 27a5 4 0 1 1-2-3V4l13-3v20a5 4 0 1 1-2-3V7L9 9Z", "M9 27a5 4 0 1 1-2-3V2c2 5 9 6 8 14c-1-4-4-5-6-5Z", "M9 27a5 4 0 1 1-2-3V3h2Z"];
+  // the gramophone: her picture, with the horn, the record and the notes as moving layers
+  const abGramo = () => `<span class="aw-g" aria-hidden="true">${abImg("gramo", "g0")}
+      <svg class="g-rec" viewBox="0 0 1100 1204"><defs><clipPath id="abc${++uid}"><path d="M0 0H672V785H1100V1204H0Z"/></clipPath></defs><g clip-path="url(#abc${uid})">
+        <g transform="translate(570 758) scale(1 .216)"><g class="spin"><path d="M0 0L226 -34A228 228 0 0 1 226 34Z"/><path d="M0 0L-226 -34A228 228 0 0 0 -226 34Z"/><path class="t" d="M0 0L60 -220A228 228 0 0 1 100 -205Z"/><path class="t" d="M0 0L-60 220A228 228 0 0 1 -100 205Z"/></g></g>
+        <g transform="translate(560 751) scale(1 .33)"><g class="spin"><circle r="81" class="lab"/><circle r="70" class="ring"/><path class="lg" fill-rule="evenodd" transform="translate(-53 -56) scale(.055)" d="${AW}"/><circle cx="0" cy="50" r="7" class="dot"/></g></g><circle class="pin" cx="560" cy="748" r="6"/></g></svg>
+      ${abImg("gramo", "g-horn")}
+      <span class="g-notes">${Array.from({ length: 9 }, (_, i) => `<i style="--i:${i};--a:${(i * 53) % 90 - 30}px;--r:${(i * 47) % 50 - 25}deg;--s:${(0.7 + ((i * 3) % 5) * 0.16).toFixed(2)}"><svg viewBox="0 0 22 32"><path d="${NOTES[i % 3]}"/></svg></i>`).join("")}</span></span>`;
+  const awalCover = () => `<span class="aw-cover">${abImg("light", "lt")}${abLogo("", true)}<span class="aw-cg">${abGramo()}</span></span>`;
+
+  const awal = (b, h) => {
+    const T = (key, label = "", cls = "") => A(`awal.text.${key}`, cls, label);
+    const H = (key, en, a, cls = "") => `<h3 class="aw-h ${cls}" data-w="rise">${T(`${L("en", "ar")}_${key}`, L(en, a))}<i aria-hidden="true"></i></h3>`;
+    const apps = (b.applications || []).filter((a) => a && a.src), sign = apps.find((a) => a.k === "sign");
+    const paras = tv(b.storyParas) || [];
+    const motif = (k) => `<i class="mot ${k}"></i>`;
+    const niche = (n, en, a, i) => `<figure class="aw-niche tn${i % 4}" style="--i:${i}"><span>${abImg(n, "n-" + n, L(en, a))}</span></figure>`;
+    const gx = [395, 612.5, 684, 708, 836, 913, 982.5, 1005.5, 1120, 1204, 1227, 1382.5, 1406, 1515], gy = [362, 443, 499, 554, 614, 642.5, 681];
+    // measures as written on her own sketch
+    const dim = (x1, y1, x2, y2, t, i) => { const v = x1 === x2; return `<g class="dim" style="--i:${i}"><path d="M${x1} ${y1}L${x2} ${y2}M${v ? `${x1 - 7} ${y1}h14M${x2 - 7} ${y2}h14` : `${x1} ${y1 - 7}v14M${x2} ${y2 - 7}v14`}"/><text x="${(x1 + x2) / 2 + (v ? (x1 < 800 ? -24 : 24) : 0)}" y="${(y1 + y2) / 2 + (v ? 6 : -9)}">${t}</text></g>`; };
+    const font = (k, name, i) => `<article class="aw-font tn${i % 3}" data-w="rise" style="--i:${i % 3}"><div class="arch">${T(`${k}_big`)}</div><h4 dir="ltr">${name}</h4><div class="abc" role="img" aria-label="${L("Alphabet in", "حروف خط")} ${name}">${T(`${k}_abc`)}${T(`${k}_abc2`)}</div></article>`;
+    const play = `<span class="aw-tag"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="pl" d="M8 5v14l11-7z"/><path class="pa" d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg><b class="on0">${L("Play the record", "شغّل الأسطوانة")}</b><b class="on1">${L("Stop the music", "وقّف الموسيقى")}</b></span>`;
+    return `
+    <article class="sh w w-awal" data-world="awal">
+      <header class="aw-hero">
+        <div class="aw-light" aria-hidden="true">${abImg("light")}</div>
+        <div class="aw-sign" data-w="awhang"><div class="swg"><i class="wire a" aria-hidden="true"></i><i class="wire b" aria-hidden="true"></i>${abLogo("is-block")}</div>
+          <div class="aw-more">${T(`${L("en", "ar")}_more`, L("Antique · Coffee · More", "تحف · قهوة · والمزيد"))}</div></div>
+        <h2 class="w-vh" id="sheet-t">${esc(b.name)}</h2>
+        <div class="aw-table" aria-hidden="true"></div>
+        <div class="aw-still" aria-hidden="true">${abImg("plate", "o-plate")}${abImg("jar", "o-jar")}${abImg("books", "o-books")}<span class="o-candle">${abImg("candle")}<i class="fl"></i></span></div>
+        <button type="button" class="aw-gramo" data-play aria-pressed="false" aria-label="${L("Play or stop the gramophone music", "تشغيل أو إيقاف موسيقى الغرامافون")}">${abGramo()}${play}</button>
+      </header>
+      <div class="aw-mini"><button type="button" data-play aria-pressed="false" aria-label="${L("Stop the music", "وقّف الموسيقى")}"><i></i></button></div>
+
+      <section class="aw-enter"><div class="aw-room">
+        <div class="aw-win">${abImg("house", "", L("The Awal Beit house at dusk", "بيت أول بيت وقت المغرب"))}<i class="glow" aria-hidden="true"></i></div>
+        <div class="aw-frame" aria-hidden="true"><i class="nail"></i>${abImg("frame")}</div>
+        <div class="aw-in" aria-hidden="true">${T(`${L("en", "ar")}_story`)}</div>
+      </div></section>
+
+      <section class="aw-story">
+        <div class="aw-letter" data-w="rise">
+          <span class="stamp" aria-hidden="true">${motif("palm")}<b>${L("1410 AH", "١٤١٠ هـ")}</b></span>
+          <h3 class="w-vh">${L("Our Story", "قصة الهوية")}</h3>
+          ${paras.map((p) => `<p>${esc(p)}</p>`).join(`<i class="sep" aria-hidden="true">${motif("star")}</i>`)}
+          <span class="seal" aria-hidden="true">${motif("vessel")}</span>
+        </div>
+        <div class="aw-props" aria-hidden="true">${abImg("stool", "p-stool")}${abImg("books2", "p-books")}</div>
+      </section>
+
+      <section class="aw-pieces">
+        ${H("pieces", "Every piece tells a story", "لكل قطعة حكاية", "is-sand")}
+        <div class="aw-niches" data-w="niches">${[["bust", "Marble bust", "تمثال نصفي"], ["vase", "Olive vase", "مزهرية زيتون"], ["plate2", "Painted plate", "صحن مزخرف"], ["books2", "Old books", "كتب قديمة"], ["candle", "Brass candlestick", "شمعدان نحاسي"], ["jar", "Clay jar", "جرة فخار"]].map((n, i) => niche(...n, i)).join("")}</div>
+      </section>
+
+      <section class="aw-make is-paper">
+        ${H("logo", "From sketch to logo", "من السكتش للوجو")}
+        <svg class="aw-draft" data-w="draft" viewBox="318 268 1274 494" role="img" aria-label="${L("Awal Beit logo drawn on its construction grid", "لوجو أول بيت مرسوم على شبكة البناء")}">
+          <defs><pattern id="abh" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V7" stroke="#3f291b" stroke-width="1.6"/></pattern></defs>
+          ${gy.map((y, i) => `<line class="gl" x1="340" x2="1570" y1="${y}" y2="${y}" pathLength="1" style="--i:${i}"/>`).join("")}${gx.map((x, i) => `<line class="gl" y1="322" y2="721" x1="${x}" x2="${x}" pathLength="1" style="--i:${i + 3}"/>`).join("")}
+          ${dim(395, 300, 1515, 300, "8.5x", 0)}${dim(395, 738, 745, 738, "4x", 1)}${dim(465, 412, 632, 412, "1.5x", 6)}${dim(1204, 338, 1408, 338, "2x", 7)}${dim(1005.5, 738, 1182, 738, "1.5x", 2)}${dim(1227, 738, 1515, 738, "3x", 3)}${dim(1566, 362, 1566, 642.5, "3x", 4)}${dim(346, 443, 346, 625, "2.5x", 5)}
+          <path class="hatch" fill="url(#abh)" fill-rule="evenodd" d="${AW}"/><path class="full" fill-rule="evenodd" d="${AW}"/>
+          ${AW.split("Z").filter(Boolean).map((d, i) => `<path class="pen" pathLength="1" d="${d}Z" style="--i:${i}"/>`).join("")}
+        </svg>
+        ${sign ? `<figure class="aw-photo is-wide" data-w="zoom">${h.media(sign, { cls: "bc-img" })}</figure>` : ""}
+      </section>
+
+      <section class="aw-colour">
+        ${H("colour", "Color palette", "لوحة الألوان", "is-sand")}
+        <div class="aw-lps" data-w="lps">${(b.palette || []).map((p, i) => swatchBtn(p, i, `aw-lp${dark(p.hex) ? "" : " is-pale"}`, `<i class="disc" aria-hidden="true"></i><span class="slv">${abLogo("", true)}<b>${esc(tv(p.name))}</b><span dir="ltr">${esc(p.hex)}</span><small dir="ltr">RGB ${rgb(p.hex)}</small></span>`)).join("")}</div>
+      </section>
+
+      <section class="aw-type is-paper">
+        <div class="aw-th">${H("type", "Typography", "الخطوط")}<button type="button" class="aw-radio" data-play aria-pressed="false" data-w="rise" aria-label="${L("Play or stop the radio", "تشغيل أو إيقاف الراديو")}">${abImg("radio")}<i class="dial"></i></button></div>
+        <div class="aw-fonts">${font("p", "NT Panorama Naskh", 0)}${font("a", "AmmanV3 Sans", 1)}${font("t", "Tajawal", 2)}${font("y", "Stylus BT", 3)}${font("b", "Britannic Bold", 4)}${font("g", "Get Show", 5)}</div>
+      </section>
+
+      <section class="aw-pat">
+        ${H("pattern", "The pattern", "النقشة", "is-sand")}
+        <div class="aw-rug" data-w="rug" data-soon aria-hidden="true"><div class="weave">${Array.from({ length: 5 }, (_, r) => `<div class="row r${r}">${Array.from({ length: 15 }, (_, c) => motif(["palm", "star", "vessel"][(c + r) % 3])).join("")}</div>`).join("")}</div><i class="roll"></i></div>
+      </section>
+
+      <section class="aw-mock is-paper">
+        ${H("mock", "In real life", "على أرض الواقع")}
+        <div class="aw-album">${apps.filter((a) => a !== sign).map((a) => `<figure class="aw-photo k-${esc(a.k || "x")}" data-w="zoom">${h.media(a, { cls: "bc-img" })}</figure>`).join("")}</div>
+      </section>
+
+      <footer class="aw-end">
+        <div class="aw-light" aria-hidden="true">${abImg("light")}</div>
+        <div class="aw-sign is-end" data-w="awhang"><div class="swg">${abLogo("is-block")}</div><p>${esc(tv(b.closing) || "")}</p></div>
+        <div class="aw-still is-end" aria-hidden="true">${abImg("vase", "o-vase")}${abImg("radio", "o-radio")}${abImg("bust", "o-bust")}</div>
+        <div class="aw-table" aria-hidden="true"></div>
+      </footer>
+    </article>`;
+  };
+
+  // the record: a short tune written for this page (maqam Hijaz), played by the browser itself — no sound file
+  let tune = null;
+  const abTune = (onEnd) => {
+    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null;
+    const ac = new AC(), sr = ac.sampleRate, out = ac.createGain(), hp = ac.createBiquadFilter(), lp = ac.createBiquadFilter(), pk = ac.createBiquadFilter();
+    hp.type = "highpass"; hp.frequency.value = 230; lp.type = "lowpass"; lp.frequency.value = 3600; pk.type = "peaking"; pk.frequency.value = 1100; pk.gain.value = 5;   // the horn's narrow, warm voice
+    hp.connect(pk).connect(lp).connect(out).connect(ac.destination);
+    out.gain.setValueAtTime(0, ac.currentTime); out.gain.linearRampToValueAtTime(0.62, ac.currentTime + 0.8);
+    const HZ = [146.83, 155.56, 185, 196, 220, 233.08, 261.63, 293.66], buf = {};
+    const pluck = (f) => buf[f] || (buf[f] = (() => {
+      const n = Math.floor(sr * 1.7), B = ac.createBuffer(1, n, sr), d = B.getChannelData(0), N = Math.round(sr / f), r = new Float32Array(N); let p = 0;
+      for (let i = 0; i < N; i++) r[i] = Math.random() * 2 - 1; for (let k = 0; k < 2; k++) for (let i = 1; i < N; i++) r[i] = (r[i] + r[i - 1]) / 2;
+      for (let i = 0; i < n; i++) { const q = (p + 1) % N, v = r[p]; d[i] = v * Math.min(1, (n - i) / 2000); r[p] = (v * 0.52 + r[q] * 0.48) * 0.9955; p = q; }
+      return B; })());
+    const hit = (t, low) => { const o = ac.createOscillator(), g = ac.createGain(); o.frequency.setValueAtTime(low ? 150 : 520, t); o.frequency.exponentialRampToValueAtTime(low ? 95 : 300, t + 0.09); g.gain.setValueAtTime(low ? 0.5 : 0.09, t); g.gain.exponentialRampToValueAtTime(0.001, t + (low ? 0.26 : 0.07)); o.connect(g).connect(hp); o.start(t); o.stop(t + 0.3); };
+    const note = (t, f, v) => { const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = pluck(f); s.playbackRate.value = (f * (Math.round(sr / f) + 0.48) / sr) * (1 + Math.sin(t * 2.1) * 0.0035); g.gain.value = v; s.connect(g).connect(hp); s.start(t); };
+    // the needle on old shellac
+    const cr = ac.createBuffer(1, sr * 3, sr), cd = cr.getChannelData(0); for (let i = 0; i < cd.length; i++) cd[i] = (Math.random() * 2 - 1) * 0.012; for (let k = 0; k < 42; k++) { const at = Math.floor(Math.random() * (cd.length - 60)), a = 0.1 + Math.random() * 0.25; for (let i = 0; i < 50; i++) cd[at + i] += (Math.random() * 2 - 1) * a * (1 - i / 50); }
+    const cs = ac.createBufferSource(); cs.buffer = cr; cs.loop = true; cs.connect(lp); cs.start();
+    const S = [[4, 2], [3, 1], [2, 1], [3, 2], [4, 2], [5, 1], [4, 1], [3, 1], [2, 1], [1, 2], [0, 2], [0, 1], [1, 1], [2, 2], [3, 1], [2, 1], [1, 2], [2, 1], [1, 1], [0, 4], [-1, 2], [7, 2], [6, 1], [5, 1], [4, 2], [5, 1], [6, 1], [5, 1], [4, 1], [3, 2], [4, 1], [3, 1], [2, 2], [3, 1], [2, 1], [1, 1], [2, 1], [3, 2], [1, 2], [0, 3], [1, 1], [0, 4]];
+    const E = 0.31; let t = ac.currentTime + 0.7, k = 0, beat = 0;
+    const tick = () => {
+      if (onEnd()) return stop();
+      while (t < ac.currentTime + 0.6) {
+        const [n, len] = S[k % S.length]; k++;
+        if (n >= 0) { note(t, HZ[n], 0.85); if (len > 1) note(t + E * (len - 0.5), HZ[n], 0.4); if (n < 2 || len > 2) note(t, HZ[0] / 2, 0.4); }
+        for (let i = 0; i < len; i++, beat++) { const m = beat % 8; if (m === 0 || m === 4) hit(t + i * E, true); else if (m === 1 || m === 3 || m === 6) hit(t + i * E, false); }
+        t += len * E;
+      }
+    };
+    const id = setInterval(tick, 200);
+    const stop = () => { clearInterval(id); out.gain.cancelScheduledValues(ac.currentTime); out.gain.setTargetAtTime(0, ac.currentTime, 0.12); setTimeout(() => ac.close().catch(() => {}), 700); tune = null; };
+    ac.resume(); tick();
+    return { stop };
+  };
+  const awalRoom = (root, scroller, reduce) => {
+    if (root.dataset.world !== "awal") return;
+    const set = (on) => { root.classList.toggle("is-playing", on); root.querySelectorAll("[data-play]").forEach((x) => x.setAttribute("aria-pressed", on)); };
+    const gone = () => !root.isConnected || document.hidden || !scroller.closest(".open");
+    root.addEventListener("click", (e) => {
+      if (!e.target.closest("[data-play]")) return;
+      if (tune) { tune.stop(); set(false); } else { tune = abTune(() => { if (gone()) { set(false); return true; } return false; }); set(!!tune); }
+    });
+    // the frame grows with the scroll until you are inside the house
+    const sec = root.querySelector(".aw-enter"), room = sec.querySelector(".aw-room"), win = sec.querySelector(".aw-win"), fr = sec.querySelector(".aw-frame");
+    const place = () => {
+      if (!root.isConnected) { scroller.removeEventListener("scroll", ask); removeEventListener("resize", ask); return; }
+      root.style.setProperty("--awtop", getComputedStyle(scroller).paddingTop);   // sticky parts sit under the sheet's top bar
+      const vw = room.clientWidth, vh = room.clientHeight, run = sec.offsetHeight - vh, top = sec.getBoundingClientRect().top - scroller.getBoundingClientRect().top;
+      const raw = reduce ? 0 : Math.max(0, Math.min(1, -top / (run || 1))), p = Math.max(0, Math.min(1, (raw - 0.06) / 0.7));
+      const fh = Math.min(vh * 0.7, (vw * 0.8) / 0.9125), fw = fh * 0.9125, w0 = fw * 0.6716, h0 = fh * 0.6904, k = Math.exp(Math.log(Math.max(vw / w0, vh / h0) * 1.04) * p * p * (3 - 2 * p));
+      win.style.width = `${Math.min(vw, w0 * k + 2)}px`; win.style.height = `${Math.min(vh, h0 * k + 2)}px`;
+      fr.style.width = `${fw}px`; fr.style.height = `${fh}px`; fr.style.transform = `translate(-50%,-50%) scale(${k.toFixed(4)})`;
+      fr.style.visibility = p >= 1 ? "hidden" : "";
+      room.style.setProperty("--p", p.toFixed(3)); room.style.setProperty("--in", Math.max(0, Math.min(1, (raw - 0.72) / 0.18)).toFixed(3));
+    };
+    let q = false; const ask = () => { if (!q) { q = true; requestAnimationFrame(() => { q = false; place(); }); } };
+    if (reduce) sec.classList.add("still");
+    scroller.addEventListener("scroll", ask, { passive: true }); addEventListener("resize", ask); place();
+  };
+
   /* ============================== shared ============================== */
   let art = null;
   const load = () => (art || (art = fetch("assets/worlds/art.json").then((r) => r.json()).catch(() => { art = null; return null; })));
@@ -389,6 +552,7 @@
     if (!root.isConnected) return;
     if (data) fill(root, data);
     if (!reduce) { mamaEyes(root); tripWind(root, scroller); }
+    awalRoom(root, scroller, reduce);
     const els = [...root.querySelectorAll("[data-w]")];
     requestAnimationFrame(() => {
       root.classList.add("ready");
@@ -402,6 +566,6 @@
       navigator.clipboard.writeText(s.dataset.hex).then(() => { s.classList.add("copied"); s.dataset.msg = L("Copied", "انتسخ"); setTimeout(() => s.classList.remove("copied"), 1300); }).catch(() => {});
     });
   };
-  const covers = { mamacare: mamaCover };
-  window.MMWorlds = { trip, denthouse, mamacare, mount, covers, eyes: mamaEyes };
+  const covers = { mamacare: mamaCover, awal: awalCover };
+  window.MMWorlds = { trip, denthouse, mamacare, awal, mount, covers, eyes: mamaEyes };
 })();
