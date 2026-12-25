@@ -799,6 +799,10 @@ body:has(.sheet.open .sh.w) main *{animation-play-state:paused!important}
 .t2-play i:nth-child(2){background:#f2b632}.t2-play i:nth-child(3){background:#d22027}.t2-play i:nth-child(4){background:#f1e6d1}
 .is-playing .t2-play i{animation:t2Eq .79s ease-in-out calc(var(--k,0)*-.23s) infinite alternate}
 .t2-play i:nth-child(2){--k:1}.t2-play i:nth-child(3){--k:2.4}.t2-play i:nth-child(4){--k:3.1}
+.t2-song{position:absolute;left:88px;top:-11px;width:min(300px,calc(100vw - 112px));height:80px;transition:opacity .35s,transform .35s}.t2-song.is-away{opacity:0;transform:translateX(-24px);pointer-events:none}
+.t2-song iframe{display:block;border:0;border-radius:12px}
+@media (max-width:900px){.w-trip.has-song .w-down{bottom:112px}}
+@media (max-width:900px) and (max-height:640px){.w-trip.has-song .w-down{display:none}}
 @keyframes t2Eq{from{transform:scaleY(.25)}60%{transform:scaleY(.9)}to{transform:scaleY(.5)}}
 .w-trip:not(.is-playing) .t2-play::after{content:"";position:absolute;width:34px;height:3px;border-radius:2px;background:#f1e6d1;transform:rotate(-45deg)}
 

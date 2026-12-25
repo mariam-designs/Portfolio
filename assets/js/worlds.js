@@ -592,6 +592,38 @@
     for (let i = 0; i < n; i++) out[i] /= top;
     return { sr, out };
   })().catch(() => { regBuf = null; return null; }));
+  /* TRIP song: HUGEL, SOLTO — Jamaican (Bam Bam), played by Spotify's own official player (a preview, or the whole
+     song for visitors signed in to Spotify). If Spotify cannot load, the page falls back to its own reggae loop. */
+  const TRIP_SONG = "spotify:track:7e4zDInS6tA2jwzphvs2Ay";
+  let spApi = null;
+  const spotify = () => spApi || (spApi = new Promise((ok, no) => {
+    window.onSpotifyIframeApiReady = ok;
+    const s = document.createElement("script"); s.src = "https://open.spotify.com/embed/iframe-api/v1"; s.async = true; s.onerror = no; document.head.append(s);
+    setTimeout(no, 6000);
+  }).catch((x) => { spApi = null; throw x; }));
+  const songCard = (root, scroller, bt, gone, show, fallback) => {
+    const box = document.createElement("div"), slot = document.createElement("div"); box.className = "t2-song"; box.append(slot); bt.after(box);
+    spotify().then((api) => {
+      if (gone()) return;
+      root.classList.add("has-song");
+      api.createController(slot, { uri: TRIP_SONG, width: "100%", height: 80 }, (c) => {
+        let want = true, on = false, watch = 0, held = 0;
+        const end = () => { clearInterval(watch); want = false; show(false); try { c.pause(); } catch (x) {} if (!scroller.closest(".open")) try { c.destroy(); } catch (x) {} };
+        c.addListener("ready", () => { if (want && !gone()) c.play(); });
+        c.addListener("playback_update", (e) => {
+          const d = e.data, was = on;
+          if (!d.isPaused && performance.now() - held < 2500) { c.pause(); return; }   // it was just stopped: a late update must not bring it back
+          on = !d.isPaused; if (gone()) return; show(on); if (on) want = true;
+          if (was && !on) { if (want && d.duration && (d.position === 0 || d.position >= d.duration - 400)) setTimeout(() => { if (want && !gone()) { c.seek(0); c.play(); } }, 250); else want = false; }   // the song ended: again
+        });
+        bt.addEventListener("click", () => { want = !on; if (on) { held = performance.now(); on = false; c.pause(); } else { held = 0; c.resume(); on = true; } show(on); });
+        watch = setInterval(() => { if (gone()) end(); }, 250);
+      });
+      // the card stays with the hero; further down only the round button remains
+      const tuck = () => box.classList.toggle("is-away", scroller.scrollTop > scroller.clientHeight * 0.45);
+      scroller.addEventListener("scroll", tuck, { passive: true }); tuck();
+    }).catch(() => { box.remove(); if (!gone()) fallback(); });
+  };
   const tripMusic = (root, scroller) => {
     if (root.dataset.world !== "trip") { if (root.dataset.world !== "awal" && regAC && regAC.state === "running") regAC.suspend().catch(() => {}); return; }
     const bt = root.querySelector(".t2-play"); if (!bt) return;
@@ -612,8 +644,7 @@
         watch = setInterval(() => { if (gone()) stop(); }, 250);
       } catch (x) { show(false); } finally { busy = false; }
     };
-    bt.addEventListener("click", () => (src ? stop() : start()));
-    start();
+    songCard(root, scroller, bt, gone, show, () => { bt.addEventListener("click", () => (src ? stop() : start())); start(); });
   };
   // every brand opens with a small sign to scroll
   const downSign = (root, scroller, reduce) => {
