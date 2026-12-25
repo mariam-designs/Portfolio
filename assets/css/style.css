@@ -144,7 +144,7 @@ em { font-family: var(--serif); font-style: normal; font-weight: 400; background
 .logo:hover img { filter: drop-shadow(0 0 10px rgba(192,132,252,.7)); }
 .logo.hold img { opacity: 0; }
 .nav { justify-self: center; position: relative; display: flex; gap: 2px; }
-.nav a { position: relative; z-index: 1; padding: 8px 13px; border-radius: 999px; font-size: var(--fs-s); color: var(--muted); transition: color .35s; }
+.nav a { position: relative; white-space: nowrap; z-index: 1; padding: 8px 13px; border-radius: 999px; font-size: var(--fs-s); color: var(--muted); transition: color .35s; }
 .nav a:hover, .nav a.on { color: var(--text); }
 .nav-ind { position: absolute; top: 0; height: 100%; border-radius: 999px; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.08); opacity: 0; transition: transform .55s var(--ease), width .55s var(--ease), opacity .3s; }
 .actions { display: flex; align-items: center; gap: 6px; }
@@ -556,6 +556,8 @@ svg.art { direction: ltr; unicode-bidi: isolate; }
 }
 
 /* ---------- Responsive ---------- */
+.cv-btn { white-space: nowrap; }
+@media (max-width: 1060px) { .cv-btn .cv-label { display: none; } .cv-btn { width: 40px; padding: 0; justify-content: center; } }
 @media (max-width: 1100px) {
   .nav a { padding: 8px 9px; }
   .t-cover { grid-column: 1 / -1; grid-row: auto; }
