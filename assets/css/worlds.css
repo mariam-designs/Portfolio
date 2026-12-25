@@ -797,7 +797,7 @@ body:has(.sheet.open .sh.w) main *{animation-play-state:paused!important}
 .t2-play{position:absolute;left:18px;top:0;display:flex;align-items:center;justify-content:center;gap:4px;width:58px;height:58px;padding:0;border-radius:50%;background:#1b120a;border:2px solid #eb9223;box-shadow:0 8px 20px rgba(0,0,0,.45)}
 .t2-play i{width:4px;height:24px;border-radius:3px;background:#1a9a63;transform:scaleY(.22)}
 .t2-play i:nth-child(2){background:#f2b632}.t2-play i:nth-child(3){background:#d22027}.t2-play i:nth-child(4){background:#f1e6d1}
-.is-playing .t2-play i{animation:t2Eq .59s ease-in-out calc(var(--k,0)*-.17s) infinite alternate}
+.is-playing .t2-play i{animation:t2Eq .79s ease-in-out calc(var(--k,0)*-.23s) infinite alternate}
 .t2-play i:nth-child(2){--k:1}.t2-play i:nth-child(3){--k:2.4}.t2-play i:nth-child(4){--k:3.1}
 @keyframes t2Eq{from{transform:scaleY(.25)}60%{transform:scaleY(.9)}to{transform:scaleY(.5)}}
 .w-trip:not(.is-playing) .t2-play::after{content:"";position:absolute;width:34px;height:3px;border-radius:2px;background:#f1e6d1;transform:rotate(-45deg)}

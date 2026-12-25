@@ -544,9 +544,7 @@
     scroller.addEventListener("scroll", ask, { passive: true }); addEventListener("resize", ask); place();
   };
 
-  /* ===== music in the brand pages =====
-     TRIP plays a recorded track: put its path in TRIP_TRACK. While it is empty the page is silent and has no music button. */
-  const TRIP_TRACK = "";
+  /* ===== TRIP music: an original one-drop reggae loop (the version Mariam chose), made by the browser itself — no sound file ===== */
   let regAC = null, regBuf = null;
   // phones only allow sound that starts from a tap, so the tap that opens a brand also wakes the player
   document.addEventListener("click", (e) => {
@@ -554,11 +552,49 @@
     const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
     try { regAC = regAC || new AC(); regAC.resume(); } catch (x) {}
   }, true);
-  const regLoop = () => regBuf || (regBuf = fetch(TRIP_TRACK).then((r) => r.arrayBuffer()).then((d) => new Promise((ok, no) => regAC.decodeAudioData(d, ok, no))).catch(() => { regBuf = null; return null; }));
+  const regLoop = () => regBuf || (regBuf = (async () => {
+    const OC = window.OfflineAudioContext || window.webkitOfflineAudioContext, sr = 22050, B = 60 / 76, bars = 8, n = Math.round(bars * 4 * B * sr), hz = (m) => 440 * Math.pow(2, (m - 69) / 12);
+    // each sound is made once, very short, then the loop is mixed from them — ready in a moment, even on a phone
+    let oc = null, bus = null; const jobs = {}, plan = [];
+    const put = (at, key, dur, make, wet) => { if (!jobs[key]) { oc = new OC(1, Math.ceil(dur * sr), sr); bus = oc.destination; make(0); jobs[key] = oc.startRendering().then((b) => b.getChannelData(0)); } plan.push([Math.round(at * sr), key, wet]); };
+    const nb = new Float32Array(sr), nd = nb; for (let i = 0; i < sr; i++) nd[i] = Math.random() * 2 - 1;
+    const env = (t, a, hold, r, v, to) => { const g = oc.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + a); g.gain.setValueAtTime(v, t + a + hold); g.gain.exponentialRampToValueAtTime(0.0008, t + a + hold + r); g.connect(to); return g; };
+    const filt = (type, f, q, to) => { const b = oc.createBiquadFilter(); b.type = type; b.frequency.value = f; b.Q.value = q; b.connect(to); return b; };
+    const osc = (type, f, t, d, to, det = 0) => { const o = oc.createOscillator(); o.type = type; o.frequency.value = f; o.detune.value = det; o.connect(to); o.start(t); o.stop(t + d); return o; };
+    const noise = (t, d, to) => { const s = oc.createBufferSource(), nB = oc.createBuffer(1, sr, sr); nB.getChannelData(0).set(nb); s.buffer = nB; s.connect(to); s.start(t, 0.1, d); };
+    const chop = (t, ch, v) => { const g = env(t, 0.004, 0.035, 0.07, v, filt("bandpass", 1500, 0.8, bus)); ch.forEach((m, i) => { osc("sawtooth", hz(m), t + i * 0.004, 0.16, g, 5); }); };
+    const organ = (t, ch, v) => { const g = env(t, 0.008, 0.06, 0.06, v, filt("lowpass", 1100, 0.6, bus)); ch.forEach((m) => { osc("triangle", hz(m - 12), t, 0.2, g); osc("sine", hz(m), t, 0.2, g); }); };
+    const bass = (t, m, d, v) => { const g = env(t, 0.012, d * 0.7, 0.12, v, filt("lowpass", 620, 0.7, bus)); osc("triangle", hz(m), t, d + 0.2, g); osc("sine", hz(m), t, d + 0.2, g); };
+    const kick = (t, v) => { const g = env(t, 0.003, 0.03, 0.2, v, bus), o = osc("sine", 110, t, 0.3, g); o.frequency.exponentialRampToValueAtTime(46, t + 0.12); };
+    const rim = (t, v) => { noise(t, 0.05, env(t, 0.001, 0.006, 0.05, v, filt("bandpass", 1750, 3, bus))); osc("triangle", 820, t, 0.05, env(t, 0.001, 0.004, 0.035, v * 0.5, bus)); };
+    const hat = (t, v) => noise(t, 0.06, env(t, 0.001, 0.004, 0.04, v, filt("highpass", 6500, 0.7, bus)));
+    const tom = (t, f, v) => { const g = env(t, 0.002, 0.02, 0.16, v, bus), o = osc("sine", f, t, 0.25, g); o.frequency.exponentialRampToValueAtTime(f * 0.72, t + 0.16); };
+    const lead = (t, m, d, v) => { const g = env(t, 0.035, Math.max(0.05, d - 0.09), 0.1, v, filt("lowpass", 2300, 0.8, bus)), a = osc("square", hz(m), t, d + 0.15, g, -4), b = osc("sawtooth", hz(m), t, d + 0.15, g, 5), l = oc.createOscillator(), lg = oc.createGain(); l.frequency.value = 5.2; lg.gain.value = hz(m) * 0.006; l.connect(lg); lg.connect(a.frequency); lg.connect(b.frequency); l.start(t); l.stop(t + d + 0.15); };
+    const G = [43, [59, 62, 67]], Em = [40, [59, 64, 67]], C = [48, [60, 64, 67]], D = [38, [57, 62, 66]];
+    const song = [[G, G], [Em, Em], [C, C], [D, D], [G, G], [Em, Em], [C, D], [G, G]];
+    const mel = [[[0.5, 71, 0.5], [1, 74, 1], [2.5, 71, 0.5], [3, 69, 1]], [[0, 67, 2]], [[0.5, 76, 0.5], [1, 74, 1], [2.5, 72, 0.5], [3, 71, 1]], [[0, 69, 2], [3, 71, 0.5], [3.5, 72, 0.5]], [[0, 74, 1.4], [1.5, 71, 0.5], [2, 67, 1], [3, 69, 1]], [[0, 71, 1], [1, 67, 1.5]], [[0, 64, 1], [1, 67, 1], [2, 69, 1], [3, 66, 0.9]], [[0, 67, 2.6]]];
+    const Chop = (t, c, v) => put(t, `c${c}${v}`, 0.2, (o) => chop(o, c, v)), Organ = (t, c, v) => put(t, `o${c}${v}`, 0.25, (o) => organ(o, c, v)), Bass = (t, m, d, v) => put(t, `b${m}${d}${v}`, d + 0.25, (o) => bass(o, m, d, v)), Kick = (t, v) => put(t, `k${v}`, 0.32, (o) => kick(o, v)), Rim = (t, v) => put(t, `r${v}`, 0.08, (o) => rim(o, v)), Hat = (t, v) => put(t, `h${v}`, 0.07, (o) => hat(o, v)), Tom = (t, f, v) => put(t, `t${f}`, 0.27, (o) => tom(o, f, v)), Lead = (t, m, d, v) => put(t, `l${m}${d}`, d + 0.17, (o) => lead(o, m, d, v), 1);
+    for (let b = 0; b < bars; b++) {
+      const at = (x) => { const w = Math.floor(x), f = x - w; return (b * 4 + w + (f === 0.5 ? 0.56 : f)) * B; };   // a little swing on the off-beat
+      for (let q = 0; q < 4; q++) { const ch = song[b][q >> 1]; Chop(at(q + 0.5), ch[1], 0.085); Organ(at(q + 0.5), ch[1], 0.06); Organ(at(q + 0.75), ch[1], 0.03); Hat(at(q), 0.05); Hat(at(q + 0.5), 0.085); }
+      const [r1] = song[b][0], [r2] = song[b][1];
+      Bass(at(0), r1, 0.55, 0.3); Bass(at(1), r1 + 7 > 50 ? r1 - 5 : r1 + 7, 0.3, 0.22); Bass(at(1.5), r1, 0.3, 0.25); Bass(at(2.5), r2, 0.3, 0.27); Bass(at(3), r2 + 4 - (r2 === 40 ? 1 : 0), 0.3, 0.22); Bass(at(3.5), r2 + 7 > 50 ? r2 - 5 : r2 + 7, 0.3, 0.22);
+      Kick(at(2), 0.5); Rim(at(2), 0.34);
+      if (b % 4 === 3) { Rim(at(3.25), 0.16); Tom(at(3.5), 260, 0.16); Tom(at(3.75), 200, 0.18); }
+      mel[b].forEach(([x, m, d]) => Lead(at(x), m, d * B, 0.05));
+    }
+    const snd = {}; await Promise.all(Object.keys(jobs).map(async (k) => { snd[k] = await jobs[k]; }));
+    const out = new Float32Array(n), send = new Float32Array(n);
+    for (const [at, k, wet] of plan) { const s = snd[k]; for (let i = 0; i < s.length; i++) { const j = (at + i) % n; out[j] += s[i]; if (wet) send[j] += s[i]; } }
+    const gap = Math.round(B * 0.75 * sr), line = new Float32Array(gap); let w = 0, y = 0;   // the dub echo; the second pass joins the end to the start
+    for (let i = 0; i < n * 2; i++) { const j = i % n; y += (line[w] - y) * 0.38; line[w] = send[j] + y * 0.36; if (i >= n) out[j] += y * 0.34; w = (w + 1) % gap; }
+    let top = 0; for (const v of out) if (Math.abs(v) > top) top = Math.abs(v);
+    for (let i = 0; i < n; i++) out[i] /= top;
+    return { sr, out };
+  })().catch(() => { regBuf = null; return null; }));
   const tripMusic = (root, scroller) => {
     if (root.dataset.world !== "trip") { if (root.dataset.world !== "awal" && regAC && regAC.state === "running") regAC.suspend().catch(() => {}); return; }
     const bt = root.querySelector(".t2-play"); if (!bt) return;
-    if (!TRIP_TRACK) return bt.parentElement.remove();
     root.style.setProperty("--awtop", getComputedStyle(scroller).paddingTop);
     let src = null, gain = null, watch = 0, busy = false;
     const gone = () => !root.isConnected || document.hidden || !scroller.closest(".open");
@@ -570,7 +606,8 @@
         const AC = window.AudioContext || window.webkitAudioContext; regAC = regAC || new AC(); const up = regAC.resume();
         const L0 = await regLoop(); await Promise.race([up, new Promise((r) => setTimeout(r, 400))]);
         if (!L0 || gone() || regAC.state !== "running") return;
-        src = regAC.createBufferSource(); src.buffer = L0; src.loop = true; gain = regAC.createGain(); gain.gain.setValueAtTime(0, regAC.currentTime); gain.gain.linearRampToValueAtTime(0.3, regAC.currentTime + 1.6);   // soft, in the background
+        const b = regAC.createBuffer(1, L0.out.length, L0.sr); b.getChannelData(0).set(L0.out);
+        src = regAC.createBufferSource(); src.buffer = b; src.loop = true; gain = regAC.createGain(); gain.gain.setValueAtTime(0, regAC.currentTime); gain.gain.linearRampToValueAtTime(0.3, regAC.currentTime + 1.6);   // soft, in the background
         src.connect(gain).connect(regAC.destination); src.start(); show(true);
         watch = setInterval(() => { if (gone()) stop(); }, 250);
       } catch (x) { show(false); } finally { busy = false; }
