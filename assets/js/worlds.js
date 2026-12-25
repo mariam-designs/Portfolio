@@ -387,7 +387,6 @@
     // measures as written on her own sketch
     const dim = (x1, y1, x2, y2, t, i) => { const v = x1 === x2; return `<g class="dim" style="--i:${i}"><path d="M${x1} ${y1}L${x2} ${y2}M${v ? `${x1 - 7} ${y1}h14M${x2 - 7} ${y2}h14` : `${x1} ${y1 - 7}v14M${x2} ${y2 - 7}v14`}"/><text x="${(x1 + x2) / 2 + (v ? (x1 < 800 ? -24 : 24) : 0)}" y="${(y1 + y2) / 2 + (v ? 6 : -9)}">${t}</text></g>`; };
     const font = (k, name, i) => `<article class="aw-font tn${i % 3}" data-w="rise" style="--i:${i % 3}"><div class="arch">${T(`${k}_big`)}</div><h4 dir="ltr">${name}</h4><div class="abc" role="img" aria-label="${L("Alphabet in", "حروف خط")} ${name}">${T(`${k}_abc`)}${T(`${k}_abc2`)}</div></article>`;
-    const play = `<span class="aw-tag"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="pl" d="M8 5v14l11-7z"/><path class="pa" d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg><b class="on0">${L("Play the record", "شغّل الأسطوانة")}</b><b class="on1">${L("Stop the music", "وقّف الموسيقى")}</b></span>`;
     return `
     <article class="sh w w-awal" data-world="awal">
       <header class="aw-hero">
@@ -397,7 +396,7 @@
         <h2 class="w-vh" id="sheet-t">${esc(b.name)}</h2>
         <div class="aw-table" aria-hidden="true"></div>
         <div class="aw-still" aria-hidden="true">${abImg("plate", "o-plate")}${abImg("jar", "o-jar")}${abImg("books", "o-books")}<span class="o-candle">${abImg("candle")}<i class="fl"></i></span></div>
-        <button type="button" class="aw-gramo" data-play aria-pressed="false" aria-label="${L("Play or stop the gramophone music", "تشغيل أو إيقاف موسيقى الغرامافون")}">${abGramo()}${play}</button>
+        <button type="button" class="aw-gramo" data-play aria-pressed="false" aria-label="${L("Play or stop the gramophone music", "تشغيل أو إيقاف موسيقى الغرامافون")}">${abGramo()}</button>
       </header>
       <div class="aw-mini"><button type="button" data-play aria-pressed="false" aria-label="${L("Stop the music", "وقّف الموسيقى")}"><i></i></button></div>
 
@@ -464,7 +463,7 @@
   let tune = null;
   const abTune = (onEnd) => {
     const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null;
-    const ac = new AC(), sr = ac.sampleRate, out = ac.createGain(), hp = ac.createBiquadFilter(), lp = ac.createBiquadFilter(), pk = ac.createBiquadFilter();
+    const ac = regAC || (regAC = new AC()), sr = ac.sampleRate, out = ac.createGain(), hp = ac.createBiquadFilter(), lp = ac.createBiquadFilter(), pk = ac.createBiquadFilter();
     hp.type = "highpass"; hp.frequency.value = 150; lp.type = "lowpass"; lp.frequency.value = 3400; pk.type = "peaking"; pk.frequency.value = 1100; pk.gain.value = 5;   // the horn's narrow, warm voice
     hp.connect(pk).connect(lp).connect(out).connect(ac.destination);
     out.gain.setValueAtTime(0, ac.currentTime); out.gain.linearRampToValueAtTime(0.62, ac.currentTime + 0.8);
@@ -496,9 +495,9 @@
       }
     };
     const id = setInterval(tick, 200);
-    const stop = () => { clearInterval(id); out.gain.cancelScheduledValues(ac.currentTime); out.gain.setTargetAtTime(0, ac.currentTime, 0.12); setTimeout(() => ac.close().catch(() => {}), 700); tune = null; };
+    const stop = () => { clearInterval(id); out.gain.cancelScheduledValues(ac.currentTime); out.gain.setTargetAtTime(0, ac.currentTime, 0.12); setTimeout(() => { try { cs.stop(); out.disconnect(); } catch (x) {} }, 900); tune = null; };
     ac.resume(); tick();
-    return { stop };
+    return { stop, ac };
   };
   const awalRoom = (root, scroller, reduce) => {
     if (root.dataset.world !== "awal") return;
@@ -506,8 +505,15 @@
     const gone = () => !root.isConnected || document.hidden || !scroller.closest(".open");
     root.addEventListener("click", (e) => {
       if (!e.target.closest("[data-play]")) return;
-      if (tune) { tune.stop(); set(false); } else { tune = abTune(() => { if (gone()) { set(false); return true; } return false; }); set(!!tune); }
+      if (tune) { tune.stop(); set(false); } else play();
     });
+    // the record plays by itself as soon as the house opens; the gramophone (or the small record) stops it
+    const play = () => {
+      if (tune) tune.stop();
+      const me = tune = abTune(() => { if (gone()) { set(false); return true; } return false; }); set(!!me);
+      if (me) setTimeout(() => { if (tune === me && me.ac.state !== "running") { me.stop(); set(false); } }, 900);   // the browser refused sound: wait for a tap
+    };
+    play();
     // two ways in: scroll and the frame grows around you, or press it and it walks in by itself
     const sec = root.querySelector(".aw-enter"), room = sec.querySelector(".aw-room"), win = room.querySelector(".aw-win"), fr = room.querySelector(".aw-frame");
     const A0 = 0.04, A1 = 0.84; let p = 0, walk = 0;
@@ -538,7 +544,9 @@
     scroller.addEventListener("scroll", ask, { passive: true }); addEventListener("resize", ask); place();
   };
 
-  /* ===== TRIP music: an original, playful dancehall loop with steel pan and horns, made by the browser itself — no sound file ===== */
+  /* ===== music in the brand pages =====
+     TRIP plays a recorded track: put its path in TRIP_TRACK. While it is empty the page is silent and has no music button. */
+  const TRIP_TRACK = "";
   let regAC = null, regBuf = null;
   // phones only allow sound that starts from a tap, so the tap that opens a brand also wakes the player
   document.addEventListener("click", (e) => {
@@ -546,60 +554,11 @@
     const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
     try { regAC = regAC || new AC(); regAC.resume(); } catch (x) {}
   }, true);
-  const regLoop = () => regBuf || (regBuf = (async () => {
-    const OC = window.OfflineAudioContext || window.webkitOfflineAudioContext, sr = 32000, B = 60 / 102, bars = 16, n = Math.round(bars * 4 * B * sr), hz = (m) => 440 * Math.pow(2, (m - 69) / 12);
-    // each sound is made once, very short, then the loop is mixed from them — ready in a moment, even on a phone
-    let oc = null, bus = null; const jobs = {}, plan = [];
-    const put = (at, key, dur, make, wet) => { if (!jobs[key]) { oc = new OC(1, Math.ceil(dur * sr), sr); bus = oc.destination; make(0); jobs[key] = oc.startRendering().then((b) => b.getChannelData(0)); } plan.push([Math.round(at * sr), key, wet]); };
-    const nb = new Float32Array(sr), nd = nb; for (let i = 0; i < sr; i++) nd[i] = Math.random() * 2 - 1;
-    const env = (t, a, hold, r, v, to) => { const g = oc.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + a); g.gain.setValueAtTime(v, t + a + hold); g.gain.exponentialRampToValueAtTime(0.0008, t + a + hold + r); g.connect(to); return g; };
-    const filt = (type, f, q, to) => { const b = oc.createBiquadFilter(); b.type = type; b.frequency.value = f; b.Q.value = q; b.connect(to); return b; };
-    const osc = (type, f, t, d, to, det = 0) => { const o = oc.createOscillator(); o.type = type; o.frequency.value = f; o.detune.value = det; o.connect(to); o.start(t); o.stop(t + d); return o; };
-    const noise = (t, d, to) => { const s = oc.createBufferSource(), nB = oc.createBuffer(1, sr, sr); nB.getChannelData(0).set(nb); s.buffer = nB; s.connect(to); s.start(t, 0.1, d); };
-    const chop = (t, ch, v) => { const g = env(t, 0.004, 0.035, 0.07, v, filt("bandpass", 1500, 0.8, bus)); ch.forEach((m, i) => { osc("sawtooth", hz(m), t + i * 0.004, 0.16, g, 5); }); };
-    const organ = (t, ch, v) => { const g = env(t, 0.008, 0.06, 0.06, v, filt("lowpass", 1100, 0.6, bus)); ch.forEach((m) => { osc("triangle", hz(m - 12), t, 0.2, g); osc("sine", hz(m), t, 0.2, g); }); };
-    const bass = (t, m, d, v) => { const g = env(t, 0.012, d * 0.7, 0.12, v, filt("lowpass", 620, 0.7, bus)); osc("triangle", hz(m), t, d + 0.2, g); osc("sine", hz(m), t, d + 0.2, g); };
-    const kick = (t, v) => { const g = env(t, 0.003, 0.03, 0.2, v, bus), o = osc("sine", 110, t, 0.3, g); o.frequency.exponentialRampToValueAtTime(46, t + 0.12); };
-    const hat = (t, v) => noise(t, 0.06, env(t, 0.001, 0.004, 0.04, v, filt("highpass", 6500, 0.7, bus)));
-    const tom = (t, f, v) => { const g = env(t, 0.002, 0.02, 0.16, v, bus), o = osc("sine", f, t, 0.25, g); o.frequency.exponentialRampToValueAtTime(f * 0.72, t + 0.16); };
-    const crack = (t, v) => { noise(t, 0.11, env(t, 0.001, 0.012, 0.09, v, filt("bandpass", 2100, 0.9, bus))); osc("triangle", 330, t, 0.07, env(t, 0.001, 0.006, 0.05, v * 0.6, bus)); };
-    const clap = (t, v) => [0, 0.011, 0.024].forEach((d) => noise(t + d, 0.1, env(t + d, 0.001, 0.004, 0.07, v, filt("bandpass", 1500, 1.1, bus))));
-    // steel pan: a round note with bright partials that die quickly
-    const pan = (t, m, d, v) => [[1, 1, 0.42], [2, 0.55, 0.26], [3.01, 0.22, 0.13], [4.16, 0.14, 0.08], [5.4, 0.06, 0.05]].forEach(([k, a, r]) => { const o = osc("sine", hz(m) * k, t, r * 1.9 + 0.1, env(t, 0.003, 0.012, r * 1.7, v * a, bus)); if (k === 1) { o.frequency.setValueAtTime(hz(m) * 1.012, t); o.frequency.exponentialRampToValueAtTime(hz(m), t + 0.04); } });
-    const horn = (t, ch, d, v) => { const f = filt("lowpass", 700, 1.2, bus), g = env(t, 0.018, d, 0.09, v, f); f.frequency.setValueAtTime(700, t); f.frequency.linearRampToValueAtTime(2600, t + 0.05); f.frequency.linearRampToValueAtTime(1300, t + d + 0.08); ch.forEach((m, i) => { osc("sawtooth", hz(m), t, d + 0.12, g, i * 5 - 5); osc("sawtooth", hz(m), t, d + 0.12, g, 6 - i * 4); }); };
-    const C = [36, [60, 64, 67]], G = [43, [59, 62, 67]], Am = [45, [60, 64, 69]], F = [41, [60, 65, 69]];
-    const song = [C, G, Am, F, C, G, Am, F, F, G, C, Am, F, G, C, G];
-    const hook = [
-      [[0, 76], [0.75, 79], [1.5, 76], [2, 74], [2.5, 72], [3, 74], [3.5, 76]], [[0, 74], [0.75, 71], [1.5, 67], [2.5, 71], [3, 74], [3.5, 71]],
-      [[0, 72], [0.75, 76], [1.5, 72], [2, 71], [2.5, 69], [3, 71], [3.5, 72]], [[0, 69], [0.75, 72], [1.5, 77], [2.5, 76], [3, 74]]];
-    const answer = [[[2.5, 81], [3, 79], [3.5, 77]], [[2.5, 79], [3, 77], [3.5, 74]], [[2, 76], [2.5, 79], [3, 84], [3.5, 79]], [[2.5, 76], [3, 74], [3.5, 72]], [[2.5, 77], [3, 81], [3.5, 84]], [[2, 83], [2.5, 79], [3, 74], [3.5, 71]], [[0, 72], [0.75, 76], [1.5, 79], [2, 84]], [[2, 79], [2.25, 79], [2.5, 77], [3, 74], [3.5, 71]]];
-    const third = (m) => { const s = [0, 2, 4, 5, 7, 9, 11], o = Math.floor(m / 12), i = s.indexOf(m % 12); return i < 2 ? (o - 1) * 12 + s[i + 5] : o * 12 + s[i - 2]; };
-    const P = (name, fn, dur, wet) => (t, a, ...r) => put(t, name + a + r, dur(a, ...r), (o) => fn(o, a, ...r), wet);
-    const Chop = P("c", chop, () => 0.2), Organ = P("o", organ, () => 0.25), Bass = P("b", bass, (m, d) => d + 0.25), Kick = P("k", kick, () => 0.32), Crack = P("s", crack, () => 0.13), Clap = P("p", clap, () => 0.14), Hat = P("h", hat, () => 0.07), Tom = P("t", tom, () => 0.27), Pan = P("n", pan, () => 0.95, 1), Horn = P("w", horn, (c, d) => d + 0.14, 1);
-    for (let b = 0; b < bars; b++) {
-      const at = (x) => (b * 4 + x) * B, [root, ch] = song[b], up = root + 7 > 50 ? root - 5 : root + 7, B2 = b >= 8;
-      // the dancehall bounce: boom … chk … boom-chk
-      for (const h of [0, 2]) { Kick(at(h), 0.62); Crack(at(h + 0.75), 0.24); Crack(at(h + 1.5), 0.34); Kick(at(h + 1), 0.4); }
-      if (B2) { Clap(at(1.5), 0.16); Clap(at(3.5), 0.16); }
-      for (let q = 0; q < 16; q++) Hat(at(q / 4), q % 4 === 2 ? 0.075 : q % 2 ? 0.026 : 0.04);
-      for (let q = 0; q < 4; q++) { Chop(at(q + 0.5), ch, 0.1); Organ(at(q + 0.5), ch, 0.05); Organ(at(q + 0.75), ch, 0.028); }
-      [[0, root, 0.4], [0.75, root, 0.22], [1.5, up, 0.26], [2, root, 0.3], [2.75, root + 12 > 52 ? root : root + 12, 0.2], [3.5, up, 0.24]].forEach(([x, m, d]) => Bass(at(x), m, d, 0.34));
-      if (!B2) hook[b % 4].forEach(([x, m]) => { Pan(at(x), m, 0, 0.15); if (b > 3) Pan(at(x), third(m), 0, 0.075); });
-      else { if (b < 14) [[0, 0.09], [0.75, 0.07], [1.5, 0.16]].forEach(([x, d]) => Horn(at(x), ch, d, 0.05)); else Horn(at(0), ch, 0.5, 0.045); answer[b - 8].forEach(([x, m]) => Pan(at(x), m, 0, 0.15)); }
-      if (b % 4 === 3) { Tom(at(3), 300, 0.18); Tom(at(3.25), 300, 0.14); Tom(at(3.5), 240, 0.2); Tom(at(3.75), 185, 0.22); }
-    }
-    const snd = {}; await Promise.all(Object.keys(jobs).map(async (k) => { snd[k] = await jobs[k]; }));
-    const out = new Float32Array(n), send = new Float32Array(n);
-    for (const [at, k, wet] of plan) { const s = snd[k]; for (let i = 0; i < s.length; i++) { const j = (at + i) % n; out[j] += s[i]; if (wet) send[j] += s[i]; } }
-    const gap = Math.round(B * 0.75 * sr), line = new Float32Array(gap); let w = 0, y = 0;   // the dub echo; the second pass joins the end to the start
-    for (let i = 0; i < n * 2; i++) { const j = i % n; y += (line[w] - y) * 0.3; line[w] = send[j] + y * 0.3; if (i >= n) out[j] += y * 0.28; w = (w + 1) % gap; }
-    let top = 0; for (const v of out) if (Math.abs(v) > top) top = Math.abs(v);
-    for (let i = 0; i < n; i++) out[i] /= top;
-    return { sr, out };
-  })().catch(() => { regBuf = null; return null; }));
+  const regLoop = () => regBuf || (regBuf = fetch(TRIP_TRACK).then((r) => r.arrayBuffer()).then((d) => new Promise((ok, no) => regAC.decodeAudioData(d, ok, no))).catch(() => { regBuf = null; return null; }));
   const tripMusic = (root, scroller) => {
-    if (root.dataset.world !== "trip") { if (regAC && regAC.state === "running") regAC.suspend().catch(() => {}); return; }
+    if (root.dataset.world !== "trip") { if (root.dataset.world !== "awal" && regAC && regAC.state === "running") regAC.suspend().catch(() => {}); return; }
     const bt = root.querySelector(".t2-play"); if (!bt) return;
+    if (!TRIP_TRACK) return bt.parentElement.remove();
     root.style.setProperty("--awtop", getComputedStyle(scroller).paddingTop);
     let src = null, gain = null, watch = 0, busy = false;
     const gone = () => !root.isConnected || document.hidden || !scroller.closest(".open");
@@ -611,8 +570,7 @@
         const AC = window.AudioContext || window.webkitAudioContext; regAC = regAC || new AC(); const up = regAC.resume();
         const L0 = await regLoop(); await Promise.race([up, new Promise((r) => setTimeout(r, 400))]);
         if (!L0 || gone() || regAC.state !== "running") return;
-        const b = regAC.createBuffer(1, L0.out.length, L0.sr); b.getChannelData(0).set(L0.out);
-        src = regAC.createBufferSource(); src.buffer = b; src.loop = true; gain = regAC.createGain(); gain.gain.setValueAtTime(0, regAC.currentTime); gain.gain.linearRampToValueAtTime(0.3, regAC.currentTime + 1.6);   // soft, in the background
+        src = regAC.createBufferSource(); src.buffer = L0; src.loop = true; gain = regAC.createGain(); gain.gain.setValueAtTime(0, regAC.currentTime); gain.gain.linearRampToValueAtTime(0.3, regAC.currentTime + 1.6);   // soft, in the background
         src.connect(gain).connect(regAC.destination); src.start(); show(true);
         watch = setInterval(() => { if (gone()) stop(); }, 250);
       } catch (x) { show(false); } finally { busy = false; }
