@@ -786,9 +786,10 @@
 .aw-cover{position:absolute;inset:0;overflow:hidden;color:#e3c69c;background:radial-gradient(75% 60% at 50% 36%,transparent,rgba(12,11,4,.55)),#3d3f2a url("../../images/2026-12/awal/wall.webp") center/cover}
 .teaser .teaser-media .aw-cover img,.teaser .teaser-media .aw-cover svg{object-fit:fill;transition:none;transform:none;filter:none}
 .teaser .teaser-media .aw-cover>.lt{-webkit-mask:linear-gradient(#000 62%,transparent 97%);mask:linear-gradient(#000 62%,transparent 97%);position:absolute;left:-8%;top:-6%;width:150%;height:auto;mix-blend-mode:screen;opacity:.6;animation:abSun 11s ease-in-out infinite alternate}
-.teaser .teaser-media .aw-cover>.aw-logo{position:absolute;left:14%;top:13.5%;width:72%;height:auto;filter:drop-shadow(0 1px 0 #87613a) drop-shadow(1px 2px 0 #5d3f22) drop-shadow(3px 8px 7px rgba(0,0,0,.55))}
-.aw-cg{position:absolute;right:-5%;bottom:10%;width:68%}
+.teaser .teaser-media .aw-cover>.aw-logo{position:absolute;left:14%;top:18.5%;width:72%;height:auto;filter:drop-shadow(0 1px 0 #87613a) drop-shadow(1px 2px 0 #5d3f22) drop-shadow(3px 8px 7px rgba(0,0,0,.55))}
+.aw-cg{position:absolute;right:-4%;bottom:8%;width:64%}
 .teaser .teaser-media .aw-cg .g-horn{animation:abHorn2 1.24s ease-in-out infinite}
 .aw-cg .g-notes{zoom:.62}
 .teaser:has(.aw-cover) .teaser-shade{background:linear-gradient(180deg,rgba(10,8,3,.35),transparent 24%,transparent 58%,rgba(14,8,3,.86) 100%)}
 @media (prefers-reduced-motion:reduce){.aw-cover *,.w-awal *{animation:none!important}}
+@media (max-aspect-ratio:3/2) and (min-width:761px){.aw-hero .o-candle{display:none}}
