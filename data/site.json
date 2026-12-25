@@ -382,12 +382,12 @@
         "accent": "#8A4730",
         "applications": [
           {
-            "k": "sign",
+            "k": "cups",
             "label": {
-              "ar": "رفع اليافطة",
-              "en": "Raising the sign"
+              "ar": "كوب القهوة",
+              "en": "Coffee cup"
             },
-            "src": "images/2026-12/awal/sign.webp"
+            "src": "images/2026-12/awal/cup.webp"
           },
           {
             "k": "bag",
@@ -395,7 +395,7 @@
               "ar": "كيس التسوق",
               "en": "Shopping bag"
             },
-            "src": "images/2026-12/awal/bag.webp"
+            "src": "images/2026-12/awal/tote.webp"
           },
           {
             "k": "billboard",
@@ -403,15 +403,15 @@
               "ar": "لوحة إعلانية",
               "en": "Billboard"
             },
-            "src": "images/2026-12/awal/billboard.webp"
+            "src": "images/2026-12/awal/street.webp"
           },
           {
-            "k": "cups",
+            "k": "cards",
             "label": {
-              "ar": "أكواب القهوة",
-              "en": "Coffee cups"
+              "ar": "بطاقات العمل",
+              "en": "Business cards"
             },
-            "src": "images/2026-12/awal/cups.webp"
+            "src": "images/2026-12/awal/card.webp"
           },
           {
             "k": "wrap",
@@ -420,14 +420,6 @@
               "en": "Wrapping & sticker"
             },
             "src": "images/2026-12/awal/wrap.webp"
-          },
-          {
-            "k": "cards",
-            "label": {
-              "ar": "بطاقات العمل",
-              "en": "Business cards"
-            },
-            "src": "images/2026-12/awal/cards.webp"
           },
           {
             "k": "front",

@@ -373,12 +373,12 @@
         <g transform="translate(560 751) scale(1 .33)"><g class="spin"><circle r="81" class="lab"/><circle r="70" class="ring"/><path class="lg" fill-rule="evenodd" transform="translate(-53 -56) scale(.055)" d="${AW}"/><circle cx="0" cy="50" r="7" class="dot"/></g></g><circle class="pin" cx="560" cy="748" r="6"/></g></svg>
       ${abImg("gramo", "g-horn")}
       <span class="g-notes">${Array.from({ length: 9 }, (_, i) => `<i style="--i:${i};--a:${(i * 53) % 90 - 30}px;--r:${(i * 47) % 50 - 25}deg;--s:${(0.7 + ((i * 3) % 5) * 0.16).toFixed(2)}"><svg viewBox="0 0 22 32"><path d="${NOTES[i % 3]}"/></svg></i>`).join("")}</span></span>`;
-  const awalCover = () => `<span class="aw-cover">${abImg("light", "lt")}${abLogo("", true)}<span class="aw-cg">${abGramo()}</span></span>`;
+  const awalCover = () => `<span class="aw-cover">${abImg("light", "lt")}<svg width="0" height="0" class="aw-defs"><filter id="awCarve" x="-5%" y="-10%" width="110%" height="125%"><feComponentTransfer in="SourceAlpha"><feFuncA type="table" tableValues="1 0"/></feComponentTransfer><feGaussianBlur stdDeviation="7"/><feOffset dx="13" dy="17" result="o"/><feFlood flood-color="#160f04" flood-opacity=".95"/><feComposite in2="o" operator="in"/><feComposite in2="SourceAlpha" operator="in" result="sh"/><feOffset in="SourceAlpha" dx="5" dy="7" result="e"/><feFlood flood-color="#c9c79a" flood-opacity=".55"/><feComposite in2="e" operator="in" result="lip"/><feMerge><feMergeNode in="lip"/><feMergeNode in="SourceGraphic"/><feMergeNode in="sh"/></feMerge></filter></svg>${abLogo("", true)}<span class="aw-cg">${abGramo()}</span></span>`;
 
   const awal = (b, h) => {
     const T = (key, label = "", cls = "") => A(`awal.text.${key}`, cls, label);
     const H = (key, en, a, cls = "") => `<h3 class="aw-h ${cls}" data-w="rise">${T(`${L("en", "ar")}_${key}`, L(en, a))}<i aria-hidden="true"></i></h3>`;
-    const apps = (b.applications || []).filter((a) => a && a.src), sign = apps.find((a) => a.k === "sign");
+    const apps = (b.applications || []).filter((a) => a && a.src);
     const paras = tv(b.storyParas) || [];
     const motif = (k) => `<i class="mot ${k}"></i>`;
     const niche = (n, en, a, i) => `<figure class="aw-niche tn${i % 4}" style="--i:${i}"><span>${abImg(n, "n-" + n, L(en, a))}</span></figure>`;
@@ -400,18 +400,16 @@
       </header>
       <div class="aw-mini"><button type="button" data-play aria-pressed="false" aria-label="${L("Stop the music", "وقّف الموسيقى")}"><i></i></button></div>
 
-      <section class="aw-enter"><div class="aw-room">
-        <div class="aw-win">${abImg("house", "", L("The Awal Beit house at dusk", "بيت أول بيت وقت المغرب"))}<i class="glow" aria-hidden="true"></i></div>
-        <div class="aw-frame" aria-hidden="true"><i class="nail"></i>${abImg("frame")}</div>
-        <div class="aw-in" aria-hidden="true">${T(`${L("en", "ar")}_story`)}</div>
-      </div></section>
+      <section class="aw-enter"><button type="button" class="aw-room" data-open aria-pressed="false" aria-label="${L("Open or close the framed house", "فتح أو تسكير البيت من البرواز")}">
+        <span class="aw-win">${abImg("house", "", L("The Awal Beit house at dusk", "بيت أول بيت وقت المغرب"))}<i class="glow" aria-hidden="true"></i></span>
+        <span class="aw-frame" aria-hidden="true"><svg class="cord" viewBox="0 0 100 40" preserveAspectRatio="none"><path d="M1 40L50 3L99 40"/></svg><i class="nail"></i>${abImg("frame")}</span>
+        <span class="aw-openb"><b class="on0">${L("Open the house", "افتح البيت")}</b><b class="on1">${L("Close", "سكّر")}</b></span>
+      </button></section>
 
       <section class="aw-story">
         <div class="aw-letter" data-w="rise">
-          <span class="stamp" aria-hidden="true">${motif("palm")}<b>${L("1410 AH", "١٤١٠ هـ")}</b></span>
-          <h3 class="w-vh">${L("Our Story", "قصة الهوية")}</h3>
-          ${paras.map((p) => `<p>${esc(p)}</p>`).join(`<i class="sep" aria-hidden="true">${motif("star")}</i>`)}
-          <span class="seal" aria-hidden="true">${motif("vessel")}</span>
+          <h3 class="w-vh">${L("Our Story", "قصة الهوية")}</h3>          <div class="aw-ink" aria-hidden="true"><picture><source media="(max-width:760px)" srcset="images/2026-12/awal/storym.png"/><img src="images/2026-12/awal/story.png" alt="" loading="lazy" decoding="async"/></picture></div>
+          <div class="${L("aw-en", "w-vh")}">${paras.map((p) => `<p>${esc(p)}</p>`).join("")}</div>
         </div>
         <div class="aw-props" aria-hidden="true">${abImg("stool", "p-stool")}${abImg("books2", "p-books")}</div>
       </section>
@@ -430,7 +428,6 @@
           <path class="hatch" fill="url(#abh)" fill-rule="evenodd" d="${AW}"/><path class="full" fill-rule="evenodd" d="${AW}"/>
           ${AW.split("Z").filter(Boolean).map((d, i) => `<path class="pen" pathLength="1" d="${d}Z" style="--i:${i}"/>`).join("")}
         </svg>
-        ${sign ? `<figure class="aw-photo is-wide" data-w="zoom">${h.media(sign, { cls: "bc-img" })}</figure>` : ""}
       </section>
 
       <section class="aw-colour">
@@ -445,12 +442,12 @@
 
       <section class="aw-pat">
         ${H("pattern", "The pattern", "النقشة", "is-sand")}
-        <div class="aw-rug" data-w="rug" data-soon aria-hidden="true"><div class="weave">${Array.from({ length: 5 }, (_, r) => `<div class="row r${r}">${Array.from({ length: 15 }, (_, c) => motif(["palm", "star", "vessel"][(c + r) % 3])).join("")}</div>`).join("")}</div><i class="roll"></i></div>
+        <div class="aw-rug" data-w="rug" data-soon aria-hidden="true"><div class="weave">${Array.from({ length: 3 }, (_, r) => `<div class="row r${r}">${Array.from({ length: 15 }, (_, c) => motif(["palm", "star", "vessel"][(c + r) % 3])).join("")}</div>`).join("")}<div class="band">${abImg("pattern")}${abImg("pattern", "b2")}</div></div><i class="roll"></i></div>
       </section>
 
       <section class="aw-mock is-paper">
         ${H("mock", "In real life", "على أرض الواقع")}
-        <div class="aw-album">${apps.filter((a) => a !== sign).map((a) => `<figure class="aw-photo k-${esc(a.k || "x")}" data-w="zoom">${h.media(a, { cls: "bc-img" })}</figure>`).join("")}</div>
+        <div class="aw-album">${apps.map((a) => `<figure class="aw-photo k-${esc(a.k || "x")}" data-w="zoom">${h.media(a, { cls: "bc-img" })}</figure>`).join("")}</div>
       </section>
 
       <footer class="aw-end">
@@ -462,34 +459,39 @@
     </article>`;
   };
 
-  // the record: a short tune written for this page (maqam Hijaz), played by the browser itself — no sound file
+  // the record: Erik Satie, Gymnopédie No. 1 (1888, public domain): its opening, played by the browser itself as an old piano record — no sound file
   let tune = null;
   const abTune = (onEnd) => {
     const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null;
     const ac = new AC(), sr = ac.sampleRate, out = ac.createGain(), hp = ac.createBiquadFilter(), lp = ac.createBiquadFilter(), pk = ac.createBiquadFilter();
-    hp.type = "highpass"; hp.frequency.value = 230; lp.type = "lowpass"; lp.frequency.value = 3600; pk.type = "peaking"; pk.frequency.value = 1100; pk.gain.value = 5;   // the horn's narrow, warm voice
+    hp.type = "highpass"; hp.frequency.value = 150; lp.type = "lowpass"; lp.frequency.value = 3400; pk.type = "peaking"; pk.frequency.value = 1100; pk.gain.value = 5;   // the horn's narrow, warm voice
     hp.connect(pk).connect(lp).connect(out).connect(ac.destination);
     out.gain.setValueAtTime(0, ac.currentTime); out.gain.linearRampToValueAtTime(0.62, ac.currentTime + 0.8);
-    const HZ = [146.83, 155.56, 185, 196, 220, 233.08, 261.63, 293.66], buf = {};
-    const pluck = (f) => buf[f] || (buf[f] = (() => {
-      const n = Math.floor(sr * 1.7), B = ac.createBuffer(1, n, sr), d = B.getChannelData(0), N = Math.round(sr / f), r = new Float32Array(N); let p = 0;
-      for (let i = 0; i < N; i++) r[i] = Math.random() * 2 - 1; for (let k = 0; k < 2; k++) for (let i = 1; i < N; i++) r[i] = (r[i] + r[i - 1]) / 2;
-      for (let i = 0; i < n; i++) { const q = (p + 1) % N, v = r[p]; d[i] = v * Math.min(1, (n - i) / 2000); r[p] = (v * 0.52 + r[q] * 0.48) * 0.9955; p = q; }
-      return B; })());
-    const hit = (t, low) => { const o = ac.createOscillator(), g = ac.createGain(); o.frequency.setValueAtTime(low ? 150 : 520, t); o.frequency.exponentialRampToValueAtTime(low ? 95 : 300, t + 0.09); g.gain.setValueAtTime(low ? 0.5 : 0.09, t); g.gain.exponentialRampToValueAtTime(0.001, t + (low ? 0.26 : 0.07)); o.connect(g).connect(hp); o.start(t); o.stop(t + 0.3); };
-    const note = (t, f, v) => { const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = pluck(f); s.playbackRate.value = (f * (Math.round(sr / f) + 0.48) / sr) * (1 + Math.sin(t * 2.1) * 0.0035); g.gain.value = v; s.connect(g).connect(hp); s.start(t); };
+    const hz = (m) => 440 * Math.pow(2, (m - 69) / 12), buf = {};
+    // one piano string: a few partials, the high ones dying first
+    const string = (m) => buf[m] || (buf[m] = (() => {
+      const f = hz(m), len = m < 50 ? 4.6 : 3.6, n = Math.floor(sr * len), B = ac.createBuffer(1, n, sr), d = B.getChannelData(0); let top = 0;
+      for (let k = 1; k <= 9; k++) {
+        const fk = f * k * Math.sqrt(1 + 0.0004 * k * k); if (fk > 5200) break;
+        const w = (2 * Math.PI * fk) / sr, c = 2 * Math.cos(w), dec = Math.exp(-1 / (sr * (1.9 * Math.pow(60 / m, 1.5)) / (1 + 0.55 * k))), amp = Math.pow(k, -1.25) * (k === 7 ? 0.3 : 1);
+        let a = 0, b = Math.sin(w), e = amp; for (let i = 0; i < n; i++) { d[i] += a * e; const nx = c * b - a; a = b; b = nx; e *= dec; }
+      }
+      for (let i = 0; i < n; i++) { d[i] *= Math.min(1, i / (sr * 0.006)) * Math.min(1, (n - i) / (sr * 0.25)); if (Math.abs(d[i]) > top) top = Math.abs(d[i]); }
+      for (let i = 0; i < n; i++) d[i] /= top; return B; })());
+    const note = (t, m, v) => { const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = string(m); s.playbackRate.value = 1 + Math.sin(t * 1.9) * 0.003; g.gain.value = v; s.connect(g).connect(hp); s.start(t); };
     // the needle on old shellac
     const cr = ac.createBuffer(1, sr * 3, sr), cd = cr.getChannelData(0); for (let i = 0; i < cd.length; i++) cd[i] = (Math.random() * 2 - 1) * 0.012; for (let k = 0; k < 42; k++) { const at = Math.floor(Math.random() * (cd.length - 60)), a = 0.1 + Math.random() * 0.25; for (let i = 0; i < 50; i++) cd[at + i] += (Math.random() * 2 - 1) * a * (1 - i / 50); }
     const cs = ac.createBufferSource(); cs.buffer = cr; cs.loop = true; cs.connect(lp); cs.start();
-    const S = [[4, 2], [3, 1], [2, 1], [3, 2], [4, 2], [5, 1], [4, 1], [3, 1], [2, 1], [1, 2], [0, 2], [0, 1], [1, 1], [2, 2], [3, 1], [2, 1], [1, 2], [2, 1], [1, 1], [0, 4], [-1, 2], [7, 2], [6, 1], [5, 1], [4, 2], [5, 1], [6, 1], [5, 1], [4, 1], [3, 2], [4, 1], [3, 1], [2, 2], [3, 1], [2, 1], [1, 1], [2, 1], [3, 2], [1, 2], [0, 3], [1, 1], [0, 4]];
-    const E = 0.31; let t = ac.currentTime + 0.7, k = 0, beat = 0;
+    const G = [43, [59, 62, 66]], D = [38, [57, 61, 66]], A1 = [[0, 1], [78, 1], [81, 1]], A2 = [[79, 1], [78, 1], [73, 1]], A3 = [[71, 1], [73, 1], [74, 1]];
+    const S = [[G], [D], [G], [D], [G, A1], [D, A2], [G, A3], [D, [[69, 3]]], [G, [[66, 3]]], [D], [G], [D], [G, A1], [D, A2], [G, A3], [D, [[69, 3]]], [[42, [57, 61, 66]], [[73, 3]]], [[35, [59, 62, 66]], [[78, 3]]], [[40, [55, 59, 64]], [[64, 3]]], [[45, [55, 61, 64]]]];
+    const E = 0.8; let t = ac.currentTime + 0.7, k = 0;
     const tick = () => {
       if (onEnd()) return stop();
       while (t < ac.currentTime + 0.6) {
-        const [n, len] = S[k % S.length]; k++;
-        if (n >= 0) { note(t, HZ[n], 0.85); if (len > 1) note(t + E * (len - 0.5), HZ[n], 0.4); if (n < 2 || len > 2) note(t, HZ[0] / 2, 0.4); }
-        for (let i = 0; i < len; i++, beat++) { const m = beat % 8; if (m === 0 || m === 4) hit(t + i * E, true); else if (m === 1 || m === 3 || m === 6) hit(t + i * E, false); }
-        t += len * E;
+        const [[bass, chord], tune = []] = S[k % S.length]; k++;
+        note(t, bass, 0.34); chord.forEach((m, i) => note(t + E + i * 0.012, m, 0.11));
+        let at = t; for (const [m, len] of tune) { if (m) note(at + 0.01, m, 0.42); at += len * E; }
+        t += 3 * E;
       }
     };
     const id = setInterval(tick, 200);
@@ -505,22 +507,26 @@
       if (!e.target.closest("[data-play]")) return;
       if (tune) { tune.stop(); set(false); } else { tune = abTune(() => { if (gone()) { set(false); return true; } return false; }); set(!!tune); }
     });
-    // the frame grows with the scroll until you are inside the house
-    const sec = root.querySelector(".aw-enter"), room = sec.querySelector(".aw-room"), win = sec.querySelector(".aw-win"), fr = sec.querySelector(".aw-frame");
+    // press the frame (or its button) and it grows until you are inside the house
+    const room = root.querySelector(".aw-room"), win = room.querySelector(".aw-win"), fr = room.querySelector(".aw-frame");
+    let p = 0, want = 0, raf = 0;
     const place = () => {
-      if (!root.isConnected) { scroller.removeEventListener("scroll", ask); removeEventListener("resize", ask); return; }
-      root.style.setProperty("--awtop", getComputedStyle(scroller).paddingTop);   // sticky parts sit under the sheet's top bar
-      const vw = room.clientWidth, vh = room.clientHeight, run = sec.offsetHeight - vh, top = sec.getBoundingClientRect().top - scroller.getBoundingClientRect().top;
-      const raw = reduce ? 0 : Math.max(0, Math.min(1, -top / (run || 1))), p = Math.max(0, Math.min(1, (raw - 0.06) / 0.7));
-      const fh = Math.min(vh * 0.7, (vw * 0.8) / 0.9125), fw = fh * 0.9125, w0 = fw * 0.6716, h0 = fh * 0.6904, k = Math.exp(Math.log(Math.max(vw / w0, vh / h0) * 1.04) * p * p * (3 - 2 * p));
-      win.style.width = `${Math.min(vw, w0 * k + 2)}px`; win.style.height = `${Math.min(vh, h0 * k + 2)}px`;
-      fr.style.width = `${fw}px`; fr.style.height = `${fh}px`; fr.style.transform = `translate(-50%,-50%) scale(${k.toFixed(4)})`;
-      fr.style.visibility = p >= 1 ? "hidden" : "";
-      room.style.setProperty("--p", p.toFixed(3)); room.style.setProperty("--in", Math.max(0, Math.min(1, (raw - 0.72) / 0.18)).toFixed(3));
+      if (!root.isConnected) { removeEventListener("resize", place); return; }
+      root.style.setProperty("--awtop", getComputedStyle(scroller).paddingTop);   // the small record sits under the sheet's top bar
+      const vw = room.clientWidth, vh = room.clientHeight, fh = Math.min(vh * 0.62, (vw * 0.8) / 0.9125), fw = fh * 0.9125, w0 = fw * 0.6716, h0 = fh * 0.6904, k = Math.exp(Math.log(Math.max(vw / w0, vh / h0) * 1.08) * p);
+      win.style.width = `${Math.min(vw, w0 * k + 2)}px`; win.style.height = `${Math.min(vh, h0 * k + 2)}px`; win.style.top = `${54 - 4 * p}%`;
+      fr.style.width = `${fw}px`; fr.style.height = `${fh}px`; fr.style.top = `${54 - 4 * p}%`; fr.style.transform = `translate(-50%,-50%) scale(${k.toFixed(4)})`;
+      fr.style.visibility = p >= 1 ? "hidden" : ""; room.style.setProperty("--p", p.toFixed(3));
     };
-    let q = false; const ask = () => { if (!q) { q = true; requestAnimationFrame(() => { q = false; place(); }); } };
-    if (reduce) sec.classList.add("still");
-    scroller.addEventListener("scroll", ask, { passive: true }); addEventListener("resize", ask); place();
+    const ease = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+    room.addEventListener("click", () => {
+      want = want ? 0 : 1; room.setAttribute("aria-pressed", !!want); room.classList.toggle("is-open", !!want);
+      if (want) room.scrollIntoView({ block: "start", behavior: reduce ? "auto" : "smooth" });
+      cancelAnimationFrame(raf); const from = p, t0 = performance.now(), ms = reduce ? 1 : 1700;
+      const step = (t) => { const x = Math.min(1, Math.max(0, (t - t0) / ms)); p = from + (want - from) * ease(x); place(); if (x < 1 && root.isConnected) raf = requestAnimationFrame(step); };
+      raf = requestAnimationFrame(step);
+    });
+    addEventListener("resize", place); place();
   };
 
   /* ============================== shared ============================== */
