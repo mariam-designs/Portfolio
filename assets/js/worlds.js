@@ -466,7 +466,7 @@
     const ac = regAC || (regAC = new AC()), sr = ac.sampleRate, out = ac.createGain(), hp = ac.createBiquadFilter(), lp = ac.createBiquadFilter(), pk = ac.createBiquadFilter();
     hp.type = "highpass"; hp.frequency.value = 150; lp.type = "lowpass"; lp.frequency.value = 3400; pk.type = "peaking"; pk.frequency.value = 1100; pk.gain.value = 5;   // the horn's narrow, warm voice
     hp.connect(pk).connect(lp).connect(out).connect(ac.destination);
-    out.gain.setValueAtTime(0, ac.currentTime); out.gain.linearRampToValueAtTime(touch ? 1.3 : 0.62, ac.currentTime + 0.2);
+    out.gain.setValueAtTime(0, ac.currentTime); out.gain.linearRampToValueAtTime(touch ? 0.5 : 0.62, ac.currentTime + 0.2);
     const hz = (m) => 440 * Math.pow(2, (m - 69) / 12), buf = {};
     // one piano string: a few partials, the high ones dying first
     const string = (m) => buf[m] || (buf[m] = (() => {
@@ -586,7 +586,7 @@
   };
   const touch = matchMedia("(pointer:coarse)").matches;
   const regLoop = () => regBuf || (regBuf = (async () => {
-    const OC = window.OfflineAudioContext || window.webkitOfflineAudioContext, sr = 22050, B = 60 / 76, bars = 8, n = Math.round(bars * 4 * B * sr), hz = (m) => 440 * Math.pow(2, (m - 69) / 12);
+    const OC = window.OfflineAudioContext || window.webkitOfflineAudioContext, sr = 44100, B = 60 / 76, bars = 8, n = Math.round(bars * 4 * B * sr), hz = (m) => 440 * Math.pow(2, (m - 69) / 12);
     // each sound is made once, very short, then the loop is mixed from them — ready in a moment, even on a phone
     let oc = null, bus = null; const jobs = {}, plan = [];
     const put = (at, key, dur, make, wet) => { if (!jobs[key]) { oc = new OC(1, Math.ceil(dur * sr), sr); bus = oc.destination; make(0); jobs[key] = oc.startRendering().then((b) => b.getChannelData(0)); } plan.push([Math.round(at * sr), key, wet]); };
@@ -595,26 +595,26 @@
     const filt = (type, f, q, to) => { const b = oc.createBiquadFilter(); b.type = type; b.frequency.value = f; b.Q.value = q; b.connect(to); return b; };
     const osc = (type, f, t, d, to, det = 0) => { const o = oc.createOscillator(); o.type = type; o.frequency.value = f; o.detune.value = det; o.connect(to); o.start(t); o.stop(t + d); return o; };
     const noise = (t, d, to) => { const s = oc.createBufferSource(), nB = oc.createBuffer(1, sr, sr); nB.getChannelData(0).set(nb); s.buffer = nB; s.connect(to); s.start(t, 0.1, d); };
-    const chop = (t, ch, v) => { const g = env(t, 0.004, 0.035, 0.07, v, filt("bandpass", 1500, 0.8, bus)); ch.forEach((m, i) => { osc("sawtooth", hz(m), t + i * 0.004, 0.16, g, 5); }); };
+    const chop = (t, ch, v) => { const g = env(t, 0.004, 0.035, 0.07, v, filt("bandpass", 1500, 0.8, bus)); ch.forEach((m, i) => { osc("triangle", hz(m), t + i * 0.004, 0.16, g); }); };
     const organ = (t, ch, v) => { const g = env(t, 0.008, 0.06, 0.06, v, filt("lowpass", 1100, 0.6, bus)); ch.forEach((m) => { osc("triangle", hz(m - 12), t, 0.2, g); osc("sine", hz(m), t, 0.2, g); }); };
     const bass = (t, m, d, v) => { const g = env(t, 0.012, d * 0.7, 0.12, v, filt("lowpass", 620, 0.7, bus)); osc("triangle", hz(m), t, d + 0.2, g); osc("sine", hz(m), t, d + 0.2, g); };
     const kick = (t, v) => { const g = env(t, 0.003, 0.03, 0.2, v, bus), o = osc("sine", 110, t, 0.3, g); o.frequency.exponentialRampToValueAtTime(46, t + 0.12); };
-    const rim = (t, v) => { noise(t, 0.05, env(t, 0.001, 0.006, 0.05, v, filt("bandpass", 1750, 3, bus))); osc("triangle", 820, t, 0.05, env(t, 0.001, 0.004, 0.035, v * 0.5, bus)); };
-    const hat = (t, v) => noise(t, 0.06, env(t, 0.001, 0.004, 0.04, v, filt("highpass", 6500, 0.7, bus)));
+    const rim = (t, v) => { noise(t, 0.05, env(t, 0.001, 0.006, 0.05, v * 0.4, filt("bandpass", 1750, 3, bus))); osc("triangle", 820, t, 0.05, env(t, 0.001, 0.004, 0.035, v * 0.5, bus)); };
+    const hat = (t, v) => noise(t, 0.06, env(t, 0.001, 0.004, 0.04, v, filt("bandpass", 7500, 1.4, bus)));
     const tom = (t, f, v) => { const g = env(t, 0.002, 0.02, 0.16, v, bus), o = osc("sine", f, t, 0.25, g); o.frequency.exponentialRampToValueAtTime(f * 0.72, t + 0.16); };
-    const lead = (t, m, d, v) => { const g = env(t, 0.035, Math.max(0.05, d - 0.09), 0.1, v, filt("lowpass", 2300, 0.8, bus)), a = osc("square", hz(m), t, d + 0.15, g, -4), b = osc("sawtooth", hz(m), t, d + 0.15, g, 5), l = oc.createOscillator(), lg = oc.createGain(); l.frequency.value = 5.2; lg.gain.value = hz(m) * 0.006; l.connect(lg); lg.connect(a.frequency); lg.connect(b.frequency); l.start(t); l.stop(t + d + 0.15); };
+    const lead = (t, m, d, v) => { const g = env(t, 0.035, Math.max(0.05, d - 0.09), 0.1, v, filt("lowpass", 2000, 0.5, bus)), a = osc("triangle", hz(m), t, d + 0.15, g), b = osc("sine", hz(m), t, d + 0.15, g), l = oc.createOscillator(), lg = oc.createGain(); l.frequency.value = 5.2; lg.gain.value = hz(m) * 0.006; l.connect(lg); lg.connect(a.frequency); lg.connect(b.frequency); l.start(t); l.stop(t + d + 0.15); };
     const G = [43, [59, 62, 67]], Em = [40, [59, 64, 67]], C = [48, [60, 64, 67]], D = [38, [57, 62, 66]];
     const song = [[G, G], [Em, Em], [C, C], [D, D], [G, G], [Em, Em], [C, D], [G, G]];
     const mel = [[[0.5, 71, 0.5], [1, 74, 1], [2.5, 71, 0.5], [3, 69, 1]], [[0, 67, 2]], [[0.5, 76, 0.5], [1, 74, 1], [2.5, 72, 0.5], [3, 71, 1]], [[0, 69, 2], [3, 71, 0.5], [3.5, 72, 0.5]], [[0, 74, 1.4], [1.5, 71, 0.5], [2, 67, 1], [3, 69, 1]], [[0, 71, 1], [1, 67, 1.5]], [[0, 64, 1], [1, 67, 1], [2, 69, 1], [3, 66, 0.9]], [[0, 67, 2.6]]];
     const Chop = (t, c, v) => put(t, `c${c}${v}`, 0.2, (o) => chop(o, c, v)), Organ = (t, c, v) => put(t, `o${c}${v}`, 0.25, (o) => organ(o, c, v)), Bass = (t, m, d, v) => put(t, `b${m}${d}${v}`, d + 0.25, (o) => bass(o, m, d, v)), Kick = (t, v) => put(t, `k${v}`, 0.32, (o) => kick(o, v)), Rim = (t, v) => put(t, `r${v}`, 0.08, (o) => rim(o, v)), Hat = (t, v) => put(t, `h${v}`, 0.07, (o) => hat(o, v)), Tom = (t, f, v) => put(t, `t${f}`, 0.27, (o) => tom(o, f, v)), Lead = (t, m, d, v) => put(t, `l${m}${d}`, d + 0.17, (o) => lead(o, m, d, v), 1);
     for (let b = 0; b < bars; b++) {
       const at = (x) => { const w = Math.floor(x), f = x - w; return (b * 4 + w + (f === 0.5 ? 0.56 : f)) * B; };   // a little swing on the off-beat
-      for (let q = 0; q < 4; q++) { const ch = song[b][q >> 1]; Chop(at(q + 0.5), ch[1], 0.085); Organ(at(q + 0.5), ch[1], 0.06); Organ(at(q + 0.75), ch[1], 0.03); Hat(at(q), 0.05); Hat(at(q + 0.5), 0.085); }
+      for (let q = 0; q < 4; q++) { const ch = song[b][q >> 1]; Chop(at(q + 0.5), ch[1], 0.13); Organ(at(q + 0.5), ch[1], 0.06); Organ(at(q + 0.75), ch[1], 0.03); Hat(at(q), 0.012); Hat(at(q + 0.5), 0.02); }
       const [r1] = song[b][0], [r2] = song[b][1];
       Bass(at(0), r1, 0.55, 0.3); Bass(at(1), r1 + 7 > 50 ? r1 - 5 : r1 + 7, 0.3, 0.22); Bass(at(1.5), r1, 0.3, 0.25); Bass(at(2.5), r2, 0.3, 0.27); Bass(at(3), r2 + 4 - (r2 === 40 ? 1 : 0), 0.3, 0.22); Bass(at(3.5), r2 + 7 > 50 ? r2 - 5 : r2 + 7, 0.3, 0.22);
       Kick(at(2), 0.5); Rim(at(2), 0.34);
       if (b % 4 === 3) { Rim(at(3.25), 0.16); Tom(at(3.5), 260, 0.16); Tom(at(3.75), 200, 0.18); }
-      mel[b].forEach(([x, m, d]) => Lead(at(x), m, d * B, 0.05));
+      mel[b].forEach(([x, m, d]) => Lead(at(x), m, d * B, 0.075));
     }
     const snd = {}; await Promise.all(Object.keys(jobs).map(async (k) => { snd[k] = await jobs[k]; }));
     const out = new Float32Array(n), send = new Float32Array(n);
@@ -640,8 +640,10 @@
         const L0 = await regLoop(); await Promise.race([up, new Promise((r) => setTimeout(r, 400))]);
         if (!L0 || gone() || regAC.state !== "running") return loud(false, root);
         const b = regAC.createBuffer(1, L0.out.length, L0.sr); b.getChannelData(0).set(L0.out);
-        src = regAC.createBufferSource(); src.buffer = b; src.loop = true; gain = regAC.createGain(); gain.gain.setValueAtTime(0, regAC.currentTime); gain.gain.linearRampToValueAtTime(touch ? 0.8 : 0.3, regAC.currentTime + 0.4);   // soft, in the background; a phone speaker needs more
-        src.connect(gain).connect(regAC.destination); src.start(); show(true);
+        src = regAC.createBufferSource(); src.buffer = b; src.loop = true; gain = regAC.createGain(); gain.gain.setValueAtTime(0, regAC.currentTime); gain.gain.linearRampToValueAtTime(touch ? 0.2 : 0.3, regAC.currentTime + 0.4);   // soft, in the background
+        let end = regAC.destination;
+        if (touch) for (let i = 0; i < 2; i++) { const f = regAC.createBiquadFilter(); f.type = "highpass"; f.frequency.value = 130; f.Q.value = 0; f.connect(end); end = f; }   // the deepest bass only makes a small speaker rattle
+        src.connect(gain).connect(end); src.start(); show(true);
         watch = setInterval(() => { if (gone()) stop(); }, 250);
       } catch (x) { show(false); } finally { busy = false; }
     };
