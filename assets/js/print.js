@@ -32,15 +32,11 @@
   const marks = '<i class="pm a"></i><i class="pm b"></i><i class="pm c"></i><i class="pm d"></i>';
   const title = (k) => { const j = JOBS.find((x) => x.k === k); return `<div class="pt"><h3 dir="ltr">${esc(j.name)}</h3><p>${L(...j.t)}</p></div>`; };
 
-  /* ---------- home ---------- */
+  /* ---------- home: six photographs, shown whole ---------- */
+  const SHOT = { hungry: "s-hungry", pollo: "s-pollo" };
   const home = () => `
-    <div class="press" data-reveal>${marks}
-      <div class="press-g">${JOBS.map((j, i) => `
-        <button type="button" class="pj" data-print-job="${j.k}" style="--i:${i}">
-          <span class="pj-p pj-${j.k}"><img src="${D}c-${j.k}.webp" alt="" loading="lazy" decoding="async"></span>
-          <span class="pj-c"><b dir="ltr">${esc(j.name)}</b><span>${L(...j.t)}</span></span>
-        </button>`).join("")}</div>
-      <div class="press-b" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    <div class="phw" data-reveal>${[[0, 2], [2, 5], [5, 6]].map(([a, b]) => `<div class="phw-r">${JOBS.slice(a, b).map((j) => `
+      <button type="button" class="phw-i phw-${j.k}" data-print-job="${j.k}"><img src="${D}${SHOT[j.k] || "c-" + j.k}.webp" alt="" loading="lazy" decoding="async"><b dir="ltr">${esc(j.name)}</b></button>`).join("")}</div>`).join("")}
     </div>`;
 
   /* ---------- page ---------- */
