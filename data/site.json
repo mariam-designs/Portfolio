@@ -1519,8 +1519,62 @@
           "name": "Samra Chocolate"
         }
       ],
-      "menus": [],
-      "packaging": []
+      "menus": [
+        {
+          "name": "Error",
+          "src": "images/2026-12/print/er-in.jpg"
+        },
+        {
+          "name": "Error",
+          "src": "images/2026-12/print/er-out.jpg"
+        },
+        {
+          "name": "KOW CO.",
+          "src": "images/2026-12/print/kw-1.webp"
+        },
+        {
+          "name": "KOW CO.",
+          "src": "images/2026-12/print/kw-2.webp"
+        },
+        {
+          "name": "KOW CO.",
+          "src": "images/2026-12/print/kw-mock.webp"
+        },
+        {
+          "name": "B Hungry",
+          "src": "images/2026-12/print/bh-1.jpg"
+        },
+        {
+          "name": "B Hungry",
+          "src": "images/2026-12/print/bh-2.jpg"
+        },
+        {
+          "name": "Pollo",
+          "src": "images/2026-12/print/pl-1.webp"
+        },
+        {
+          "name": "Pollo",
+          "src": "images/2026-12/print/pl-2.webp"
+        },
+        {
+          "name": "Pollo",
+          "src": "images/2026-12/print/pl-3.webp"
+        },
+        {
+          "name": "Pollo",
+          "src": "images/2026-12/print/pl-4.webp"
+        }
+      ],
+      "packaging": [
+        {
+          "name": "Meat Me",
+          "src": "images/2026-12/print/mm-tub.webp"
+        },
+        {
+          "name": "Jarwan",
+          "src": "images/2026-12/print/jw-full.webp"
+        }
+      ]
     },
     "campaigns": [
       {
