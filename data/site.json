@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-26T10:24:28.138Z",
+  "updated": "2026-12-26T10:27:23.745Z",
   "site": {
     "name": {
       "en": "Mariam Mustafa",
@@ -11,7 +11,7 @@
     },
     "titleFont": "Unbounded",
     "logo": "assets/img/logo.svg",
-    "cv": "",
+    "cv": "images/2026-12/mariam-mustafa-graphic-designer-cv-rgnit.pdf",
     "portrait": "",
     "email": "mmariam6703@gmail.com",
     "phone": "",
@@ -40,7 +40,7 @@
       {
         "years": {
           "en": "2024 — Present",
-          "ar": "٢٠٢٣ — الآن"
+          "ar": "٢٠٢٤ — حتى الآن"
         },
         "place": {
           "en": "Freelance",
