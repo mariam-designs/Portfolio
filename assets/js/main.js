@@ -118,9 +118,10 @@
   cvCard.innerHTML = `
     <div class="cv-head"><h2 id="cv-t">${t("cv.title")}</h2><button class="icon-btn" type="button" data-cv-close aria-label="${t("cv.close")}">✕</button></div>
     ${S.cv
-      ? `<iframe class="cv-frame" src="${esc(S.cv)}" title="${t("cv.title")}"></iframe><div class="cv-actions"><a class="btn btn--solid" href="${esc(S.cv)}" download>${t("cv.download")}</a></div>`
+      ? `${navigator.pdfViewerEnabled === false ? `<div class="cv-empty"><div class="a4" aria-hidden="true"><i class="h"></i><i></i><i></i><i></i><i class="s"></i><i></i><i></i><i></i><i class="s"></i><i></i><i></i><i></i><i></i></div></div>` : `<iframe class="cv-frame" data-src="${esc(S.cv)}" title="${t("cv.title")}"></iframe>`}<div class="cv-actions"><a class="btn btn--solid" href="${esc(S.cv)}" download>${t("cv.download")}</a></div>`
       : `<div class="cv-empty"><div class="a4" aria-hidden="true"><i class="h"></i><i></i><i></i><i></i><i class="s"></i><i></i><i></i><i></i><i class="s"></i><i></i><i></i><i></i><i></i></div><p>${t("cv.empty")}</p></div>`}`;
-  const openCv = () => openModal(cvModal, $("[data-cv-close]", cvCard));
+  // the PDF is only fetched when the CV is opened (loading it with the page made some phones download it by themselves)
+  const openCv = () => { const f = $("iframe[data-src]", cvCard); if (f) { f.src = f.dataset.src; f.removeAttribute("data-src"); } openModal(cvModal, $("[data-cv-close]", cvCard)); };
   $("[data-cv]", header).addEventListener("click", openCv);
   $("[data-cv-close]", cvCard).addEventListener("click", () => closeModal(cvModal));
   cvModal.addEventListener("click", (e) => e.target === cvModal && closeModal(cvModal));
@@ -1187,23 +1188,16 @@
   // the front of a campaign: one wide banner (logo + slogan + name | the key visual) and a row of picked pictures,
   // each in its own shape (nothing cropped). Little text: the name, the client and the year.
   const ratio = (a, d = 0.8) => { const m = String(a || "").split("/").map(Number); return m.length === 2 && m[0] && m[1] ? m[0] / m[1] : d; };
+  const MC = window.MMCamps, isCampWorld = (c) => !!(c && c.world && MC && MC[c.world]);
   const campFront = (c, i) => {
-    // cinematic: a wide photo as the banner with the name on it, then three equal pictures under it
-    const picks = (c.front && c.front.length ? c.front : (c.more || [])).slice(0, 3);
+    // one picture for the whole campaign, its name and the button, nothing else
     const ar = document.documentElement.lang === "ar", cover = c.cover || c.main;
-    return `<article class="cpc" data-cmi="${i}">
-      <div class="cpc-hero" data-reveal>
-        ${media(cover, { ar: "21/9" })}
-        <div class="cpc-txt">
-          <p class="cpx-lab"><b>${pad2(i + 1)}</b><span>${ar ? "حملة" : "Campaign"}</span></p>
-          <h3 class="cpc-name">${esc(tv(c.name))}</h3>
-          ${c.slogan ? `<p class="cpx-slogan">${esc(tv(c.slogan))}</p>` : ""}
-          <p class="cpc-meta">${esc(tv(c.client))}<i></i>${num(c.year || "")}</p>
-          <button type="button" class="cpx-go" data-camp-open>${ar ? "عرض الحملة" : "View campaign"}<span aria-hidden="true">${ar ? "←" : "→"}</span></button>
-        </div>
-        ${sampleTag(c.sample)}
+    return `<article class="cpc${isCampWorld(c) ? " is-world" : ""}" data-cmi="${i}" data-reveal>
+      <div class="cpc-pic">${media(cover, { ar: "1/1", zoom: false })}${sampleTag(c.sample)}</div>
+      <div class="cpc-txt">
+        <div><h3 class="cpc-name">${esc(tv(c.name))}</h3><p class="cpc-meta">${esc(tv(c.client))}<i></i>${num(c.year || "")}</p></div>
+        <button type="button" class="cpc-go" data-camp-open>${ar ? "عرض الحملة" : "View campaign"}<span aria-hidden="true">${ar ? "←" : "→"}</span></button>
       </div>
-      ${picks.length ? `<div class="cpc-row" data-reveal>${picks.map((m) => media(m, { ar: m.ar || "4/3" })).join("")}</div>` : ""}
     </article>`;
   };
   // inside "View all campaigns": the front, then the idea in short, then the whole campaign section by section
@@ -1226,19 +1220,33 @@
     </div>`;
   };
   const camps = C.campaigns || [], cpAr = document.documentElement.lang === "ar";
-  $("[data-campaigns]").innerHTML = camps.slice(0, 2).map(campFront).join("") + `
+  $("[data-campaigns]").innerHTML = `<div class="camp-grid">${camps.slice(0, 2).map(campFront).join("")}</div>` + `
     <div class="so-more camp-all" data-reveal><button class="so-all-btn" type="button" data-camp-all><span class="so-all-ic">${ICON.grid}</span><span>${cpAr ? "عرض كل الحملات" : "View all campaigns"}</span><b>${pad2(camps.length)}</b><i>${ICON.arrow}</i></button></div>`;
-  // "View campaign": opens the full list right at that campaign
-  document.addEventListener("click", async (e) => {
-    const b = e.target.closest("[data-camp-open]"); if (!b || b.closest(".sh-camps")) return;
-    const k = +b.closest("[data-cmi]").dataset.cmi; $("[data-camp-all]").click(); await wait(500);
-    const w = $$(".sh-camps .camp-wrap")[k], body = $("[data-sheet-body]"); if (w && body && k) body.scrollTop += w.getBoundingClientRect().top - 90;
-  });
-  $("[data-camp-all]").addEventListener("click", () => showSheet([0], 0, () => `
+  // a click anywhere on a campaign (its picture too) opens that campaign's own page
+  const campKind = t("sec.campaigns") || (cpAr ? "الحملات" : "Campaigns");
+  const campOrder = () => camps.filter(isCampWorld);
+  const showCamp = (k) => showSheet(camps, k, (c, k) => {
+    if (isCampWorld(c)) {
+      setTimeout(() => { W.mount(sBody, reduce); MC.mount(sBody, reduce); }, 30);
+      return MC[c.world](c, { media }).replace("<article ", `<article data-cpi="${k}" `);
+    }
+    return `<article class="sh sh-camp1" data-cpi="${k}"><h2 class="sr-only" id="sheet-t">${esc(tv(c.name))}</h2><div class="camp-wrap">${campFront(c, k)}${campInfo(c)}${campDetail(c)}</div></article>`;
+  }, campKind);
+  const showCamps = () => showSheet([0], 0, () => `
     <article class="sh sh-camps">
       <header class="sh-head"><p class="label sh-kicker">${pad2(camps.length)} ${cpAr ? "حملات" : "campaigns"}</p><h2 class="sh-title" id="sheet-t" data-split>${cpAr ? "كل الحملات" : "All campaigns"}</h2></header>
-      <div class="camps-all">${camps.map((c, i) => `<div class="camp-wrap">${campFront(c, i)}${campInfo(c)}${campDetail(c)}</div>`).join("")}</div>
-    </article>`, t("sec.campaigns") || (cpAr ? "الحملات" : "Campaigns")));
+      <div class="camps-all">${camps.map((c, i) => `${campFront(c, i)}`).join("")}</div>
+    </article>`, campKind);
+  window.__mmCamp = (k) => camps[k] && showCamp(k);      // edit mode comes back to the same campaign after a refresh
+  document.addEventListener("click", (e) => {
+    const nx = e.target.closest("[data-camp-next]");
+    if (nx) { const l = campOrder(), i = l.indexOf(camps[+nx.closest("[data-cpi]").dataset.cpi]); return showCamp(camps.indexOf(l[(i + 1) % l.length])); }
+    const card = e.target.closest(".cpc[data-cmi]"); if (!card || card.closest(".sh-camp1")) return;
+    const all = !!card.closest(".sh-camps"), y = sBody.scrollTop;
+    if (all) setBack(() => { showCamps(); setTimeout(() => { sBody.scrollTop = y; }, 360); });
+    showCamp(+card.dataset.cmi);
+  });
+  $("[data-camp-all]").addEventListener("click", () => { setBack(null); showCamps(); });
 
   /* ======================= ABOUT ======================= */
   // "Oct 2025 — Sep 2026" → start on one line, end under it (like the CV)

@@ -1524,48 +1524,40 @@
     },
     "campaigns": [
       {
-        "name": {
-          "en": "World Cup — Al Nashama Box by Hamada",
-          "ar": "كأس العالم — بوكس النشامى من حمادة"
-        },
-        "slogan": {
-          "en": "“Al Nashama Box — enough for everyone”",
-          "ar": "«بوكس النشامى — بكفي الكل»"
-        },
         "client": {
-          "en": "Hamada",
-          "ar": "حمادة"
+          "ar": "حمادة",
+          "en": "Hamada"
         },
-        "year": 2026,
-        "idea": {
-          "en": "A Hamada campaign inspired by the World Cup mood and the spirit of Jordanian fans, built around the Al Nashama Box. Packaging, social media, content and outdoor ads share one warm, energetic visual identity.",
-          "ar": "حملة لحمادة مستوحاة من أجواء كأس العالم وروح التشجيع الأردنية، محورها بوكس النشامى. التغليف والسوشيال ميديا والمحتوى والإعلانات الخارجية كلها بهوية بصرية وحدة، دافية وحماسية."
+        "cover": {
+          "src": "images/2026-12/hamada/cov2-n.webp"
         },
         "deliverables": {
-          "en": "Packaging & dieline · Billboards · Street screens · Social media posts · Stories · Photoshoot",
-          "ar": "التغليف والداي كت · اللوحات الإعلانية · شاشات الشوارع · بوستات السوشيال ميديا · الستوريز · جلسة تصوير"
+          "ar": "التغليف والداي كت · اللوحات الإعلانية · شاشات الشوارع · بوستات السوشيال ميديا · الستوريز · جلسة تصوير",
+          "en": "Packaging & dieline · Billboards · Street screens · Social media posts · Stories · Photoshoot"
         },
+        "front": [
+          {
+            "ar": "4/3",
+            "src": "images/2026-12/hamada/box-closed.jpg"
+          },
+          {
+            "ar": "4/3",
+            "src": "images/2026-12/hamada/nb-street.webp"
+          },
+          {
+            "ar": "4/3",
+            "src": "images/2026-12/hamada/ad-box-price.jpg"
+          }
+        ],
+        "idea": {
+          "ar": "حملة لحمادة مستوحاة من أجواء كأس العالم وروح التشجيع الأردنية، محورها بوكس النشامى. التغليف والسوشيال ميديا والمحتوى والإعلانات الخارجية كلها بهوية بصرية وحدة، دافية وحماسية.",
+          "en": "A Hamada campaign inspired by the World Cup mood and the spirit of Jordanian fans, built around the Al Nashama Box. Packaging, social media, content and outdoor ads share one warm, energetic visual identity."
+        },
+        "logo": "images/2026-12/hamada/hamada-logo.png",
         "main": {
           "src": "images/2026-12/hamada/hero-boxes-ball.jpg"
         },
         "mainFit": true,
-        "cover": {
-          "src": "images/2026-12/hamada/shoot-fans.jpg"
-        },
-        "front": [
-          {
-            "src": "images/2026-12/hamada/box-closed.jpg",
-            "ar": "4/3"
-          },
-          {
-            "src": "images/2026-12/hamada/billboard-street-1.jpg",
-            "ar": "4/3"
-          },
-          {
-            "src": "images/2026-12/hamada/ad-box-price.jpg",
-            "ar": "4/3"
-          }
-        ],
         "more": [
           {
             "src": "images/2026-12/hamada/shoot-open-box.jpg"
@@ -1574,67 +1566,30 @@
             "src": "images/2026-12/hamada/shoot-box-stack.jpg"
           }
         ],
-        "logo": "images/2026-12/hamada/hamada-logo.png",
-        "sloganImg": "images/2026-12/hamada/slogan.png",
+        "name": {
+          "ar": "كأس العالم — بوكس النشامى من حمادة",
+          "en": "World Cup — Al Nashama Box by Hamada"
+        },
         "sections": [
           {
-            "t": {
-              "en": "Packaging — the Al Nashama Box",
-              "ar": "التغليف — بوكس النشامى"
-            },
-            "k": "pack",
-            "ar": "5/4",
-            "items": [
-              {
-                "src": "images/2026-12/hamada/box-stack.jpg"
-              },
-              {
-                "src": "images/2026-12/hamada/box-closed.jpg"
-              },
-              {
-                "src": "images/2026-12/hamada/box-dieline.jpg",
-                "w": "dieline",
-                "ar": "1215/1600"
-              },
-              {
-                "src": "images/2026-12/hamada/box-open-top.jpg"
-              },
-              {
-                "src": "images/2026-12/hamada/box-open-side.jpg"
-              }
-            ]
-          },
-          {
-            "t": {
-              "en": "Billboards & street screens",
-              "ar": "اللوحات الإعلانية وشاشات الشوارع"
-            },
-            "k": "outdoor",
             "ar": "4/3",
             "items": [
               {
-                "src": "images/2026-12/hamada/billboard-street-1.jpg",
-                "w": "big"
-              },
-              {
-                "src": "images/2026-12/hamada/billboard-street-2.jpg"
-              },
-              {
+                "ar": "4/3",
                 "src": "images/2026-12/hamada/billboard-1.jpg"
               },
               {
-                "src": "images/2026-12/hamada/screen-street.jpg",
-                "w": "tall",
-                "ar": "9/16"
+                "ar": "3/2",
+                "src": "images/2026-12/hamada/nb-street.webp"
               }
-            ]
+            ],
+            "k": "outdoor",
+            "t": {
+              "ar": "اللوحات الإعلانية",
+              "en": "Billboards"
+            }
           },
           {
-            "t": {
-              "en": "Social media posts",
-              "ar": "بوستات السوشيال ميديا"
-            },
-            "k": "posts",
             "ar": "4/5",
             "items": [
               {
@@ -1655,14 +1610,14 @@
               {
                 "src": "images/2026-12/hamada/post-predict-match.jpg"
               }
-            ]
+            ],
+            "k": "posts",
+            "t": {
+              "ar": "بوستات السوشيال ميديا",
+              "en": "Social media posts"
+            }
           },
           {
-            "t": {
-              "en": "Feed ads",
-              "ar": "إعلانات الفيد"
-            },
-            "k": "ads",
             "ar": "4/3",
             "items": [
               {
@@ -1677,70 +1632,165 @@
               {
                 "src": "images/2026-12/hamada/ad-win.jpg"
               }
-            ]
+            ],
+            "k": "ads",
+            "t": {
+              "ar": "إعلانات الفيد",
+              "en": "Feed ads"
+            }
           },
           {
-            "t": {
-              "en": "Stories",
-              "ar": "الستوريز"
-            },
-            "k": "stories",
             "ar": "9/16",
             "items": [
               {
-                "src": "images/2026-12/hamada/story-phone.jpg",
-                "w": "fit",
-                "ar": "2/3"
+                "src": "images/2026-12/hamada/nb-st1.webp"
               },
               {
-                "src": "images/2026-12/hamada/story-1.jpg"
+                "src": "images/2026-12/hamada/nb-st2.webp"
+              },
+              {
+                "src": "images/2026-12/hamada/nb-st4.webp"
               },
               {
                 "src": "images/2026-12/hamada/story-price.jpg"
               }
-            ]
+            ],
+            "k": "stories",
+            "t": {
+              "ar": "الستوريز",
+              "en": "Stories"
+            }
+          }
+        ],
+        "sloganImg": "images/2026-12/hamada/slogan.png",
+        "world": "nashama",
+        "year": 2026
+      },
+      {
+        "client": {
+          "ar": "حمادة",
+          "en": "Hamada"
+        },
+        "cover": {
+          "focus": "50% 12%",
+          "src": "images/2026-12/hamada/cov3-r.webp"
+        },
+        "deliverables": {
+          "ar": "هوية الحملة · اللوحات الإعلانية (DS8) · شاشات الشوارع (DS2) · المنيو · السوشيال ميديا",
+          "en": "Campaign identity · Billboards (DS8) · Street screens (DS2) · Menu · Social media"
+        },
+        "front": [
+          {
+            "ar": "4/3",
+            "src": "images/2026-12/hamada/rm-ds8-5.webp"
           },
           {
+            "ar": "4/3",
+            "src": "images/2026-12/hamada/rm-ds8-2.webp"
+          },
+          {
+            "ar": "4/3",
+            "src": "images/2026-12/hamada/rm-ds8-3.webp"
+          }
+        ],
+        "idea": {
+          "ar": "تجربة موسمية كاملة مستوحاة من روح رمضان. اسم واحد ونظام بصري واحد برافقوا حمادة من الفطور للسحور، على اللوحات والشاشات والمنيو والسوشيال ميديا.",
+          "en": "A complete seasonal experience inspired by the spirit of Ramadan. One name and one visual system carry Hamada from iftar to suhoor, across billboards, street screens, the menu and social media."
+        },
+        "logo": "images/2026-12/hamada/hamada-logo.png",
+        "main": {
+          "src": "images/2026-12/hamada/rm-ds8-5.webp"
+        },
+        "more": [],
+        "name": {
+          "ar": "من الفطور للسحور — حملة رمضان من حمادة",
+          "en": "From Iftar to Suhoor — Hamada Ramadan campaign"
+        },
+        "palette": [
+          {
+            "hex": "#780e12",
+            "name": {
+              "ar": "أحمر حمادة",
+              "en": "Hamada red"
+            }
+          },
+          {
+            "hex": "#759518",
+            "name": {
+              "ar": "أخضر",
+              "en": "Herb green"
+            }
+          },
+          {
+            "hex": "#f3d2a1",
+            "name": {
+              "ar": "رملي",
+              "en": "Lantern sand"
+            }
+          },
+          {
+            "hex": "#eadbbf",
+            "name": {
+              "ar": "كريمي",
+              "en": "Cream"
+            }
+          }
+        ],
+        "sections": [
+          {
+            "ar": "1600/1231",
+            "items": [
+            { "ar": "1600/1240", "src": "images/2026-12/hamada/rm-mock-b.webp" },
+            { "ar": "1600/1240", "src": "images/2026-12/hamada/rm-mock-a.webp" }
+          ],
+            "k": "outdoor",
             "t": {
-              "en": "Photoshoot",
-              "ar": "جلسة التصوير"
-            },
-            "k": "shoot",
+              "ar": "اللوحات الإعلانية (DS8)",
+              "en": "Billboards (DS8)"
+            }
+          },
+          {
+            "ar": "900/1440",
+            "items": [
+            { "ar": "1900/1240", "src": "images/2026-12/hamada/rm-mock-c.webp" }
+          ],
+            "k": "screens",
+            "t": {
+              "ar": "شاشات الشوارع (DS2)",
+              "en": "Street screens (DS2)"
+            }
+          },
+          {
             "ar": "4/5",
             "items": [
               {
-                "src": "images/2026-12/hamada/shoot-fans.jpg",
-                "w": "wide",
-                "ar": "3/2"
+                "ar": "4/5",
+                "src": "images/2026-12/hamada/rm-post1.webp"
               },
               {
-                "src": "images/2026-12/hamada/shoot-food.jpg"
-              },
-              {
-                "src": "images/2026-12/hamada/shoot-ball.jpg"
-              },
-              {
-                "src": "images/2026-12/hamada/shoot-fan-box.jpg"
-              },
-              {
-                "src": "images/2026-12/hamada/shoot-open-box.jpg"
+                "ar": "4/5",
+                "src": "images/2026-12/hamada/rm-post2.webp"
               }
-            ]
+            ],
+            "k": "posts",
+            "t": {
+              "ar": "بوستات السوشيال ميديا",
+              "en": "Social media posts"
+            }
           }
-        ]
+        ],
+        "world": "ramadan",
+        "year": 2026
       },
       {
-        "sample": true,
-        "name": "Wadi — Drink the Horizon",
         "client": "Wadi Water",
-        "year": 2025,
-        "idea": {
-          "en": "The sun over the dunes becomes a drop of water — a commodity turned into a place.",
-          "ar": "الشمس فوق الكثبان تتحول إلى قطرة ماء — سلعة عادية تصبح مكاناً."
-        },
         "deliverables": {
-          "en": "Billboards · Posters · Social",
-          "ar": "لوحات إعلانية · بوسترات · سوشال"
+          "ar": "لوحات إعلانية · بوسترات · سوشال",
+          "en": "Billboards · Posters · Social"
+        },
+        "idea": {
+          "ar": "الشمس فوق الكثبان تتحول إلى قطرة ماء — سلعة عادية تصبح مكاناً.",
+          "en": "The sun over the dunes becomes a drop of water — a commodity turned into a place."
         },
         "main": {
           "art": "wadi.cover"
@@ -1752,20 +1802,20 @@
           {
             "art": "wadi.poster"
           }
-        ]
+        ],
+        "name": "Wadi — Drink the Horizon",
+        "sample": true,
+        "year": 2025
       },
       {
-        "sample": true,
-        "name": "Lune — Glow Season",
         "client": "Lune Skin",
-        "year": 2026,
-        "idea": {
-          "en": "Glow, quietly — a launch told in whispers, where every post is a moment before sleep.",
-          "ar": "توهّج بهدوء — إطلاق يُروى همساً، وكل منشور لحظة قبل النوم."
-        },
         "deliverables": {
-          "en": "Launch campaign · Stories · Feed",
-          "ar": "حملة إطلاق · ستوريز · منشورات"
+          "ar": "حملة إطلاق · ستوريز · منشورات",
+          "en": "Launch campaign · Stories · Feed"
+        },
+        "idea": {
+          "ar": "توهّج بهدوء — إطلاق يُروى همساً، وكل منشور لحظة قبل النوم.",
+          "en": "Glow, quietly — a launch told in whispers, where every post is a moment before sleep."
         },
         "main": {
           "art": "lune.cover"
@@ -1777,7 +1827,10 @@
           {
             "art": "lune.post"
           }
-        ]
+        ],
+        "name": "Lune — Glow Season",
+        "sample": true,
+        "year": 2026
       }
     ],
     "socialLogos": {},

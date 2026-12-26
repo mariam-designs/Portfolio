@@ -574,7 +574,7 @@
     if (m.type === "mm-reload") {
       const sheet = document.querySelector("[data-sheet]"), body = document.querySelector("[data-sheet-body]"), p = document.querySelector(".sh-social [data-so-panel]");
       const isOpen = sheet && sheet.classList.contains("open"), bi = isOpen && document.querySelector("[data-sheet-body] article[data-bi]");
-      const other = !isOpen ? "" : bi ? `b:${bi.dataset.bi}` : document.querySelector("[data-sheet-body] .sh-print") ? "print" : document.querySelector("[data-sheet-body] .sh-camps") ? "camps" : document.querySelector("[data-sheet-body] :is(.br-all,.br-tidy)") ? "brands" : "";
+      const other = !isOpen ? "" : bi ? `b:${bi.dataset.bi}` : document.querySelector("[data-sheet-body] .sh-print") ? "print" : document.querySelector("[data-sheet-body] [data-cpi]") ? `c:${document.querySelector("[data-sheet-body] [data-cpi]").dataset.cpi}` : document.querySelector("[data-sheet-body] .sh-camps") ? "camps" : document.querySelector("[data-sheet-body] :is(.br-all,.br-tidy)") ? "brands" : "";
       const open = isOpen && p;
       try { sessionStorage.setItem("mm-edit-state", JSON.stringify({ y: scrollY, tab: open ? p.dataset.k : "", other, sy: isOpen ? body.scrollTop : 0 })); } catch (_) {}
       location.reload();
@@ -592,6 +592,7 @@
     if (st.tab && window.__mmOpenAll) { await window.__mmOpenAll(st.tab); body(); return; }
     const o = st.other || "";
     if (o === "print" && q("[data-print-all]")) { q("[data-print-all]").click(); await pause(400); body(); }
+    else if (o.startsWith("c:") && window.__mmCamp) { window.__mmCamp(+o.slice(2)); await pause(400); body(); }
     else if (o === "camps" && q("[data-camp-all]")) { q("[data-camp-all]").click(); await pause(400); body(); }
     else if (o === "brands" && q("[data-all-brands]")) { q("[data-all-brands]").click(); await pause(400); body(); }
     else if (o.startsWith("b:")) {
