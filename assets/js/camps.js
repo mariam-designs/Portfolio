@@ -31,8 +31,16 @@
       ${fit(h, p, "9/16")}
     </figure>`;
 
-  /* ---------- artwork on a plain grid, with only its four edge lines ---------- */
-  const spec = (inner, ratio, cls = "") => `<div class="sp ${cls}" data-w="draw" style="--r:${ratio}"><div class="sp-in"><i class="hl"></i><i class="hl b"></i><i class="vl"></i><i class="vl b"></i><div class="sp-art">${inner}</div></div></div>`;
+  /* ---------- a slogan on its guide lines, measured in x ---------- */
+  const draft = (w, h, art, label, gx, gy, dims, cls = "") => {
+    const line = (x1, y1, x2, y2, i) => `<line class="gl" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" pathLength="1" style="--i:${i}"/>`;
+    const dim = ([side, a, b, t, at], i) => {
+      const v = side === "l" || side === "r", p = at ?? (side === "l" || side === "t" ? -54 : (v ? w : h) + 54), m = (a + b) / 2;
+      return `<g class="dim" style="--i:${i}"><path d="${v ? `M${p} ${a}V${b}M${p - 7} ${a}h14M${p - 7} ${b}h14` : `M${a} ${p}H${b}M${a} ${p - 7}v14M${b} ${p - 7}v14`}"/><text ${v ? `x="${p + (side === "l" ? -13 : 13)}" y="${m}" dy=".35em" text-anchor="${side === "l" ? "end" : "start"}"` : `x="${m}" y="${p}" dy="${side === "b" ? "1.2em" : "-.45em"}" text-anchor="middle"`}>${t}</text></g>`;
+    };
+    return `<svg class="sl ${cls}" data-w="draw" viewBox="-132 -104 ${w + 264} ${h + 208}" direction="ltr" role="img" aria-label="${label}">${gy.map((y, i) => line(-34, y, w + 34, y, i)).join("")}${gx.map((x, i) => line(x, -34, x, h + 34, i + 3)).join("")}${art}${dims.map(dim).join("")}</svg>`;
+  };
+  const pic = (n, w, h, vis = w) => `<svg class="art" x="0" y="0" width="${vis}" height="${h}" viewBox="0 0 ${vis} ${h}"><image href="${D}${n}" width="${w}" height="${h}"/></svg>`;
 
   /* ============================ AL NASHAMA BOX ============================ */
   const nashama = (c, h) => {
@@ -71,8 +79,8 @@
       <section class="nb-sec nb-sl">
         ${head(L("The slogan", "السلوغن"))}
         <div class="nb-two">
-          ${spec(word(), 512 / 287)}
-          ${spec(img("nb-s1.webp", "", L("Al Nashama Box, enough for everyone", "بوكس النشامى بكفي الكل")), 900 / 456)}
+          ${draft(512, 287, pic("nb-s0.webp", 900, 287, 512), team, [1, 187, 210, 258, 407, 451, 470, 498], [1, 14, 57, 224, 242, 286], [["t", 1, 498, "10x", -68], ["t", 258, 407, "3x", -20], ["b", 1, 210, "4x"], ["b", 210, 451, "5x"], ["b", 451, 498, "1x"], ["l", 14, 286, "5.5x"], ["r", 57, 224, "3.5x"]])}
+          ${draft(900, 456, pic("nb-s1.webp", 900, 456), L("Al Nashama box, enough for everyone", "بوكس النشامى بكفي الكل"), [1, 95, 210, 378, 446, 498, 554, 784, 814, 899], [1, 14, 102, 190, 286, 301, 424, 455], [["t", 1, 498, "10x"], ["t", 498, 554, "1x"], ["t", 554, 899, "7x"], ["b", 95, 378, "5.5x"], ["b", 378, 446, "1.5x"], ["b", 446, 814, "7.5x"], ["l", 14, 286, "5.5x"], ["r", 301, 455, "3x"]], "wide")}
         </div>
       </section>
 
@@ -80,10 +88,10 @@
 
       <section class="nb-fold" data-cp="fold">
         <div class="nb-stage">
-          <div class="nb-cap">${head(L("From one flat sheet to the box", "من ورقة وحدة لبوكس كامل"))}
-            <ol class="nb-steps"><li>${L("<b>The die-cut</b>Solid lines are cut, dashed lines are folded.", "<b>الداي كت</b>الخط المتصل قص، والخط المتقطع طي.")}</li><li>${L("<b>The fold</b>The pattern wraps the sides, the logo stays on the front.", "<b>الطي</b>النقشة بتلف على الجوانب، واللوغو بضل على الواجهة.")}</li><li>${L("<b>The box</b>Al Nashama and the crest on the lid.", "<b>البوكس</b>النشامى والشعار على الغطا.")}</li></ol>
+          <div class="nb-cap">${head(L("From one flat sheet to the box", "من الداي كات لبوكس كامل"))}
+            <ol class="nb-steps"><li>${L("<b>The die-cut</b>Solid lines are cut, dashed lines are folded.", "<b>الداي كات</b>الخط المتصل قص، والخط المتقطع طي.")}</li><li>${L("<b>The fold</b>The pattern wraps the sides, the logo stays on the front.", "<b>الطي</b>النقشة بتلف على الجوانب، واللوغو بضل على الواجهة.")}</li><li>${L("<b>The box</b>Al Nashama and the crest on the lid.", "<b>البوكس</b>النشامى والشعار على الغطا.")}</li></ol>
           </div>
-          <div class="nb-3d" role="img" aria-label="${L("The die-cut sheet folds into the Al Nashama box", "ورقة الداي كت بتنطوي وبتصير بوكس النشامى")}"><div class="nb-shadow"></div><div class="nb-spin">${box3d}
+          <div class="nb-3d" role="img" aria-label="${L("The die-cut sheet folds into the Al Nashama box", "ورقة الداي كات بتنطوي وبتصير بوكس النشامى")}"><div class="nb-shadow"></div><div class="nb-spin">${box3d}
             <span class="dmn dw" dir="ltr"><em>59 cm</em></span><span class="dmn dh" dir="ltr"><em>75.5 cm</em></span></div></div>
         </div>
       </section>
@@ -104,7 +112,7 @@
         <div class="hg-stories" style="--n:${Math.min(4, st.length)}">${st.map((p, i) => igStory(h, p, i, st.length)).join("")}</div>
       </section>
 
-      <footer class="nb-end"><div data-w="up">${img("nb-team.webp", "", L("The Nashama players celebrating, drawn in one line", "رسمة لاعبين النشامى وهم بيحتفلوا"))}</div><span role="img" aria-label="${L("We are all with Al Nashama", "كلنا مع النشامى")}"></span></footer>
+      <footer class="nb-end">${img("rm-lk1.webp", "lg", "Hamada")}<div data-w="up">${img("nb-team.webp", "", L("The Nashama players celebrating, drawn in one line", "رسمة لاعبين النشامى وهم بيحتفلوا"))}</div><span role="img" aria-label="${L("We are all with Al Nashama", "كلنا مع النشامى")}"></span></footer>
       <div class="nb-score" aria-hidden="true"><div dir="ltr"><b data-min>0'</b><span class="trk"><i>${img("nb-ball.webp")}</i></span><b>90'</b></div></div>
     </article>`;
   };
@@ -122,19 +130,14 @@
     return `
     <article class="sh w cw w-rm" data-world="ramadan">
       <header class="rm-hero">
-        <div class="rm-stg">
-          <picture><source media="(max-aspect-ratio:4/5)" srcset="${D}rm-hero-m.webp">${img("rm-hero.webp")}</picture>
-          <i class="rm-halo" aria-hidden="true"></i>
-          <div class="rm-lk" data-w="zoom">${img("rm-lk5.webp", "", name)}</div>
-        </div>
-        <div class="rm-dust" aria-hidden="true">${Array.from({ length: 26 }, (_, i) => `<i style="--l:${(i * 37) % 100};--y:${(i * 61) % 100};--s:${2 + (i * 5) % 4};--t:${9 + (i * 7) % 9}s;--w:-${(i * 29) % 17}s"></i>`).join("")}</div>
+        <div class="rm-stg"><picture><source media="(max-aspect-ratio:3/5)" srcset="${D}rm-hero3-m.webp">${img("rm-hero3.webp", "", L("A family around the iftar table with the Hamada box", "عيلة على سفرة الفطور مع بوكس حماده"))}</picture></div>
+        <div class="rm-tx">${img("rm-lk1.webp", "lg", "Hamada")}${img("rm-lk4.webp", "sg", name)}<p class="rm-meta">${L("Ramadan campaign", "حملة رمضان")} <b dir="ltr">${esc(c.year || "")}</b></p></div>
         <h2 id="sheet-t" class="sr-only">${esc(tv(c.name))}</h2>
-        <p class="rm-meta" data-w="up">${L("Ramadan campaign", "حملة رمضان")} <b dir="ltr">${esc(c.year || "")}</b></p>
       </header>
 
       <section class="rm-sec rm-name">
         ${head(L("The slogan", "السلوغن"))}
-        ${spec(img("rm-lk4.webp", "", name), 1000 / 1357, "tall")}
+        ${draft(500, 678, pic("rm-lk6.webp", 500, 678), name, [2, 13.5, 201, 218, 310.5, 327.5, 484.5, 489], [1.5, 24.5, 81, 133, 292, 298, 433.5, 473, 631, 672], [["t", 13.5, 201, "4x"], ["t", 218, 310.5, "2x"], ["t", 327.5, 484.5, "3x"], ["b", 2, 489, "10x"], ["l", 1.5, 672, "14x"], ["r", 133, 292, "3.5x"], ["r", 298, 433.5, "3x"], ["r", 473, 631, "3x"]], "tall")}
         <div class="rm-vs">
           <figure class="rm-v r" data-w="up">${img("rm-lk5.webp", "", L("The name on Hamada red", "الاسم على الأحمر"))}</figure>
           <figure class="rm-v s" data-w="up">${img("rm-lk4.webp", "", L("The name on sand", "الاسم على الرملي"))}</figure>
@@ -154,7 +157,7 @@
           ${head(L("Kibbeh & sambousak packaging", "باكج الكبة والسمبوسك"))}
           <div class="rm-wg">
             ${[["k", L("Kibbeh label", "ليبل الكبة")], ["s", L("Sambousak label", "ليبل السمبوسك")]].map(([k, t]) => `<figure class="rm-fl ${k}">${img(`rm-flat-${k}.webp`, "", t)}<span class="v" dir="ltr"><em>65 cm</em></span><span class="h" dir="ltr"><em>8.5 cm</em></span></figure>`).join("")}
-            <div class="rm-wp" role="img" aria-label="${L("The label wraps around the kibbeh and sambousak containers", "الليبل بيلف على علب الكبة والسمبوسك")}">${img("rm-open2.webp", "base")}<b class="shd"><i></i></b><b class="shd"><i></i></b>${img("rm-packs2.webp", "ov")}${img("rm-packs2.webp", "ov")}<i class="roll"></i><i class="roll"></i></div>
+            <div class="rm-wp" role="img" aria-label="${L("The label wraps around the kibbeh and sambousak containers", "الليبل بيلف على علب الكبة والسمبوسك")}">${img("rm-open3.webp", "base")}<b class="shd"><i></i></b><b class="shd"><i></i></b>${img("rm-packs3.webp", "ov")}${img("rm-packs3.webp", "ov")}<i class="roll"></i><i class="roll"></i></div>
           </div>
         </div>
       </section>
@@ -185,14 +188,14 @@
   const mount = (scroller, reduce) => {
     const root = scroller.querySelector(".cw"); if (!root) return;
     const $ = (s) => root.querySelector(s);
-    const fold = $(".nb-fold"), hero = $(".nb-hero"), min = $("[data-min]"), score = $(".nb-score"), wrap = $(".rm-wrap"), base = $(".rm-wp .base"), ovs = root.querySelectorAll(".rm-wp .ov"), shd = root.querySelectorAll(".rm-wp .shd i"), rolls = root.querySelectorAll(".rm-wp .roll"), menu = $(".rm-menu"), steps = fold ? [...fold.querySelectorAll(".nb-steps li")] : [];
+    const fold = $(".nb-fold"), hero = $(".nb-hero"), min = $("[data-min]"), score = $(".nb-score"), foot = $(".nb-end"), wrap = $(".rm-wrap"), base = $(".rm-wp .base"), ovs = root.querySelectorAll(".rm-wp .ov"), shd = root.querySelectorAll(".rm-wp .shd i"), rolls = root.querySelectorAll(".rm-wp .roll"), menu = $(".rm-menu"), steps = fold ? [...fold.querySelectorAll(".nb-steps li")] : [];
     const moving = hero ? hero.querySelectorAll(".nb-fly, .nb-hc") : []; let lastP;
     const prog = (el, H) => { const r = el.getBoundingClientRect(), t = scroller.getBoundingClientRect().top; return cl((t - r.top) / Math.max(1, r.height - H)); };
     const draw = () => {
       if (!root.isConnected) return end();
       const H = scroller.clientHeight, max = scroller.scrollHeight - H, g = cl(scroller.scrollTop / Math.max(1, max));
       if (score) score.style.setProperty("--g", g.toFixed(4));
-      if (min) { min.textContent = `${Math.round(g * 90)}'`; score.classList.toggle("on", g > 0.015 && g < 0.97); }
+      if (min) { min.textContent = `${Math.round(g * 90)}'`; score.classList.toggle("on", g > 0.015 && foot.getBoundingClientRect().top > innerHeight * 0.97); }
       if (hero && scroller.scrollTop < H * 1.4) { const p = cl(scroller.scrollTop / H).toFixed(4); if (p !== lastP) { lastP = p; moving.forEach((e) => e.style.setProperty("--p", p)); } }
       if (fold) {
         const p = reduce ? 1 : prog(fold, H);
@@ -202,7 +205,7 @@
       if (wrap) { // each sleeve unrolls from the back edge to the front of its container
         const p = reduce ? 1 : prog(wrap, H), k = ovs[0].parentNode.clientWidth / 994;
         SLV.forEach((s, i) => {
-          const t = seg(p, 0.04 + i * 0.2, 0.5 + i * 0.22), at = (line) => { const n = line.length - 1, len = line.slice(1).map((q, j) => Math.hypot(q[0] - line[j][0], q[1] - line[j][1])), sum = len.reduce((a, b) => a + b, 0); let d = t * sum, j = 0; while (j < n - 1 && d > len[j]) d -= len[j++]; const f = Math.min(1, d / len[j]); return [[line[j][0] + (line[j + 1][0] - line[j][0]) * f, line[j][1] + (line[j + 1][1] - line[j][1]) * f], line.slice(0, j + 1)]; };
+          const t = 0.24 + 0.76 * seg(p, 0.04 + i * 0.2, 0.5 + i * 0.22), at = (line) => { const n = line.length - 1, len = line.slice(1).map((q, j) => Math.hypot(q[0] - line[j][0], q[1] - line[j][1])), sum = len.reduce((a, b) => a + b, 0); let d = t * sum, j = 0; while (j < n - 1 && d > len[j]) d -= len[j++]; const f = Math.min(1, d / len[j]); return [[line[j][0] + (line[j + 1][0] - line[j][0]) * f, line[j][1] + (line[j + 1][1] - line[j][1]) * f], line.slice(0, j + 1)]; };
           const [a, la] = at(s.l), [b, lb] = at(s.r), pt = ([x, y]) => `${(x / 9.94).toFixed(2)}% ${(y / 7.3).toFixed(2)}%`;
           const cp = `polygon(${[...la, a, b, ...lb.slice().reverse()].map(pt).join(",")})`; ovs[i].style.clipPath = cp; shd[i].style.clipPath = cp;
           const r = rolls[i], w = Math.hypot(b[0] - a[0], b[1] - a[1]), h = 46 - 32 * t;

@@ -1525,14 +1525,14 @@
     "campaigns": [
       {
         "client": {
-          "ar": "حمادة",
+          "ar": "حماده",
           "en": "Hamada"
         },
         "cover": {
-          "src": "images/2026-12/hamada/cov2-n.webp"
+          "src": "images/2026-12/hamada/cov4-n.webp"
         },
         "deliverables": {
-          "ar": "التغليف والداي كت · اللوحات الإعلانية · شاشات الشوارع · بوستات السوشيال ميديا · الستوريز · جلسة تصوير",
+          "ar": "التغليف والداي كات · اللوحات الإعلانية · شاشات الشوارع · بوستات السوشيال ميديا · الستوريز · جلسة تصوير",
           "en": "Packaging & dieline · Billboards · Street screens · Social media posts · Stories · Photoshoot"
         },
         "front": [
@@ -1550,7 +1550,7 @@
           }
         ],
         "idea": {
-          "ar": "حملة لحمادة مستوحاة من أجواء كأس العالم وروح التشجيع الأردنية، محورها بوكس النشامى. التغليف والسوشيال ميديا والمحتوى والإعلانات الخارجية كلها بهوية بصرية وحدة، دافية وحماسية.",
+          "ar": "حملة لحماده مستوحاة من أجواء كأس العالم وروح التشجيع الأردنية، محورها بوكس النشامى. التغليف والسوشيال ميديا والمحتوى والإعلانات الخارجية كلها بهوية بصرية وحدة، دافية وحماسية.",
           "en": "A Hamada campaign inspired by the World Cup mood and the spirit of Jordanian fans, built around the Al Nashama Box. Packaging, social media, content and outdoor ads share one warm, energetic visual identity."
         },
         "logo": "images/2026-12/hamada/hamada-logo.png",
@@ -1567,7 +1567,7 @@
           }
         ],
         "name": {
-          "ar": "كأس العالم — بوكس النشامى من حمادة",
+          "ar": "كأس العالم — بوكس النشامى من حماده",
           "en": "World Cup — Al Nashama Box by Hamada"
         },
         "sections": [
@@ -1668,12 +1668,12 @@
       },
       {
         "client": {
-          "ar": "حمادة",
+          "ar": "حماده",
           "en": "Hamada"
         },
         "cover": {
           "focus": "50% 12%",
-          "src": "images/2026-12/hamada/cov3-r.webp"
+          "src": "images/2026-12/hamada/cov7-r.webp"
         },
         "deliverables": {
           "ar": "هوية الحملة · اللوحات الإعلانية (DS8) · شاشات الشوارع (DS2) · المنيو · السوشيال ميديا",
@@ -1694,7 +1694,7 @@
           }
         ],
         "idea": {
-          "ar": "تجربة موسمية كاملة مستوحاة من روح رمضان. اسم واحد ونظام بصري واحد برافقوا حمادة من الفطور للسحور، على اللوحات والشاشات والمنيو والسوشيال ميديا.",
+          "ar": "تجربة موسمية كاملة مستوحاة من روح رمضان. اسم واحد ونظام بصري واحد برافقوا حماده من الفطور للسحور، على اللوحات والشاشات والمنيو والسوشيال ميديا.",
           "en": "A complete seasonal experience inspired by the spirit of Ramadan. One name and one visual system carry Hamada from iftar to suhoor, across billboards, street screens, the menu and social media."
         },
         "logo": "images/2026-12/hamada/hamada-logo.png",
@@ -1703,14 +1703,14 @@
         },
         "more": [],
         "name": {
-          "ar": "من الفطور للسحور — حملة رمضان من حمادة",
+          "ar": "من الفطور للسحور — حملة رمضان من حماده",
           "en": "From Iftar to Suhoor — Hamada Ramadan campaign"
         },
         "palette": [
           {
             "hex": "#780e12",
             "name": {
-              "ar": "أحمر حمادة",
+              "ar": "أحمر حماده",
               "en": "Hamada red"
             }
           },
