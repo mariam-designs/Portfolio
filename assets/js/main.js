@@ -595,9 +595,9 @@
       </footer>` : ""}
     </article>`;
   };
-  // four brands on the home page, and a fifth as a wide card under them when it has its own living cover
-  const homeN = brands[4] && liveCover(brands[4]) ? 5 : 4;
-  $("[data-branding]").innerHTML = `<div class="teasers${brands.length > 3 ? " is-4" : ""}${homeN === 5 ? " is-5" : ""}">${brands.slice(0, homeN).map((b, i) => teaserCard(b, i, t("brand.kind"), t("brand.view"), brandMeta(b))).join("")}</div>
+  // four brands on the home page; the rest live in All brands
+  const homeN = 4;
+  $("[data-branding]").innerHTML = `<div class="teasers${brands.length > 3 ? " is-4" : ""}">${brands.slice(0, homeN).map((b, i) => teaserCard(b, i, t("brand.kind"), t("brand.view"), brandMeta(b))).join("")}</div>
     ${brands.length > 1 ? `<div class="so-more" data-reveal><button class="so-all-btn" type="button" data-all-brands><span class="so-all-ic">${ICON.grid}</span><span>${t("brand.all")}</span><b>${pad2(brands.length)}</b><i>${ICON.arrow}</i></button></div>` : ""}`;
   if (window.MMWorlds && !reduce) window.MMWorlds.eyes($("[data-branding]"));
   // a brand page in its own style (assets/js/worlds.js)
@@ -625,7 +625,9 @@
         ${b.pattern ? `<div class="tile t-pattern" style="--k:5">${tag(5, t("brand.pattern"))}${media(b.pattern, { ar: "16/10" })}</div>` : ""}
       </div>
     </article>`;
-  const allBrands = () => showSheet([0], 0, () => `
+  // the pictures a brand page opens with are fetched while its card is on screen
+  const warm = () => brands.some((b) => b.world === "wander") && ["petra-back", "petra-front", "ph2", "rum"].forEach((n, i) => { new Image().src = `images/2026-12/wander/${n}${i < 2 && matchMedia("(max-aspect-ratio:1/1)").matches ? "-m" : ""}.webp`; });
+  const allBrands = () => warm() || showSheet([0], 0, () => `
     <article class="sh">
       <header class="sh-head"><p class="label sh-kicker">${pad2(brands.length)} ${t("sheet.items")}</p><h2 class="sh-title" id="sheet-t" data-split>${t("brand.allT")}</h2></header>
       <div class="br-tidy">${brands.map(brandCard).join("")}</div>

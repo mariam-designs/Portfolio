@@ -466,16 +466,6 @@
   const wdPaths = (parts) => parts.split("").map((k) => `<path class="${k}" data-wd="${k}"${k === "l" ? ' fill-rule="evenodd"' : ' pathLength="1"'}/>`).join("");
   const wdLogo = (cls = "") => `<svg class="wd-logo ${cls}" viewBox="-14 -332 824 348" role="img" aria-label="Wander">${wdPaths("mhl")}</svg>`;
   const wdMark = (cls = "") => `<svg class="wd-logo ${cls}" viewBox="-14 -332 380 348" aria-hidden="true">${wdPaths("mh")}</svg>`;
-  // the mountains are fetched as soon as the card comes near, so the page opens with them already there
-  let wdSoon = false;
-  const wdReady = () => {
-    if (wdSoon || !("IntersectionObserver" in window)) return; wdSoon = true;
-    setTimeout(() => { const c = document.querySelector(".teaser .wd-cover"); if (!c) { wdSoon = false; return; }
-      const io = new IntersectionObserver((e) => { if (!e.some((x) => x.isIntersecting)) return; io.disconnect(); const m = window.matchMedia("(max-aspect-ratio:1/1)").matches ? "-m" : ""; [`petra-back${m}`, `petra-front${m}`, "ph2", "ph1", "ph3", "rum"].forEach((n) => { new Image().src = `${WD}${n}.webp`; }); }, { rootMargin: "300px" });
-      io.observe(c.closest(".teaser")); }, 1500);
-  };
-  const wdLay = (n) => `<picture class="${n}"><source media="(max-width:760px)" srcset="${WD}petra-${n}-m.webp"><img src="${WD}petra-${n}.webp" alt="" decoding="async"></picture>`;
-  const wdCover = () => (wdReady(), `<span class="wd-cover">${wdLay("back")}<img class="lg" src="${WD}logo-w.svg" alt="Wander" decoding="async">${wdLay("front")}</span>`);
   const wdPic = (n, cls, alt = "") => `<picture class="${cls}"><source media="(max-aspect-ratio:1/1)" srcset="${WD}${n}-m.webp"><img src="${WD}${n}.webp" alt="${alt}" decoding="async"></picture>`;
   // the stops, north to south: how far along the line, and which side the name sits on
   const wdStops = [[0, "Ajloun", "عجلون", "r"], [0.2, "Dibbeen", "دبين", "t"], [0.44, "Wadi al-Mujib", "وادي الموجب", "l"], [0.66, "Petra", "البتراء", "r"], [1, "Wadi Rum", "وادي رم", "b"]];
@@ -853,6 +843,6 @@
       navigator.clipboard.writeText(s.dataset.hex).then(() => { s.classList.add("copied"); s.dataset.msg = L("Copied", "انتسخ"); setTimeout(() => s.classList.remove("copied"), 1300); }).catch(() => {});
     });
   };
-  const covers = { mamacare: mamaCover, awal: awalCover, wander: wdCover };
+  const covers = { mamacare: mamaCover, awal: awalCover };
   window.MMWorlds = { trip, denthouse, mamacare, awal, wander, mount, covers, eyes: mamaEyes };
 })();

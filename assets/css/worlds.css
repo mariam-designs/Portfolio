@@ -947,17 +947,9 @@ body:has(.sheet.open .sh.w) main *{animation-play-state:paused!important}
 .wd-night .be{display:inline-block;padding:9px 19px;border-radius:99px;background:var(--gold);color:var(--navy);font-weight:700;font-size:14px;line-height:1.5;text-decoration:none;transition:background .3s}
 .wd-night .be:hover{background:#fff}
 
-/* the home card */
-.teasers.is-5 .teaser:nth-child(5){grid-column:1/-1;margin-top:clamp(0px,1vw,16px);aspect-ratio:21/9}
-/* the cover is built from layers, so the logo stays whole and in the sky at any size */
-.wd-cover{position:absolute;inset:0;overflow:hidden;container-type:size;background:#1d5a66}
-.wd-cover picture{position:absolute;inset:0;display:block}
-:is(.teaser .teaser-media,.br-pic) .wd-cover picture img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 34%;filter:none}
-:is(.teaser .teaser-media,.br-pic) .wd-cover .lg{position:absolute;inset:auto;left:50%;top:7%;width:min(56cqw,74cqh);height:auto;object-fit:contain;transform:none;translate:-50% 0;filter:drop-shadow(0 4px 22px rgba(8,30,36,.35));transition:translate 1.1s cubic-bezier(.16,1,.3,1)}
-:is(.teaser,.br-card):hover .wd-cover .lg{translate:-50% -3%}
-.teaser:has(.wd-cover) .teaser-shade{background:linear-gradient(180deg,transparent 58%,rgba(10,18,22,.82) 100%)}
+/* its card in All brands */
+.br-pic>img[src*="wander/cover"]{object-position:50% 100%}
 
-@media (max-width:1000px){.teasers.is-5 .teaser:nth-child(5){aspect-ratio:16/10}}
 @media (max-aspect-ratio:1/1){
   .wd-tag{inset-inline:var(--x);text-align:center;bottom:clamp(92px,12svh,130px)}
   .w-wand .wd-trail{grid-template-columns:1fr;align-content:center;gap:34px}
@@ -971,9 +963,8 @@ body:has(.sheet.open .sh.w) main *{animation-play-state:paused!important}
   .wd-app .rum{width:210%}
 }
 @media (max-width:760px){
-  .teasers.is-5 .teaser:nth-child(5){aspect-ratio:4/5}
   .wd-stick{top:-86px}
 }
 @media (prefers-reduced-motion:reduce){.w-wand *{animation-duration:.01s!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.01s!important;transition-delay:0s!important}}
 /* an odd last brand fills the row */
-@media (min-width:641px){.br-tidy .br-card:last-child:nth-child(odd):has(.wd-cover){grid-column:1/-1}.br-card:last-child:nth-child(odd) .br-pic:has(.wd-cover){aspect-ratio:21/9}}
+@media (min-width:641px){.br-tidy .br-card:last-child:nth-child(odd):has(img[src*="wander/cover"]){grid-column:1/-1}.br-card:last-child:nth-child(odd) .br-pic:has(img[src*="wander/cover"]){aspect-ratio:21/9}}
