@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-26T10:27:23.745Z",
+  "updated": "2026-12-26T14:30:22.941Z",
   "site": {
     "name": {
       "en": "Mariam Mustafa",
@@ -1740,9 +1740,15 @@
           {
             "ar": "1600/1231",
             "items": [
-            { "ar": "1600/1240", "src": "images/2026-12/hamada/rm-mock-b.webp" },
-            { "ar": "1600/1240", "src": "images/2026-12/hamada/rm-mock-a.webp" }
-          ],
+              {
+                "ar": "1600/1240",
+                "src": "images/2026-12/hamada/rm-mock-b.webp"
+              },
+              {
+                "ar": "1600/1240",
+                "src": "images/2026-12/hamada/rm-mock-a.webp"
+              }
+            ],
             "k": "outdoor",
             "t": {
               "ar": "اللوحات الإعلانية (DS8)",
@@ -1752,8 +1758,11 @@
           {
             "ar": "900/1440",
             "items": [
-            { "ar": "1900/1240", "src": "images/2026-12/hamada/rm-mock-c.webp" }
-          ],
+              {
+                "ar": "1900/1240",
+                "src": "images/2026-12/hamada/rm-mock-c.webp"
+              }
+            ],
             "k": "screens",
             "t": {
               "ar": "شاشات الشوارع (DS2)",
@@ -1780,56 +1789,6 @@
           }
         ],
         "world": "ramadan",
-        "year": 2026
-      },
-      {
-        "client": "Wadi Water",
-        "deliverables": {
-          "ar": "لوحات إعلانية · بوسترات · سوشال",
-          "en": "Billboards · Posters · Social"
-        },
-        "idea": {
-          "ar": "الشمس فوق الكثبان تتحول إلى قطرة ماء — سلعة عادية تصبح مكاناً.",
-          "en": "The sun over the dunes becomes a drop of water — a commodity turned into a place."
-        },
-        "main": {
-          "art": "wadi.cover"
-        },
-        "more": [
-          {
-            "art": "wadi.posters"
-          },
-          {
-            "art": "wadi.poster"
-          }
-        ],
-        "name": "Wadi — Drink the Horizon",
-        "sample": true,
-        "year": 2025
-      },
-      {
-        "client": "Lune Skin",
-        "deliverables": {
-          "ar": "حملة إطلاق · ستوريز · منشورات",
-          "en": "Launch campaign · Stories · Feed"
-        },
-        "idea": {
-          "ar": "توهّج بهدوء — إطلاق يُروى همساً، وكل منشور لحظة قبل النوم.",
-          "en": "Glow, quietly — a launch told in whispers, where every post is a moment before sleep."
-        },
-        "main": {
-          "art": "lune.cover"
-        },
-        "more": [
-          {
-            "art": "lune.grid"
-          },
-          {
-            "art": "lune.post"
-          }
-        ],
-        "name": "Lune — Glow Season",
-        "sample": true,
         "year": 2026
       }
     ],
