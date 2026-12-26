@@ -1,9 +1,9 @@
 /* =====================================================================
    PRINT — the print section and its page, every job shown its own way
-   home: one press sheet with the six jobs on it
+   home: the six printed pieces on two shelves
    page: Meat Me (the sleeve, flat then wrapped) · Jarwan (stickers onto the bags) ·
          Error (a folding menu) · KOW CO. (pages under a light) ·
-         B Hungry (the camera over the menu) · Pollo (the screens in the shop)
+         B Hungry (paper tears, the menu opens) · Pollo (the screens in the shop)
    The menu pictures come from content.print.menus in data/site.json (by client name),
    so replacing one in the dashboard changes it here too. The dashboard itself keeps its plain grid.
    ===================================================================== */
@@ -26,21 +26,22 @@
     { k: "hungry", name: "B Hungry", list: "menus", t: ["Restaurant menu", "منيو المطعم"] },
     { k: "pollo", name: "Pollo", list: "menus", t: ["In-store screens", "شاشات داخل المحل"] },
   ];
-  const DEF = { error: ["er-in.jpg", "er-out.jpg"], kow: ["kw-1.webp", "kw-2.webp", "kw-mock.webp"], hungry: ["bh-1.jpg", "bh-2.jpg"], pollo: ["pl-1.webp", "pl-2.webp", "pl-3.webp", "pl-4.webp"] };
+  const DEF = { error: ["er-in.jpg", "er-out.jpg"], kow: ["kw-1.webp", "kw-2.webp"], hungry: ["bh-1.jpg", "bh-2.jpg"], pollo: ["pl-1.webp", "pl-2.webp", "pl-3.webp", "pl-4.webp"] };
   const same = (a, b) => String(a || "").trim().toLowerCase() === b.toLowerCase();
   const pics = (pr, k) => { const j = JOBS.find((x) => x.k === k), l = (pr[j.list] || []).filter((p) => p && p.src && same(tv(p.name), j.name)).map((p) => p.src); return DEF[k].map((d, i) => l[i] || D + d); };
   const marks = '<i class="pm a"></i><i class="pm b"></i><i class="pm c"></i><i class="pm d"></i>';
   const title = (k) => { const j = JOBS.find((x) => x.k === k); return `<div class="pt"><h3 dir="ltr">${esc(j.name)}</h3><p>${L(...j.t)}</p></div>`; };
 
-  /* ---------- home ---------- */
-  const home = () => `
-    <div class="press" data-reveal>${marks}
-      <div class="press-g">${JOBS.map((j, i) => `
-        <button type="button" class="pj" data-print-job="${j.k}" style="--i:${i}">
-          <span class="pj-p pj-${j.k}"><img src="${D}c-${j.k}.webp" alt="" loading="lazy" decoding="async"></span>
-          <span class="pj-c"><b dir="ltr">${esc(j.name)}</b><span>${L(...j.t)}</span></span>
-        </button>`).join("")}</div>
-      <div class="press-b" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+  // each job as the real printed piece: the round label, a sticker, the folded menu, the pages, the screen
+  const piece = (k, pr) => {
+    const im = (s) => `<img src="${esc(s)}" alt="" loading="lazy" decoding="async">`, p = (x, i = 0) => pics(pr, x)[i];
+    return `<span class="pc pc-${k}">${k === "meat" ? `<i style="background-image:url('${D}mm-lid.webp')"></i>` : k === "jarwan" ? im(D + "jw-s1.webp") : k === "error" ? `<i style="background-image:url('${esc(p("error", 1))}')"></i>` : im(p(k, k === "pollo" ? 0 : 0))}</span>`;
+  };
+  /* ---------- home: the pieces standing on two shelves ---------- */
+  const home = (pr) => `
+    <div class="shv" data-reveal>${[JOBS.slice(0, 3), JOBS.slice(3)].map((row) => `
+      <div class="shv-r">${row.map((j) => `
+        <button type="button" class="shv-i shv-${j.k}" data-print-job="${j.k}">${piece(j.k, pr)}<span class="shv-n"><b dir="ltr">${esc(j.name)}</b><span>${L(...j.t)}</span></span></button>`).join("")}</div>`).join("")}
     </div>`;
 
   /* ---------- page ---------- */
@@ -48,19 +49,21 @@
   const page = (pr, h) => {
     const er = pics(pr, "error"), kw = pics(pr, "kow"), bh = pics(pr, "hungry"), pl = pics(pr, "pollo");
     const used = new Set([...er, ...kw, ...bh, ...pl]);
+    const line = []; for (let i = 0, s = 11; i <= 34; i++) { s = (s * 16807) % 2147483647; line.push([49 + Math.sin(i * 0.55) * 1.6 + ((s % 1000) / 1000 - 0.5) * 2.2, (i / 34) * 100]); }
+    const poly = (side, d) => `polygon(${side ? "100% 0," : "0 0,"}${line.map(([x, y], i) => `${(x + d + (d ? Math.sin(i * 2.3) * 0.35 : 0)).toFixed(2)}% ${y.toFixed(2)}%`).join(",")},${side ? "100% 100%" : "0 100%"})`;
     // whatever else was added in the dashboard (other clients, more designs) keeps a place at the end
     const rest = ["menus", "packaging"].flatMap((l) => (pr[l] || []).filter((p) => p && p.src && !used.has(p.src) && !(l === "packaging" && /\/print\/(mm-|jw-)/.test(p.src))));
-    const third = (src, n) => `<span class="er-f" style="background-image:url('${esc(src)}');background-position:${n * 50}% 0"></span>`;
+    // the folds sit in the white gaps of each side of the design (they are not equal thirds)
+    const FOLD = [[0, 652, 1350, 2000], [0, 617, 1240, 2000]];
+    const side = (s) => `<div class="er-s er-s${s}" ${zoom(er[1 - s], "2000/1414")}>${[0, 1, 2].map((n) => { const a = FOLD[s][n], b = FOLD[s][n + 1], w = b - a; return `<i class="er-${n}" style="left:${a / 20}%;width:${w / 20}%;background-image:url('${esc(er[1 - s])}');background-size:${200000 / w}% 100%;background-position:${n === 2 ? 100 : (a / (2000 - w)) * 100}% 0"></i>`; }).join("")}</div>`;
     return `<article class="sh w cw pw">
-      <header class="pw-top">${marks}
-        <h2 id="sheet-t">${L("Print design", "تصميم المطبوعات")}</h2>
-        <nav>${JOBS.map((j) => `<button type="button" data-ps-go="${j.k}" dir="ltr">${esc(j.name)}</button>`).join("")}<button type="button" data-ps-go="posters">${L("Posters", "البوسترات")}</button></nav>
-        <div class="press-b" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <header class="pb"><h2 class="sr-only" id="sheet-t">${L("Print design", "تصميم المطبوعات")}</h2>
+        ${JOBS.map((j, i) => `<button type="button" class="pb-b pb-${j.k}" data-ps-go="${j.k}" style="--i:${i}"><b dir="ltr">${esc(j.name)}</b>${piece(j.k, pr)}</button>`).join("")}
       </header>
 
       ${st("meat", 3.4, `
         <div class="mm-box">
-          <img class="mm-tub" src="${D}mm-tub.webp" alt="${L("Meat Me smoked beef tallow tub with its printed sleeve", "علبة سموكد بيف تالو من ميت مي مع شريطها المطبوع")}" ${zoom(D + "mm-tub.webp", "1162/755")}>
+          <img class="mm-tub" src="${D}mm-tub2.webp" alt="${L("Meat Me smoked beef tallow tub with its printed sleeve", "علبة سموكد بيف تالو من ميت مي مع شريطها المطبوع")}" ${zoom(D + "mm-tub2.webp", "13/10")}>
           <div class="mm-tab bk"><img src="${D}mm-tab.webp" alt=""><svg viewBox="0 0 142 300"><path d="M-6 0V262L12 292H130L148 262V0"/><path class="f" d="M-6 0H148M-6 262H148"/></svg></div>
           <div class="mm-lid"><img src="${D}mm-lid.webp" alt=""><svg viewBox="-430 -430 860 860"><g transform="rotate(-47.2)"><path d="M-410 -77H-274A285 285 0 0 1 274 -77H410M-410 77H-274A285 285 0 0 0 274 77H410"/></g></svg></div>
           <div class="mm-tab fr"><img src="${D}mm-tab.webp" alt=""><svg viewBox="0 0 142 300"><path d="M-6 0V276H148V0"/><path class="f" d="M-6 0H148"/></svg></div>
@@ -73,25 +76,22 @@
         </div>${title("jarwan")}`)}
 
       ${st("error", 4, `
-        <div class="er-sc"><div class="er-book">
-          ${[0, 1, 2].map((n) => `<div class="er-p er-${n}"><div class="er-in" ${zoom(er[0], "2000/1414")}>${third(er[0], n)}</div><div class="er-out" ${zoom(er[1], "2000/1414")}>${third(er[1], 2 - n)}</div></div>`).join("")}
-        </div></div>${title("error")}`)}
+        <div class="er-sc"><div class="er-book">${side(0)}${side(1)}</div><i class="er-sh" aria-hidden="true"></i></div>${title("error")}`)}
 
       ${st("kow", 3, `
         <div class="kw-row">${[0, 1].map((n) => `<img src="${esc(kw[n])}" alt="${L("KOW CO. menu, page", "منيو KOW CO. صفحة")} ${n + 1}" ${zoom(kw[n], "1414/2000")}>`).join("")}</div>
         <div class="kw-dark" aria-hidden="true"></div>${title("kow")}`)}
-      <figure class="kw-mock" ${zoom(kw[2], "4/3")}><img src="${esc(kw[2])}" alt="" loading="lazy" decoding="async"></figure>
 
-      ${st("hungry", 4, `
-        <div class="bh-w">${[0, 1].map((n) => `<img src="${esc(bh[n])}" alt="${L("B Hungry menu, page", "منيو B Hungry صفحة")} ${n + 1}" ${zoom(bh[n], "2000/1414")}>`).join("")}</div>${title("hungry")}`)}
-      <div class="bh-m">${[0, 1].map((n) => `<img src="${esc(bh[n])}" alt="" loading="lazy" ${zoom(bh[n], "2000/1414")}>`).join("")}</div>
+      ${st("hungry", 3.4, `
+        <div class="bh-sc"><div class="bh-book">${[0, 1].map((n) => `<img class="bh-${n}" src="${esc(bh[n])}" alt="${L("B Hungry menu, page", "منيو B Hungry صفحة")} ${n + 1}" ${zoom(bh[n], "2000/1414")}>`).join("")}</div></div>
+        ${[0, 1].map((n) => `<div class="bh-t bh-t${n}" aria-hidden="true"><i style="clip-path:${poly(n, n ? -0.9 : 0.9)}"></i><div style="clip-path:${poly(n, 0)}"><b dir="ltr"><em>B</em> HUNGRY</b></div></div>`).join("")}${title("hungry")}`)}
 
       ${st("pollo", 5, `
         <div class="pl-shop" aria-hidden="true"><i class="pl-ceil"></i><i class="pl-wall"></i><i class="pl-top"></i><i class="pl-count"><img src="assets/clients/pollo.png" alt=""></i></div>
-        <div class="pl-row">${pl.map((s, n) => `<div class="pl-s"><i class="pl-arm" aria-hidden="true"></i><div class="pl-tv" ${zoom(s, "2000/1085")}><img src="${esc(s)}" alt="${L("Pollo menu screen", "شاشة منيو بولو")} ${n + 1}"></div></div>`).join("")}</div>${title("pollo")}`)}
+        <div class="pl-row">${pl.map((s, n) => `<div class="pl-s"><i class="pl-arm" aria-hidden="true"></i><div class="pl-tv" ${zoom(s, "2000/1085")}><div class="pl-sc">${pl.map((x) => `<img class="big" src="${esc(x)}" alt="" style="left:${-(n % 2) * 100}%;top:${-(n >> 1) * 100}%">`).join("")}<img src="${esc(s)}" alt="${L("Pollo menu screen", "شاشة منيو بولو")} ${n + 1}"></div></div></div>`).join("")}</div>${title("pollo")}`)}
 
       <section class="pw-posters" data-ps="posters"><h3>${L("Posters", "البوسترات")}</h3>
-        <div>${(pr.posters || []).map((p) => `<figure>${marks}${h.media(p, { ar: "600/850" })}</figure>`).join("")}</div>
+        <div class="po-r">${(pr.posters || []).map((p) => `<figure class="po"><svg viewBox="0 0 100 26" preserveAspectRatio="none" aria-hidden="true"><path d="M8 26L50 1L92 26"/></svg><i class="po-b"></i><div class="po-w">${h.media(p, { ar: "600/850" })}</div><i class="po-b po-e"></i></figure>`).join("")}</div>
         ${rest.length ? `<div class="pw-rest">${rest.map((p) => `<figure>${marks}${h.media(p, {})}<figcaption>${esc(tv(p.name))}</figcaption></figure>`).join("")}</div>` : ""}
       </section>
     </article>`;
@@ -110,9 +110,9 @@
     const S = Object.fromEntries($$(".ps").map((e) => [e.dataset.ps, e]));
     const box = $(".mm-box"), lid = $(".mm-lid"), tf = $(".mm-tab.fr"), tb = $(".mm-tab.bk"), tub = $(".mm-tub");
     const jb = $(".jw-box"), jbag = $(".jw-bags"), js = $$(".jw-s");
-    const book = $(".er-book"), e0 = $(".er-0"), e2 = $(".er-2");
+    const book = $(".er-book"), es = $$(".er-s"), esh = $(".er-sh");
     const kr = $(".kw-row"), kd = $(".kw-dark"); let ptr = null;
-    const bw = $(".bh-w"), bt = S.hungry.querySelector(".pt");
+    const bk = $(".bh-book"), bp = [$(".bh-0"), $(".bh-1")], bt = $$(".bh-t"), bl = S.hungry.querySelector(".pt"), pos = $$(".po");
     const ps = $$(".pl-s");
     S.kow.addEventListener("pointermove", (e) => { if (e.pointerType === "mouse") { const r = S.kow.firstElementChild.getBoundingClientRect(); ptr = [e.clientX - r.left, e.clientY - r.top]; ask(); } });
     S.kow.addEventListener("pointerleave", () => { ptr = null; ask(); });
@@ -120,13 +120,13 @@
     // the title keeps its own side of the scene; what is left is for the work
     const free = (sec, W) => { const tt = sec.querySelector(".pt"), m = parseFloat(getComputedStyle(tt)[ar() ? "right" : "left"]) || 40, w = W - tt.offsetWidth - m * 2.4; return [w - m * 0.6, ar() ? m * 0.6 + (w - m * 0.6) / 2 : W - m * 0.6 - (w - m * 0.6) / 2]; };
     const F = {
-      // the lid seen from above is squashed to the photo's angle while the two ends fold down, then the tub takes over
+      // the lid seen from above is squashed to the angle of the tub picture while the two ends fold down, then the tub takes over
       meat(p, W, H) {
-        const ph = W < H * 0.8, s = Math.min(W / 870, H / 790), top = ph ? 0.54 : 0.53;
+        const ph = W < H * 0.8, s = ph ? W / 880 : Math.min(W / 900, (H - 110) / 850), top = ph ? 0.54 : 0.55;
         const t = seg(p, 0.16, 0.56), fold = seg(p, 0.22, 0.56) * Math.PI / 2, show = seg(p, 0.5, 0.64);
-        const f0 = Math.min(W * 0.97 / 1080, (H - 150) / 1100) / s, k = mix(f0, 1, t), sy = mix(1, 0.6935, t), up = Math.sqrt(1 - sy * sy);
-        const cx = mix(581, 595, t), cy = mix(377 + (ph ? 0 : (H * 0.545 - H * top) / s), 307.5, t), dx = 0.6794, dy = -0.7337, nx = 0.7337, ny = 0.6794;
-        box.style.transform = `translate(${W / 2 - 581 * s}px,${H * top - 377 * s}px) scale(${s})`;
+        const f0 = Math.min(W * 0.97 / 1080, (H - 150) / 1100) / s, k = mix(f0, 1, t), sy = mix(1, 0.58, t), up = Math.sqrt(1 - sy * sy);
+        const cx = 650, cy = mix(500, 330, t), dx = 0.6794, dy = -0.7337, nx = 0.7337, ny = 0.6794;
+        box.style.transform = `translate(${W / 2 - 650 * s}px,${H * top - 500 * s}px) scale(${s})`;
         lid.style.transform = `matrix(${k},0,0,${k * sy},${cx},${cy})`;
         const tab = (el, sg) => { const ox = dx * sg, oy = dy * sg, c = Math.cos(fold), z = Math.sin(fold); el.style.transform = `matrix(${-nx * sg * k},${-ny * sg * k * sy},${ox * c * k},${(oy * c * sy + z * up) * k},${cx + ox * 410 * k},${cy + oy * 410 * k * sy})`; };
         tab(tf, -1); tab(tb, 1);
@@ -143,12 +143,13 @@
           e.style.transform = homog(360, 400, flat.map((c, n) => [mix(c[0], BAGS[i][n][0], t), mix(c[1], BAGS[i][n][1], t) - lift])); e.style.setProperty("--l", (1 - t).toFixed(3));
         });
       },
+      // side one stands open, the whole sheet turns over, side two stands open
       error(p, W, H) {
-        const ph = W < H * 0.8, [aw, ax] = ph ? [W * 0.94, W / 2] : free(S.error, W), h = Math.min((H - 130) * 0.92, aw * 0.707, H * 0.8), w = h * 1.4144 / 3, o = seg(p, 0.1, 0.36), o2 = seg(p, 0.28, 0.48), fl = seg(p, 0.68, 0.9);
-        const k = mix(ph ? 1.95 : 1.06, 1, o);
-        book.style.width = `${w * 3}px`; book.style.height = `${h}px`; book.style.setProperty("--w", `${w}px`);
-        book.style.transform = `translateX(${ax - W / 2}px) scale(${k}) rotateX(${mix(10, 4, o)}deg) rotateY(${mix(-14, 0, o) + fl * 180}deg)`;
-        e2.style.transform = `translateZ(${(1 - o) * 9}px) rotateY(${-179.6 * (1 - o)}deg)`; e0.style.transform = `translateZ(${(1 - o2) * 2}px) rotateY(${179.7 * (1 - o2)}deg)`;
+        const ph = W < H * 0.8, [aw, ax] = ph ? [W * 0.9, W / 2] : free(S.error, W), h = Math.min((H - 130) * 0.82, aw * 0.66), w = h * 1.4144;
+        const fl = seg(p, 0.42, 0.68), th = mix(34, 13, seg(p, 0.02, 0.24)) * (1 - Math.sin(Math.min(1, fl) * Math.PI)), a = fl * 180, up = Math.sin(fl * Math.PI) * h * 0.05;
+        book.style.width = `${w}px`; book.style.height = `${h}px`; book.style.transform = `translate(${ax - W / 2}px,${-up}px) rotateX(3deg) rotateY(${-a}deg)`;
+        es.forEach((s, i) => { s.style.visibility = (a < 90) === (i === 0) ? "visible" : "hidden"; s.children[0].style.transform = `rotateY(${th}deg)`; s.children[2].style.transform = `rotateY(${-th}deg)`; });
+        esh.style.width = `${w * 1.02}px`; esh.style.transform = `translate(-50%,0) translate(${ax - W / 2}px,${h / 2}px) scaleX(${Math.max(0.12, Math.abs(Math.cos((a * Math.PI) / 180)))})`;
       },
       kow(p, W, H) {
         const ph = W < H * 0.8; if (ph) { kr.style.transform = `translateX(${-seg(p, 0.4, 0.6) * W}px)`; kr.style.left = ""; kr.style.width = ""; kr.style.removeProperty("--h"); }
@@ -157,31 +158,37 @@
         const q = cl(p / 0.72), x = ph ? W * (0.5 + 0.22 * Math.sin(q * 9)) : ax + aw * mix(-0.25, 0.25, seg(q, 0.42, 0.62)), y = H * (0.22 + 0.62 * Math.abs(((q * 2) % 2) - (q > 0.5 ? 1 : 0)));
         const [lx, ly] = ptr || [x, y]; kd.style.setProperty("--x", `${lx}px`); kd.style.setProperty("--y", `${ly}px`); kd.style.opacity = 1 - seg(p, 0.76, 0.92);
       },
+      // the black paper tears down the middle and the menu opens like a book behind it
       hungry(p, W, H) {
-        const ph = W < H * 0.8, all = W * (ph ? 1 : 0.92) / 4000, near = H / (ph ? 1000 : 820);
-        const K = [[0, 353, 420, near], [0.12, 353, 420, near], [0.34, 1050, 860, near * 0.9], [0.52, 2250, 560, near * 0.9], [0.68, 3560, 420, near], [0.74, 3560, 420, near], [0.93, 2000, 707, all], [1.01, 2000, 707, all]];
-        let i = 0; while (i < K.length - 2 && p > K[i + 1][0]) i++; const a = K[i], b = K[i + 1], t = seg(p, a[0], b[0]), z = Math.exp(mix(Math.log(a[3]), Math.log(b[3]), t));
-        // stay inside the menu while close
-        const inx = (v, half, full) => (half * 2 >= full ? full / 2 : cl(v, half, full - half)), x = inx(mix(a[1], b[1], t), W / 2 / z, 4000), y = inx(mix(a[2], b[2], t), H / 2 / z, 1414);
-        bw.style.transform = `translate(${W / 2 - x * z}px,${H * mix(0.5, ph ? 0.5 : 0.51, seg(p, 0.76, 0.93)) - y * z}px) scale(${z})`; bt.style.opacity = seg(p, 0.86, 0.95);
+        const ph = W < H * 0.8, t = seg(p, 0.1, 0.5), o = seg(p, 0.2, 0.62), pw = ph ? Math.min(W * 0.94, (H - 230) / 2 * 1.414) : Math.min(W * 0.455, (H - 170) * 1.414), h = pw / 1.41443;
+        bp.forEach((e, i) => { const s = i ? 1 : -1; e.style.width = `${pw}px`; e.style.height = `${h}px`; e.style.transform = ph ? `translate(${-pw / 2}px,${i ? 4 : -h - 4}px) rotateX(${s * mix(62, 0, o)}deg)` : `translate(${i ? 0 : -pw}px,${-h / 2}px) rotateY(${-s * mix(66, 0, o)}deg)`; });
+        bk.style.transform = `translate(${W / 2}px,${H * (ph ? 0.54 : 0.5)}px) scale(${mix(0.86, 1, o)})`;
+        bt.forEach((e, i) => { const s = i ? 1 : -1; e.style.transform = `translate(${s * t * 58}%,${t * 6}%) rotate(${s * t * 9}deg)`; e.style.visibility = t > 0.995 ? "hidden" : "visible"; e.style.setProperty("--f", seg(p, 0.05, 0.12)); });
+        bl.style.opacity = seg(p, 0.6, 0.72);
       },
+      // four screens as one wall: a menu runs across all of them, they turn over to the next one, then each hangs on its own
       pollo(p, W, H) {
-        const ph = W < H * 0.8, w0 = ph ? W * 0.62 : W * 0.225, w1 = ph ? W * 0.97 : Math.min(W * 0.66, (H - 150) * 1.72);
+        const ph = W < H * 0.8, w1 = ph ? W * 0.96 : Math.min(W * 0.7, (H - 170) * 1.72), tw = w1 / 2, w0 = ph ? W * 0.62 : W * 0.225, a = 1 - seg(p, 0.76, 0.92), T = [0.18, 0.36, 0.54, 0.74];
         ps.forEach((e, i) => {
-          const s0 = 0.03 + i * 0.205, a = seg(p, s0, s0 + 0.07) * (1 - seg(p, s0 + 0.165, s0 + 0.235)), on = seg(p, s0 - 0.01, s0 + 0.03);
-          const x = ph ? 0 : (i - 1.5) * W * 0.238, y = ph ? H * 0.135 + (i * (w0 * 0.5425 + 14)) + w0 * 0.27 : H * 0.41;
-          e.style.width = `${w1}px`; e.style.zIndex = Math.round(a * 10) + 1; e.style.setProperty("--on", on.toFixed(3)); e.style.setProperty("--a", a.toFixed(3));
-          e.style.transform = `translate(-50%,-50%) translate(${W / 2 + mix(x, 0, a)}px,${mix(y, H * 0.52, a)}px) perspective(1600px) rotateY(${ph ? 0 : mix((1.5 - i) * 7, 0, a)}deg) scale(${mix(w0, w1, a) / w1})`;
+          let n = 0, f = 0; T.forEach((t) => { const x = cl((p - t - i * 0.02) / 0.075); if (x >= 1) n++; else if (x > 0) f = x * x * (3 - 2 * x); });
+          const k = f < 0.5 ? n : n + 1, on = seg(p, i * 0.012, 0.03 + i * 0.012);
+          [...e.querySelectorAll(".pl-sc img")].forEach((m, j) => { m.style.visibility = j === k ? "visible" : "hidden"; });
+          const X = W / 2 + ((i % 2) - 0.5) * tw, Y = H * (ph ? 0.44 : 0.52) + ((i >> 1) - 0.5) * tw * 0.5425, x = ph ? W / 2 : W / 2 + (i - 1.5) * W * 0.238, y = ph ? H * 0.135 + i * (w0 * 0.5425 + 14) + w0 * 0.27 : H * 0.41;
+          e.style.width = `${tw}px`; e.style.setProperty("--on", on.toFixed(3)); e.style.setProperty("--a", a.toFixed(3));
+          e.style.transform = `translate(-50%,-50%) translate(${mix(x, X, a)}px,${mix(y, Y, a)}px) perspective(1400px) scale(${mix(w0 / tw, 1, a)}) rotateX(${(f < 0.5 ? f : f - 1) * 180}deg)`;
         });
-        S.pollo.style.setProperty("--glow", seg(p, 0, 0.12).toFixed(3)); S.pollo.style.setProperty("--dim", Math.max(...ps.map((e) => +e.style.getPropertyValue("--a"))).toFixed(3));
+        S.pollo.style.setProperty("--glow", seg(p, 0, 0.05).toFixed(3)); S.pollo.style.setProperty("--dim", (a * 0.75).toFixed(3));
       },
     };
     const last = {};
     const draw = () => {
       if (!root.isConnected) return end();
       const H = scroller.clientHeight, top = scroller.getBoundingClientRect().top;
+      roll(H, top);
       for (const k in F) { const r = S[k].getBoundingClientRect(); if (r.bottom < top - H || r.top > top + H * 2) continue; const p = reduce ? 1 : cl((top - r.top) / Math.max(1, r.height - H)), key = `${p.toFixed(4)}|${r.width}|${H}|${k === "kow" ? ptr : ""}`; if (last[k] !== key) { last[k] = key; F[k](p, r.width, H); } }
     };
+    // each poster rolls down from its rod as it comes up the page
+    const roll = (H, top) => pos.forEach((e, i) => { const r = e.getBoundingClientRect(), one = r.width > scroller.clientWidth * 0.5, q = reduce ? 1 : seg(((top + H - r.top) / H), 0.12 + (one ? 0 : i * 0.09), 0.62 + (one ? 0 : i * 0.09)), w = e.querySelector(".po-w"); w.style.clipPath = `inset(0 0 ${(1 - q) * 100}% 0)`; e.querySelector(".po-e").style.transform = `translateY(${-(1 - q) * w.offsetHeight}px)`; });
     let q = false;
     const ask = () => { if (!q) { q = true; requestAnimationFrame(() => { q = false; draw(); }); } };
     const end = () => { scroller.removeEventListener("scroll", ask); removeEventListener("resize", ask); };
