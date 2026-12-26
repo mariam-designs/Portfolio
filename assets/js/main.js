@@ -148,7 +148,7 @@
   sPrev.innerHTML = isAr ? ICON.next : ICON.prev; sNext.innerHTML = isAr ? ICON.prev : ICON.next;
   sPrev.setAttribute("aria-label", t("sheet.prev")); sNext.setAttribute("aria-label", t("sheet.next"));
   sClose.textContent = t("sheet.close");
-  let sheetList = null, sheetIdx = 0, sheetRender = null;
+  let sheetList = null, sheetIdx = 0, sheetRender = null, backTo = null;   // backTo: the list a page was opened from (All brands), so Back returns to it
   const showSheet = async (list, i, render, kind) => {
     sheetList = list; sheetIdx = (i + list.length) % list.length; sheetRender = render;
     sKind.textContent = kind;
@@ -165,14 +165,17 @@
   };
   sPrev.addEventListener("click", () => showSheet(sheetList, sheetIdx - 1, sheetRender, sKind.textContent));
   sNext.addEventListener("click", () => showSheet(sheetList, sheetIdx + 1, sheetRender, sKind.textContent));
-  const closeSheet = () => { if (!sheet.classList.contains("open")) return; if (history.state && history.state.mmSheet) history.back(); else closeModal(sheet); };
+  const setBack = (f) => { backTo = f; sKind.classList.toggle("is-link", !!f); };
+  const goBack = () => { if (!backTo) return closeSheet(); const f = backTo; setBack(null); f(); };
+  const closeSheet = () => { setBack(null); if (!sheet.classList.contains("open")) return; if (history.state && history.state.mmSheet) history.back(); else closeModal(sheet); };
   addEventListener("popstate", () => {
     if (window.__mmPop && window.__mmPop()) return;      // story viewer / full-screen grid close first
     if (viewer.classList.contains("open")) closeModal(viewer);
-    if (sheet.classList.contains("open")) closeModal(sheet);
+    if (sheet.classList.contains("open")) { if (backTo) { try { history.pushState({ mmSheet: 1 }, ""); } catch (e) {} return goBack(); } closeModal(sheet); }
   });
   sClose.addEventListener("click", closeSheet);
-  $("[data-sheet-back]").addEventListener("click", closeSheet);
+  $("[data-sheet-back]").addEventListener("click", goBack);
+  sKind.addEventListener("click", () => { if (backTo) goBack(); });
   // phone: swipe the detail view from left to right to go back
   {
     let sx = 0, sy = 0, dx = 0, on = false, locked = null;
@@ -193,7 +196,7 @@
       on = false; sheet.style.transition = "transform .28s cubic-bezier(.2,.7,.3,1), opacity .5s";
       if (dx > Math.min(110, innerWidth * 0.28)) {
         sheet.style.transform = "translateX(100%)";
-        setTimeout(() => { closeSheet(); setTimeout(() => { sheet.style.transition = ""; sheet.style.transform = ""; }, 520); }, 200);
+        setTimeout(() => { goBack(); setTimeout(() => { sheet.style.transition = ""; sheet.style.transform = ""; }, 520); }, 200);
       } else sheet.style.transform = "";
     };
     sheet.addEventListener("touchend", end); sheet.addEventListener("touchcancel", end);
@@ -203,7 +206,7 @@
     if (e.key !== "Escape") return;
     if (viewer.classList.contains("open")) return closeModal(viewer);
     if (cvModal.classList.contains("open")) return closeModal(cvModal);
-    if (sheet.classList.contains("open")) return closeSheet();
+    if (sheet.classList.contains("open")) return goBack();
     setMenu(false);
   });
 
@@ -592,8 +595,10 @@
       </footer>` : ""}
     </article>`;
   };
-  $("[data-branding]").innerHTML = `<div class="teasers${brands.length > 3 ? " is-4" : ""}">${brands.slice(0, 4).map((b, i) => teaserCard(b, i, t("brand.kind"), t("brand.view"), brandMeta(b))).join("")}</div>
-    ${brands.length > 4 ? `<div class="so-more" data-reveal><button class="so-all-btn" type="button" data-all-brands><span class="so-all-ic">${ICON.grid}</span><span>${t("brand.all")}</span><b>${pad2(brands.length)}</b><i>${ICON.arrow}</i></button></div>` : ""}`;
+  // four brands on the home page, and a fifth as a wide card under them when it has its own living cover
+  const homeN = brands[4] && liveCover(brands[4]) ? 5 : 4;
+  $("[data-branding]").innerHTML = `<div class="teasers${brands.length > 3 ? " is-4" : ""}${homeN === 5 ? " is-5" : ""}">${brands.slice(0, homeN).map((b, i) => teaserCard(b, i, t("brand.kind"), t("brand.view"), brandMeta(b))).join("")}</div>
+    ${brands.length > 1 ? `<div class="so-more" data-reveal><button class="so-all-btn" type="button" data-all-brands><span class="so-all-ic">${ICON.grid}</span><span>${t("brand.all")}</span><b>${pad2(brands.length)}</b><i>${ICON.arrow}</i></button></div>` : ""}`;
   if (window.MMWorlds && !reduce) window.MMWorlds.eyes($("[data-branding]"));
   // a brand page in its own style (assets/js/worlds.js)
   const W = window.MMWorlds;
@@ -601,7 +606,7 @@
   const brandWorld = (b) => { setTimeout(() => W.mount(sBody, reduce), 30); return W[b.world](b, { media }).replace("<article ", `<article data-bi="${brands.indexOf(b)}" `); };
   const brandCard = (b, i) => `
     <button class="br-card" type="button" data-open-all="${i}" style="--c:${b.accent || "var(--accent)"}">
-      <span class="br-pic">${imgHtml([b.cover, b.teaser].find(has) || b.cover)}${sampleTag(b.sample)}</span>
+      <span class="br-pic">${liveCover(b) || imgHtml([b.cover, b.teaser].find(has) || b.cover)}${sampleTag(b.sample)}</span>
       <span class="br-row"><span><b>${esc(b.name)}</b><small>${esc(brandMeta(b))}</small></span><span class="br-dots" aria-hidden="true">${(b.palette || []).slice(0, 6).map((p) => `<i style="--d:${esc(p.hex)}"></i>`).join("")}</span></span>
     </button>`;
   const brandSheet = (b) => isWorld(b) ? brandWorld(b) : b.layout === "case" ? brandCase(b) : `
@@ -627,7 +632,9 @@
     </article>`, t("sec.branding"));
   sBody.addEventListener("click", (e) => {
     const b = e.target.closest("[data-open-all]"); if (!b) return;
-    showSheet(brands, +b.dataset.openAll, brandSheet, t("brand.kind"));
+    const y = sBody.scrollTop;
+    showSheet(brands, +b.dataset.openAll, brandSheet, t("brand.allT").replace(/<[^>]+>/g, ""));
+    setBack(() => { allBrands().then(() => { sBody.scrollTop = y; }); });
   });  $("[data-branding]").addEventListener("click", (e) => {
     if (e.target.closest("[data-all-brands]")) return allBrands();
     const b = e.target.closest("[data-open]"); if (!b) return;

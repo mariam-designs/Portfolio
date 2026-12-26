@@ -939,6 +939,140 @@
             "ar": "غلاف براند Mamacare"
           }
         }
+      },
+      {
+        "id": "wander",
+        "layout": "world",
+        "world": "wander",
+        "name": "Wander",
+        "nameAr": "Wander",
+        "industry": {
+          "en": "Hiking app & website",
+          "ar": "تطبيق وموقع هايكينج"
+        },
+        "accent": "#19B2AA",
+        "intro": {
+          "en": "A website specialized in providing comprehensive and reliable information for nature hiking enthusiasts, offering recommendations on the best trails and sites, along with updated guides, maps, equipment suggestions, and safety tips for both beginners and experienced hikers.",
+          "ar": "موقع متخصص بتقديم معلومات شاملة وموثوقة لعشاق الهايكينج في الطبيعة، مع توصيات بأفضل المسارات والأماكن، وأدلة محدّثة وخرائط واقتراحات للمعدات ونصائح للسلامة، للمبتدئين وأصحاب الخبرة."
+        },
+        "palette": [
+          {
+            "name": {
+              "en": "White",
+              "ar": "أبيض"
+            },
+            "hex": "#F1F4F6"
+          },
+          {
+            "name": {
+              "en": "Yellow",
+              "ar": "أصفر"
+            },
+            "hex": "#DFB83F"
+          },
+          {
+            "name": {
+              "en": "Turquoise green",
+              "ar": "أخضر تركوازي"
+            },
+            "hex": "#19B2AA"
+          },
+          {
+            "name": {
+              "en": "Navy blue",
+              "ar": "كحلي"
+            },
+            "hex": "#1B2C33"
+          }
+        ],
+        "applications": [
+          {
+            "k": "kit",
+            "src": "images/2026-12/wander/kit.webp",
+            "label": {
+              "en": "Water bottle and cap",
+              "ar": "مطرة وطاقية"
+            }
+          },
+          {
+            "k": "ph1",
+            "src": "images/2026-12/wander/ph1.webp",
+            "label": {
+              "en": "Welcome screen",
+              "ar": "شاشة البداية"
+            }
+          },
+          {
+            "k": "ph2",
+            "src": "images/2026-12/wander/ph2.webp",
+            "label": {
+              "en": "Summer and winter trails",
+              "ar": "مسارات الصيف والشتاء"
+            }
+          },
+          {
+            "k": "ph3",
+            "src": "images/2026-12/wander/ph3.webp",
+            "label": {
+              "en": "Gear shop",
+              "ar": "متجر العدّة"
+            }
+          },
+          {
+            "k": "post1",
+            "src": "images/2026-12/wander/post1.webp",
+            "label": {
+              "en": "Social post",
+              "ar": "بوست"
+            }
+          },
+          {
+            "k": "post2",
+            "src": "images/2026-12/wander/post2.webp",
+            "label": {
+              "en": "Social post",
+              "ar": "بوست"
+            }
+          },
+          {
+            "k": "post3",
+            "src": "images/2026-12/wander/post3.webp",
+            "label": {
+              "en": "Social post",
+              "ar": "بوست"
+            }
+          },
+          {
+            "k": "post4",
+            "src": "images/2026-12/wander/post4.webp",
+            "label": {
+              "en": "Social post",
+              "ar": "بوست"
+            }
+          },
+          {
+            "k": "poster",
+            "src": "images/2026-12/wander/poster.webp",
+            "label": {
+              "en": "Offline maps poster",
+              "ar": "بوستر الخرائط بدون نت"
+            }
+          }
+        ],
+        "teaser": {
+          "src": "images/2026-12/wander/cover.webp",
+          "alt": {
+            "en": "Wander — brand cover",
+            "ar": "غلاف براند Wander"
+          }
+        },
+        "cover": {
+          "src": "images/2026-12/wander/cover.webp",
+          "alt": {
+            "en": "Wander — brand cover",
+            "ar": "غلاف براند Wander"
+          }
+        }
       }
     ],
     "social": [

@@ -1,6 +1,6 @@
 /* =====================================================================
    BRAND WORLDS — a brand page designed in the brand's own style
-   (branding item with  layout:"world"  and  world:"awal" | "trip" | "denthouse" | "mamacare")
+   (branding item with  layout:"world"  and  world:"awal" | "trip" | "denthouse" | "mamacare" | "wander")
    The texts, colours and mockups come from data/site.json;
    the line art (logo outlines, sketches, lettering) from assets/worlds/art.json,
    which is only downloaded when one of these brands is opened.
@@ -459,6 +459,152 @@
     </article>`;
   };
 
+  /* ============================== WANDER ============================== */
+  // one trail through Jordan: it leaves the Petra mountains, turns into the logo, and leads to the app.
+  // two landscape photos only, from Unsplash (Petra: Sam Power, Wadi Rum: Anton Lecock); everything else is drawn or is Mariam's own work.
+  const WD = `${D}wander/`;
+  const wdPaths = (parts) => parts.split("").map((k) => `<path class="${k}" data-wd="${k}"${k === "l" ? ' fill-rule="evenodd"' : ' pathLength="1"'}/>`).join("");
+  const wdLogo = (cls = "") => `<svg class="wd-logo ${cls}" viewBox="-14 -332 824 348" role="img" aria-label="Wander">${wdPaths("mhl")}</svg>`;
+  const wdMark = (cls = "") => `<svg class="wd-logo ${cls}" viewBox="-14 -332 380 348" aria-hidden="true">${wdPaths("mh")}</svg>`;
+  // the mountains are fetched as soon as the card comes near, so the page opens with them already there
+  let wdSoon = false;
+  const wdReady = () => {
+    if (wdSoon || !("IntersectionObserver" in window)) return; wdSoon = true;
+    setTimeout(() => { const c = document.querySelector(".teaser .wd-cover"); if (!c) { wdSoon = false; return; }
+      const io = new IntersectionObserver((e) => { if (!e.some((x) => x.isIntersecting)) return; io.disconnect(); const m = window.matchMedia("(max-aspect-ratio:1/1)").matches ? "-m" : ""; [`petra-back${m}`, `petra-front${m}`, "ph2", "ph1", "ph3", "rum"].forEach((n) => { new Image().src = `${WD}${n}.webp`; }); }, { rootMargin: "300px" });
+      io.observe(c.closest(".teaser")); }, 1500);
+  };
+  const wdLay = (n) => `<picture class="${n}"><source media="(max-width:760px)" srcset="${WD}petra-${n}-m.webp"><img src="${WD}petra-${n}.webp" alt="" decoding="async"></picture>`;
+  const wdCover = () => (wdReady(), `<span class="wd-cover">${wdLay("back")}<img class="lg" src="${WD}logo-w.svg" alt="Wander" decoding="async">${wdLay("front")}</span>`);
+  const wdPic = (n, cls, alt = "") => `<picture class="${cls}"><source media="(max-aspect-ratio:1/1)" srcset="${WD}${n}-m.webp"><img src="${WD}${n}.webp" alt="${alt}" decoding="async"></picture>`;
+  // the stops, north to south: how far along the line, and which side the name sits on
+  const wdStops = [[0, "Ajloun", "عجلون", "r"], [0.2, "Dibbeen", "دبين", "t"], [0.44, "Wadi al-Mujib", "وادي الموجب", "l"], [0.66, "Petra", "البتراء", "r"], [1, "Wadi Rum", "وادي رم", "b"]];
+
+  const wander = (b, h) => {
+    const app = {}; (b.applications || []).forEach((a) => { if (a && a.src) app[a.k] = a; });
+    const M = (k) => (app[k] ? h.media(app[k], { cls: "bc-img" }) : "");
+    const U = 19, X0 = -2;   // one square of the grid = the thickness of the line
+    const grid = () => { let s = ""; for (let i = -3; i <= 45; i++) s += `<path d="M${X0 + i * U} -399V76"/>`; for (let i = -21; i <= 4; i++) s += `<path d="M-59 ${i * U}H853"/>`; return s; };
+    const rule = (y, en, a) => `<path d="M-59 ${y}H853"/><text x="849" y="${y - 6}" text-anchor="end">${L(en, a)}</text>`;
+    const steps = [["Pick your season", "اختر موسمك", "ph2"], ["Open the app", "افتح التطبيق", "ph1"], ["Get your gear", "جهّز عدّتك", "ph3"]];
+    return `
+    <article class="sh w w-wand" data-world="wander">
+      <header class="wd-hero"><div class="wd-stick">
+        ${wdPic("petra-back", "lay bk")}
+        <svg class="wd-sky" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Wander"><g class="sink"><g class="at">${wdPaths("mhl")}</g></g></svg>
+        ${wdPic("petra-front", "lay fr", L("The mountains of Petra, Jordan", "جبال البتراء في الأردن"))}
+        <svg class="wd-way" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><mask id="wdway" maskUnits="userSpaceOnUse" x="0" y="0" width="3000" height="2000"><path class="rv" pathLength="1" d="M1130 2010C1210 1840 1500 1880 1610 1770S1450 1590 1520 1480 1690 1390 1610 1300 1540 1220 1590 1160 1660 1110 1640 1070"/></mask></defs><path class="ds" mask="url(#wdway)" d="M1130 2010C1210 1840 1500 1880 1610 1770S1450 1590 1520 1480 1690 1390 1610 1300 1540 1220 1590 1160 1660 1110 1640 1070"/><circle cx="1640" cy="1064" r="15"/></svg>
+        <p class="wd-tag">${L("Your next adventure<br>starts here", "مغامرتك القادمة<br>تبدأ من هنا")}</p>
+        <i class="fade" aria-hidden="true"></i>
+      </div></header>
+
+      <section class="wd-trail">
+        ${wdPic("petra-front", "far")}
+        <div class="say" data-w="wup"><h3>${L("One trail<br>through Jordan", "مسار واحد<br>بيمر بالأردن")}</h3><p>${esc(tv(b.concept) || tv(b.intro) || "")}</p></div>
+        <svg class="ln" data-w="wtrail" viewBox="-70 -350 560 390" role="img" aria-label="${L("A hiking trail through Jordan in the shape of the Wander logo", "مسار هايكينج بالأردن على شكل لوجو Wander")}"><defs><mask id="wdrv" maskUnits="userSpaceOnUse" x="-80" y="-420" width="960" height="520"><path class="rv" data-wd="m" pathLength="1"/></mask></defs>
+          ${wdPaths("mh")}<path class="ds" data-wd="m" mask="url(#wdrv)"/>
+          ${wdStops.map((s) => `<g class="st ${s[3]}" data-at="${s[0]}" style="--t:${s[0]}"><circle class="o" r="11"/><circle r="6"/><text>${L(s[1], s[2])}</text></g>`).join("")}
+        </svg>
+      </section>
+
+      <section class="wd-grid">
+        <h3 data-w="wup">${L("Built on a grid", "مبني على جريد")}</h3>
+        <svg class="gd" data-w="wgrid" viewBox="-62 -402 918 481" role="img" aria-label="${L("The Wander logo on its construction grid", "لوجو Wander على الجريد")}">
+          <g class="gr">${grid()}</g>
+          <g class="ru">${rule(-327, "Cap height", "أعلى نقطة")}${rule(-202, "Ascender", "ارتفاع الحروف العالية")}${rule(-126, "x-height", "ارتفاع الحروف")}${rule(-29, "Baseline", "خط الأساس")}</g>
+          <g class="so">${wdPaths("mhl")}</g>
+          <path class="ax" d="M-40 38L330 -312"/>
+          <g class="ci"><circle cx="254" cy="-291" r="37" pathLength="1"/><circle cx="147" cy="-64" r="38" pathLength="1"/><circle cx="270" cy="-98" r="38" pathLength="1"/></g>
+          <path class="ce" data-wd="m"/>
+          <g class="no">${[[0, 0], [118, -64], [147, -36], [255, -317], [280, -285], [246, -150], [268, -69], [351, -186]].map((p) => `<rect x="${p[0] - 4}" y="${p[1] - 4}" width="8" height="8"/>`).join("")}</g>
+        </svg>
+      </section>
+
+      <section class="wd-pal" data-w="wpal">
+        ${(b.palette || []).map((p, i) => swatchBtn(p, i, "sw", `<svg viewBox="0 0 1200 100" preserveAspectRatio="none" aria-hidden="true"><path data-peak="${i}"/></svg><span class="row"><b>${esc(tv(p.name))}</b><span class="cx" dir="ltr">${esc(p.hex)}</span><span class="cx" dir="ltr">${rgb(p.hex)}</span></span>`)).join("")}
+      </section>
+
+      <section class="wd-app"><div class="wd-stick">
+        <h3>${L("The app rises<br>with the sun", "التطبيق بيطلع<br>مع الشمس")}</h3><i class="sun" aria-hidden="true"></i>
+        <div class="trio">${steps.map((s, i) => `<figure style="--i:${i}"><img width="428" height="904" src="${WD}${s[2]}.webp" alt="${L("Wander app screen", "شاشة من تطبيق Wander")}: ${L(s[0], s[1])}" decoding="async"><figcaption>${L(s[0], s[1])}</figcaption></figure>`).join("")}</div>
+        <img width="2400" height="740" class="rum" src="${WD}rum.webp" alt="${L("A mountain in Wadi Rum, Jordan", "جبل في وادي رم بالأردن")}" decoding="async">
+      </div></section>
+
+      <footer class="wd-night">
+        <canvas aria-hidden="true"></canvas>
+        <svg class="cn" data-w="wstar" viewBox="-14 -340 824 364" role="img" aria-label="Wander">${wdPaths("mhl")}<path class="th" data-wd="m" pathLength="1"/><path class="th b" data-wd="h" pathLength="1"/><g class="dots"></g></svg>
+        <div class="tx" data-w="wup"><h3>${L("No signal? No problem.", "ما في شبكة؟ ما في مشكلة.")}</h3><p>${L("The stars over Wadi Rum know the way.", "نجوم وادي رم بتعرف الطريق.")}</p></div>
+        <img width="2400" height="740" class="dn" src="${WD}rum.webp" alt="${L("Wadi Rum at night", "وادي رم بالليل")}" decoding="async">
+        <div class="lo"><a class="be" href="https://www.behance.net/gallery/235278133/Wander-UI-UX-design-Hiking" target="_blank" rel="noopener">${L("See the full project on Behance", "شوف المشروع كامل على Behance")}</a></div>
+      </footer>
+    </article>`;
+  };
+  const wanderWalk = (root, scroller, reduce, data) => {
+    if (root.dataset.world !== "wander") return;
+    if (!document.getElementById("wd-font")) { const l = document.createElement("link"); l.id = "wd-font"; l.rel = "stylesheet"; l.href = "https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&display=swap"; document.head.append(l); }
+    const wd = (data && data.wander) || {}, $ = (s) => root.querySelector(s), $$ = (s) => [...root.querySelectorAll(s)];
+    $$("[data-wd]").forEach((p) => p.setAttribute("d", wd[p.dataset.wd] || ""));
+    // the four colours are four mountains, one in front of the other: each takes its own stretch of the Petra skyline
+    const rp = wd.rp || []; if (rp.length) $$("[data-peak]").forEach((p) => {
+      const k = +p.dataset.peak, n = 66, at = [0, 52, 20, 44][k % 4], s = Array.from({ length: n + 1 }, (_, i) => rp[Math.min(rp.length - 1, k % 2 ? at + n - i : at + i)]), lo = Math.min(...s), hi = Math.max(...s);
+      p.setAttribute("d", `M0 101L${s.map((y, i) => `${((i * 1200) / n).toFixed(1)} ${(3 + ((y - lo) / (hi - lo)) * 82).toFixed(1)}`).join("L")}L1200 101Z`);
+    });
+    const line = $(".wd-trail .ln .m"), len = line.getTotalLength ? line.getTotalLength() : 0;
+    if (len) {
+      $$(".wd-trail .st").forEach((g) => { const p = line.getPointAtLength(len * g.dataset.at); g.setAttribute("transform", `translate(${p.x.toFixed(1)} ${p.y.toFixed(1)})`); });
+      let s = ""; for (let i = 0; i <= 16; i++) { const p = line.getPointAtLength((len * i) / 16); s += `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${[4.6, 2.8, 3.6][i % 3]}" style="--i:${i}"/>`; }
+      $(".wd-night .dots").innerHTML = s;
+    }
+    const cl = (x) => Math.max(0, Math.min(1, x)), ez = (x) => { x = cl(x); return x * x * (3 - 2 * x); }, seg = (p, a, b) => cl((p - a) / (b - a));
+    const tall = window.matchMedia("(max-aspect-ratio:1/1)"), hero = $(".wd-hero"), appS = $(".wd-app"), trio = $(".trio");
+    const size = () => {
+      const T = tall.matches; [$(".wd-sky"), $(".wd-way")].forEach((s) => s.setAttribute("viewBox", T ? "890 0 1500 2000" : "0 0 3000 2000"));
+      $(".wd-sky .at").setAttribute("transform", T ? "translate(1262 840) scale(.96)" : "translate(846 800) scale(1.64)");
+    };
+    const prog = (el) => { const r = el.getBoundingClientRect(), t = scroller.getBoundingClientRect().top; return cl((t - r.top) / Math.max(1, r.height - scroller.clientHeight)); };
+    // one scroll on the mountains goes straight to the trail (and back)
+    const gate = () => scroller.scrollTop + $(".wd-trail").getBoundingClientRect().top - scroller.getBoundingClientRect().top;
+    let glide = 0, hold = 0;
+    const wheel = (e) => {
+      if (!root.isConnected || e.ctrlKey || !e.deltaY) return;
+      const now = performance.now(), g = gate(), y = scroller.scrollTop;
+      if (glide || now < hold) { hold = Math.max(hold, Math.min(now + 90, glide ? Infinity : hold)); e.preventDefault(); return; }
+      if (!(e.deltaY > 0 ? y < g - 4 : y > 2 && y <= g + 2)) return;
+      e.preventDefault(); const to = e.deltaY > 0 ? g : 0, t0 = now;
+      const step = (t) => { const x = cl((t - t0) / 950); scroller.scrollTo({ top: y + (to - y) * (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2), behavior: "instant" }); if (x < 1 && root.isConnected) glide = requestAnimationFrame(step); else { glide = 0; hold = performance.now() + 220; } };
+      glide = requestAnimationFrame(step);
+    };
+    if (!reduce) scroller.addEventListener("wheel", wheel, { passive: false });
+    let q = false;
+    const draw = () => {
+      if (!root.isConnected) return end();
+      const hr = hero.getBoundingClientRect(); hero.style.setProperty("--p", cl((scroller.getBoundingClientRect().top - hr.top) / Math.max(1, hr.height)).toFixed(4));
+      if (touch && !reduce) scroller.classList.toggle("wd-snap", scroller.scrollTop < gate() - 6);
+      const a = prog(appS); appS.style.setProperty("--up", ez(seg(a, 0, 0.5)).toFixed(4)); appS.style.setProperty("--away", ez(seg(a, 0.5, 0.72)).toFixed(4));
+      appS.classList.toggle("done", a > 0.66);
+      const st = tall.matches ? Math.abs(trio.children[1].offsetLeft - trio.children[0].offsetLeft) * (1 - 2 * ez(seg(a, 0.7, 0.98))) : 0; trio.style.setProperty("--tx", `${st.toFixed(1)}px`);
+    };
+    const ask = () => { if (!q) { q = true; requestAnimationFrame(() => { q = false; draw(); }); } };
+    const re = () => { size(); ask(); };
+    const end = () => { scroller.classList.remove("wd-snap"); scroller.removeEventListener("wheel", wheel); scroller.removeEventListener("scroll", ask); window.removeEventListener("resize", re); };
+    scroller.addEventListener("scroll", ask, { passive: true }); window.addEventListener("resize", re); size(); draw();
+
+    // the night sky: quiet stars, a falling one now and then, or wherever the sky is tapped
+    const night = $(".wd-night"), cv = night.querySelector("canvas"), cx = cv.getContext("2d"); let sky = [], fall = null, next = 2600, W = 0, H = 0, live = false;
+    const fit = () => { const d = Math.min(2, window.devicePixelRatio || 1); W = night.clientWidth; H = night.clientHeight; cv.width = W * d; cv.height = H * d; cx.setTransform(d, 0, 0, d, 0, 0); sky = Array.from({ length: Math.round(Math.min(340, (W * H) / 3600)) }, () => [Math.random() * W, Math.pow(Math.random(), 1.35) * H * 0.8, 0.4 + Math.random() * 1.15, Math.random() * 6.3, 0.4 + Math.random() * 1.3]); };
+    const paint = (t) => {
+      cx.clearRect(0, 0, W, H); cx.fillStyle = "#fff";
+      sky.forEach((s) => { cx.globalAlpha = 0.35 + 0.45 * (0.5 + 0.5 * Math.sin(s[3] + (t / 1000) * s[4])); cx.beginPath(); cx.arc(s[0], s[1], s[2], 0, 6.3); cx.fill(); });
+      if (!fall && t > next) fall = [W * (0.35 + Math.random() * 0.6), H * Math.random() * 0.2, t];
+      if (fall) { const k = (t - fall[2]) / 900; if (k >= 1) { fall = null; next = t + 4200 + Math.random() * 3500; } else { const x = fall[0] - k * W * 0.26, y = fall[1] + k * H * 0.22, g = cx.createLinearGradient(x, y, x + 110, y - 62); g.addColorStop(0, "#fff"); g.addColorStop(1, "rgba(255,255,255,0)"); cx.globalAlpha = Math.sin(k * Math.PI); cx.strokeStyle = g; cx.lineWidth = 2; cx.beginPath(); cx.moveTo(x, y); cx.lineTo(x + 110, y - 62); cx.stroke(); } }
+      cx.globalAlpha = 1;
+    };
+    const loop = (t) => { if (!live || !root.isConnected) return; if (W !== night.clientWidth || H !== night.clientHeight) fit(); paint(t); requestAnimationFrame(loop); };
+    if (reduce || !("IntersectionObserver" in window)) { fit(); next = Infinity; paint(0); }
+    else new IntersectionObserver((e) => { const on = e[e.length - 1].isIntersecting; if (on && !live) { live = true; next = performance.now() + 2600; requestAnimationFrame(loop); } else if (!on) live = false; }, { root: scroller }).observe(night);
+    night.addEventListener("pointerdown", (e) => { if (reduce || e.target.closest("a")) return; const r = night.getBoundingClientRect(); fall = [e.clientX - r.left, e.clientY - r.top, performance.now()]; });
+  };
+
   // the record: Erik Satie, Gymnopédie No. 1 (1888, public domain): its opening, played by the browser itself as an old piano record — no sound file
   let tune = null;
   const abTune = (onEnd) => {
@@ -692,6 +838,7 @@
     if (data) fill(root, data);
     if (!reduce) { mamaEyes(root); tripWind(root, scroller); }
     awalRoom(root, scroller, reduce);
+    wanderWalk(root, scroller, reduce, data);
     tripMusic(root, scroller); downSign(root, scroller, reduce);
     const els = [...root.querySelectorAll("[data-w]")];
     requestAnimationFrame(() => {
@@ -706,6 +853,6 @@
       navigator.clipboard.writeText(s.dataset.hex).then(() => { s.classList.add("copied"); s.dataset.msg = L("Copied", "انتسخ"); setTimeout(() => s.classList.remove("copied"), 1300); }).catch(() => {});
     });
   };
-  const covers = { mamacare: mamaCover, awal: awalCover };
-  window.MMWorlds = { trip, denthouse, mamacare, awal, mount, covers, eyes: mamaEyes };
+  const covers = { mamacare: mamaCover, awal: awalCover, wander: wdCover };
+  window.MMWorlds = { trip, denthouse, mamacare, awal, wander, mount, covers, eyes: mamaEyes };
 })();
