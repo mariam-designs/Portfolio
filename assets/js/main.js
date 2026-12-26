@@ -1161,7 +1161,7 @@
   // the public site shows the press sheet and the print page (assets/js/print.js); the dashboard keeps the plain lists it edits
   const MP = !prEd && window.MMPrint;
   $("[data-print]").innerHTML = `
-    ${MP ? MP.home(pr) : `<div class="posters">${(pr.posters || []).slice(0, 3).map(posterHtml).join("")}</div>`}
+    ${MP ? MP.home() : `<div class="posters">${(pr.posters || []).slice(0, 3).map(posterHtml).join("")}</div>`}
     <div class="so-more pr-more" data-reveal><button class="so-all-btn" type="button" data-print-all><span class="so-all-ic">${ICON.grid}</span><span>${t("print.all")}</span><b>${pad2(prTotal)}</b><i>${ICON.arrow}</i></button></div>`;
   const showPrint = (k) => { showSheet([0], 0, () => MP.page(pr, { media }), t("sec.print")); setTimeout(() => { MP.mount(sBody, reduce); if (k) MP.go(sBody, k); }, 30); };
   window.__mmPrint = showPrint;
