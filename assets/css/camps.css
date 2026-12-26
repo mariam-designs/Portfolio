@@ -93,7 +93,7 @@
 .nb-shoot{background:#759518}.nb-shoot .nb-h h3{color:#fff3df}
 .nb-sg{display:grid;grid-template-columns:1.12fr 1fr 1.12fr;align-items:center;gap:clamp(calc(12*var(--u)),1.8vw,calc(34*var(--u)));margin-top:clamp(calc(30*var(--u)),3.6vw,calc(66*var(--u)))}
 .nb-road{display:grid;gap:clamp(calc(30*var(--u)),4vw,calc(76*var(--u)))}
-.nb-bb{width:min(100%,82vw)}.nb-bb.r{justify-self:end}.nb-bb .media{border-radius:clamp(calc(14*var(--u)),1.6vw,calc(28*var(--u)));box-shadow:0 calc(50*var(--u)) calc(100*var(--u)) calc(-50*var(--u)) rgba(60,20,0,.7)}
+.nb-bb{width:min(100%,62vw,112svh)}.nb-bb.r{justify-self:end}.nb-bb .media{border-radius:clamp(calc(14*var(--u)),1.6vw,calc(28*var(--u)));box-shadow:0 calc(50*var(--u)) calc(100*var(--u)) calc(-50*var(--u)) rgba(60,20,0,.7)}
 .nb-ig{background:#f3dfbd}
 /* the match clock: the ball rolls from 0' to 90' */
 .nb-score{position:sticky;z-index:8;bottom:calc(-62*var(--u));height:0;display:flex;justify-content:center;align-items:flex-end;pointer-events:none;opacity:0;transition:opacity .5s}.nb-score.on{opacity:1}
