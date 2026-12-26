@@ -1025,7 +1025,7 @@
   let gvTiles = [];
   const gvFit = () => {
     const rows = Math.ceil(gvTiles.length / 3) || 1, top = $(".gv-top", gv).offsetHeight;
-    const W = Math.min(innerWidth - 28, 1100), H = innerHeight - top - 36;
+    const u = parseFloat(getComputedStyle(doc).fontSize) / 16, W = Math.min(innerWidth - 28, 1100 * u), H = innerHeight - top - 36;
     gvGrid.style.width = `${Math.round(Math.min(W, Math.max(H * 3 / (rows * 1.25), Math.min(W, 300))))}px`;
   };
   const gvAt = () => Math.round(gvTrack.scrollLeft / (gvTrack.clientWidth || 1));

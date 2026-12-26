@@ -428,46 +428,88 @@
   };
 
   /* ---------------------------------------------------------- drag & drop */
-  // Hold any item and drag it to its new place. apply(from, to) updates the data.
-  const sortable = (box, sel, apply, handle) => {
+  // Any item in a list or a board can be dragged to its new place. apply(from, to) updates the data.
+  // Mouse: press anywhere on the item and drag. Phone: hold the item a moment, then drag (or drag its ⠿ at once).
+  // zone = the part of the item that can be grabbed (its title bar, when the rest of it is a form).
+  const NO_DRAG = "input,select,textarea,button,a,[contenteditable]";
+  let dragEnd = 0, touchDrag = false;
+  addEventListener("click", (e) => { if (performance.now() - dragEnd < 350) { e.preventDefault(); e.stopPropagation(); } }, true);   // letting go is not a click
+  addEventListener("touchmove", (e) => { if (touchDrag) e.preventDefault(); }, { passive: false });
+  const scrollerOf = (n) => { for (let p = n.parentElement; p && p !== document.body; p = p.parentElement) if (/auto|scroll/.test(getComputedStyle(p).overflowY) && p.scrollHeight > p.clientHeight + 4) return p; return document.scrollingElement; };
+  const sortable = (box, sel, apply, zone) => {
+    box.classList.add("can-sort");
+    box.addEventListener("dragstart", (e) => { if (!e.target.matches || !e.target.matches("input,textarea")) e.preventDefault(); });   // no browser picture-drag
     box.addEventListener("pointerdown", (e) => {
-      if (e.button > 0) return;
+      if (e.button > 0 || !e.isPrimary) return;
       const it = e.target.closest(sel); if (!it || it.parentElement !== box) return;
-      if (handle ? !e.target.closest(handle) : e.target.closest("input,select,textarea,button,a,summary")) return;
-      const sx = e.clientX, sy = e.clientY, from = [...box.children].filter((c) => c.matches(sel)).indexOf(it);
-      let drag = false, ghost = null, raf = 0, lastX = 0, lastY = 0;
+      const onGrip = !!e.target.closest(".grip");
+      if (!onGrip) {
+        if (e.target.closest(NO_DRAG)) return;
+        if (zone) { const z = e.target.closest(zone); if (!z || z.closest(sel) !== it) return; }
+      }
+      const items = () => [...box.children].filter((c) => c.matches(sel) && !c.classList.contains("ghost"));
+      const touch = e.pointerType !== "mouse", hold = touch && !onGrip, sx = e.clientX, sy = e.clientY, from = items().indexOf(it);
+      let drag = false, ghost = null, raf = 0, holdT = 0, lastX = sx, lastY = sy, last = null, sc = null;
       const place = () => {
-        const over = document.elementFromPoint(lastX, lastY)?.closest(sel);
-        if (over && over !== it && over.parentElement === box) {
-          const list = [...box.children], a = list.indexOf(it), b = list.indexOf(over);
-          box.insertBefore(it, a < b ? over.nextSibling : over);
-        }
+        let over = document.elementFromPoint(lastX, lastY); while (over && !(over.parentElement === box && over.matches(sel))) over = over.parentElement;
+        if (!over || over === it) { last = null; return; }
+        if (over === last) return; last = over;      // items of different heights: no jumping back and forth
+        const list = [...box.children]; box.insertBefore(it, list.indexOf(it) < list.indexOf(over) ? over.nextSibling : over);
       };
-      const auto = () => { if (!drag) return; const edge = Math.min(70, innerHeight * 0.12); if (lastY < edge) { scrollBy(0, -12); place(); } else if (lastY > innerHeight - edge) { scrollBy(0, 12); place(); } raf = requestAnimationFrame(auto); };
-      const move = (ev) => {
-        if (!drag) {
-          if (Math.hypot(ev.clientX - sx, ev.clientY - sy) < 6) return;
-          drag = true; const r = it.getBoundingClientRect();
-          ghost = it.cloneNode(true); ghost.classList.add("ghost");
-          Object.assign(ghost.style, { left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px` });
-          document.body.append(ghost); it.classList.add("placeholder"); document.body.classList.add("dragging"); raf = requestAnimationFrame(auto);
-        }
-        ev.preventDefault(); lastX = ev.clientX; lastY = ev.clientY;
-        ghost.style.transform = `translate(${ev.clientX - sx}px, ${ev.clientY - sy}px) rotate(1.5deg) scale(1.03)`;
-        place();
-      };
-      const up = () => {
-        removeEventListener("pointermove", move); removeEventListener("pointerup", up); removeEventListener("pointercancel", up);
+      const auto = () => {
         if (!drag) return;
-        cancelAnimationFrame(raf); ghost.remove(); it.classList.remove("placeholder"); document.body.classList.remove("dragging");
-        const to = [...box.children].filter((c) => c.matches(sel)).indexOf(it);
+        const pg = sc === document.scrollingElement, r = pg ? { top: 0, bottom: innerHeight } : sc.getBoundingClientRect(), edge = 80;
+        const d = lastY < r.top + edge ? lastY - r.top - edge : lastY > r.bottom - edge ? lastY - r.bottom + edge : 0;
+        if (d) { sc.scrollBy({ top: Math.max(-18, Math.min(18, d / 4)), behavior: "instant" }); place(); }
+        raf = requestAnimationFrame(auto);
+      };
+      const begin = () => {
+        drag = true; touchDrag = touch; sc = scrollerOf(box); const r = it.getBoundingClientRect();
+        ghost = it.cloneNode(true); ghost.classList.add("ghost");
+        Object.assign(ghost.style, { left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px` });
+        document.body.append(ghost); it.classList.add("placeholder"); document.body.classList.add("dragging"); raf = requestAnimationFrame(auto);
+        follow();
+      };
+      const follow = () => { ghost.style.transform = `translate(${lastX - sx}px, ${lastY - sy}px) rotate(1.2deg) scale(1.02)`; };
+      const move = (ev) => {
+        if (ev.pointerId !== e.pointerId) return;
+        lastX = ev.clientX; lastY = ev.clientY;
+        if (!drag) {
+          const far = Math.hypot(lastX - sx, lastY - sy);
+          if (hold) { if (far > 10) stop(); return; }       // a swipe scrolls the page as usual
+          if (far < 6) return;
+          begin();
+        }
+        ev.preventDefault(); follow(); place();
+      };
+      const stop = () => {
+        clearTimeout(holdT); cancelAnimationFrame(raf); touchDrag = false;
+        removeEventListener("pointermove", move); removeEventListener("pointerup", up); removeEventListener("pointercancel", cancel); removeEventListener("keydown", esc, true); removeEventListener("contextmenu", noMenu, true);
+        if (ghost) ghost.remove(); it.classList.remove("placeholder"); document.body.classList.remove("dragging");
+      };
+      const up = (ev) => {
+        if (ev.pointerId !== e.pointerId) return;
+        const was = drag; stop(); if (!was) return;
+        dragEnd = performance.now();
+        const to = items().indexOf(it);
         if (to !== from && to > -1) { apply(from, to); markDirty(); }
         render();
       };
-      addEventListener("pointermove", move, { passive: false }); addEventListener("pointerup", up); addEventListener("pointercancel", up);
+      const cancel = (ev) => { if (ev && ev.pointerId != null && ev.pointerId !== e.pointerId) return; const was = drag; stop(); drag = false; if (was) { dragEnd = performance.now(); render(); } };
+      const esc = (ev) => { if (ev.key === "Escape" && drag) { ev.preventDefault(); ev.stopPropagation(); cancel(); } };
+      const noMenu = (ev) => { if (touch) ev.preventDefault(); };
+      addEventListener("pointermove", move, { passive: false }); addEventListener("pointerup", up); addEventListener("pointercancel", cancel); addEventListener("keydown", esc, true); addEventListener("contextmenu", noMenu, true);
+      if (hold) holdT = setTimeout(begin, 300);
     });
   };
   const moveItem = (arr, from, to) => arr.splice(to, 0, arr.splice(from, 1)[0]);
+  // the clients inside one list follow the given order of names; each client's own items keep their order
+  const orderClients = (all, test, names) => {
+    const nm = (x) => ((x && x.brand) || "").trim(), rank = (x) => { const r = names.indexOf(nm(x)); return r < 0 ? names.length : r; };
+    const slots = all.map((x, i) => (test(x) ? i : -1)).filter((i) => i >= 0);
+    const items = slots.map((i, k) => [all[i], k]).sort((a, b) => rank(a[0]) - rank(b[0]) || a[1] - b[1]);
+    slots.forEach((i, k) => (all[i] = items[k][0]));
+  };
   // drop picture files from the computer onto a box
   const fileDrop = (node, onFiles) => {
     node.addEventListener("dragover", (e) => { if ([...(e.dataTransfer?.types || [])].includes("Files")) { e.preventDefault(); e.stopPropagation(); node.classList.add("drop"); } });
@@ -662,7 +704,7 @@
         itemBody(arr, i));
       box.append(d);
     });
-    sortable(box, "details.item", (a, b) => { moveItem(arr, a, b); openSet.clear(); }, ".grip");
+    sortable(box, "details.item", (a, b) => { moveItem(arr, a, b); openSet.clear(); }, "summary");
     g.append(box, el("div", { class: "list-add" }, el("button", { class: "btn small", type: "button", onclick: () => {
       const t = TEMPLATE[key] ? TEMPLATE[key]() : arr.length ? blankLike(arr[arr.length - 1]) : "";
       if (t && typeof t === "object" && "year" in t) t.year = new Date().getFullYear();
@@ -695,7 +737,7 @@
   const setCard = (arr, i, bodyFn) => el("div", { class: "card" },
     el("div", { class: "card-head" }, grip(), el("span", { class: "num" }, String(i + 1).padStart(2, "0")), el("div", { class: "grow" }, clientInput(arr[i])), delBtn(arr, i)),
     bodyFn(arr[i]));
-  const setCards = (arr, bodyFn) => { const box = el("div", { class: "sortlist" }, arr.map((_, i) => setCard(arr, i, bodyFn))); sortable(box, ".card", (a, b) => moveItem(arr, a, b), ".grip"); return box; };
+  const setCards = (arr, bodyFn) => { const box = el("div", { class: "sortlist" }, arr.map((_, i) => setCard(arr, i, bodyFn))); sortable(box, ".card", (a, b) => moveItem(arr, a, b), ".card-head"); return box; };
   const newSetBtn = (arr, label, make) => el("button", { class: "btn primary", type: "button", onclick: () => { arr.unshift(make()); markDirty(); render(); scrollTo({ top: 0, behavior: "smooth" }); } }, label);
   const dragTip = el("p", { class: "tip" }, "Tip: hold a picture and drag it to its place · click ↺ to swap a picture · drop files from your computer straight onto a set.");
 
@@ -711,12 +753,18 @@
         cur ? el("img", { src: srcURL(cur), alt: "" }) : el("span", {}, "+"), "Logo"),
       cur ? el("button", { class: "btn icon danger lg-x", type: "button", title: "Remove the logo", onclick: () => { delete SL[key]; markDirty(); render(); } }, "✕") : null);
   };
-  const clientHead = (name, n, what) => el("div", { class: "client-h" }, logoBtn(name), el("b", {}, name || "No client name yet"), el("span", {}, `${n} ${what}`));
-  const setCardsByClient = (arr, bodyFn, what) => byClientIdx(arr).map(([name, list]) => {
+  // the clients of one list, one under the other: drag a client by its title bar to move all of it
+  const clientsBox = (all, test, names, sections) => {
+    const box = el("div", { class: "clients-box" }, sections);
+    sortable(box, ".client", (a, b) => { moveItem(names, a, b); orderClients(all, test, names); }, ".client-h");
+    return [box];
+  };
+  const clientHead = (name, n, what) => el("div", { class: "client-h" }, grip(), logoBtn(name), el("b", {}, name || "No client name yet"), el("span", {}, `${n} ${what}`));
+  const setCardsByClient = (arr, bodyFn, what) => clientsBox(arr, () => true, byClientIdx(arr).map(([name]) => name), byClientIdx(arr).map(([name, list]) => {
     const box = el("div", { class: "sortlist" }, list.map((i) => setCard(arr, i, bodyFn)));
-    sortable(box, ".card", (a, b) => { const sub = list.map((i) => arr[i]); moveItem(sub, a, b); list.forEach((i, j) => (arr[i] = sub[j])); }, ".grip");
+    sortable(box, ".card", (a, b) => { const sub = list.map((i) => arr[i]); moveItem(sub, a, b); list.forEach((i, j) => (arr[i] = sub[j])); }, ".card-head");
     return el("section", { class: "client" }, clientHead(name, list.length, what), box);
-  });
+  }));
 
   // a row: one wide picture split in 3, or 3 separate pictures
   const rowBody = (r) => {
@@ -802,20 +850,22 @@
     const cl = input(newClient, (x) => (newClient = x)); cl.placeholder = "New client name";
     out.push(el("div", { class: "toolbar" }, el("div", { class: "grow" }, cl),
       el("button", { class: "btn primary", type: "button", onclick: async () => { const files = await pickFiles({ multiple: true }); if (files.length) addFiles(files, newClient); } }, story ? "+ Add stories for a new client" : "+ Add posts for a new client")));
-    out.push(el("p", { class: "tip" }, "Tip: change a client’s name once at the top of its group · hold a design and drag it to its place · ↺ swaps the picture · drop files on a client to add them there."));
+    out.push(el("p", { class: "tip" }, "Tip: change a client’s name once at the top of its group · drag a design to its place · drag a client by its title bar ⠿ to move the whole client · ↺ swaps the picture · drop files on a client to add them there."));
     // one group per client, 4 in a row — just like the site
     const groups = new Map(); idx.forEach((i) => { const k = (all[i].brand || "").trim(); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(i); });
+    const secs = [];
     groups.forEach((list, name) => {
       let was = name;   // a renamed client keeps its logo
       const nameIn = input(name, (x) => { list.forEach((i) => (all[i].brand = x)); const SL = D.content.socialLogos; if (SL && SL[was.trim()] && x.trim()) { SL[x.trim()] = SL[was.trim()]; delete SL[was.trim()]; } was = x; }); nameIn.placeholder = "Client name (shows on the website)";
       const grid = el("div", { class: `postcards c4${story ? " story" : ""}` }, list.map(card));
       sortable(grid, ".postcard", (a, b) => { const sub = list.map((i) => all[i]); moveItem(sub, a, b); list.forEach((i, j) => (all[i] = sub[j])); });
       fileDrop(grid, (files) => addFiles(files, name, list[list.length - 1]));
-      out.push(el("section", { class: "client" },
-        el("div", { class: "client-h" }, logoBtn(name), el("div", { class: "grow" }, nameIn), el("span", {}, `${list.length} ${story ? "stories" : "posts"}`),
+      secs.push(el("section", { class: "client" },
+        el("div", { class: "client-h" }, grip(), logoBtn(name), el("div", { class: "grow" }, nameIn), el("span", {}, `${list.length} ${story ? "stories" : "posts"}`),
           el("button", { class: "btn small", type: "button", onclick: async () => { const files = await pickFiles({ multiple: true }); if (files.length) addFiles(files, name, list[list.length - 1]); } }, story ? "+ Add stories" : "+ Add posts")),
         grid));
     });
+    out.push(...clientsBox(all, (s) => (s.format === "story") === story, [...groups.keys()], secs));
     return out;
   };
 
@@ -835,7 +885,7 @@
   const brandCard = (arr, i) => {
     const b = arr[i], pal = Array.isArray(b.palette) ? b.palette : [], apps = Array.isArray(b.applications) ? b.applications.length : 0;
     const meta = [biText(b.industry), b.year].filter(Boolean).join(" · ");
-    const card = el("article", { class: "bcard", style: `--acc:${accentOf(b)}`, tabindex: "0", title: "Open this brand",
+    const card = el("article", { class: "bcard", style: `--acc:${accentOf(b)}`, tabindex: "0", title: "Click to edit · drag to move",
       onclick: (e) => { if (!e.target.closest(".grip,button")) openBrand(i); },
       onkeydown: (e) => { if (e.key === "Enter") openBrand(i); } },
       el("div", { class: "bcover", html: hasImg(b.teaser) ? thumbHTML(b.teaser) : hasImg(b.cover) ? thumbHTML(b.cover) : `<span class="empty">No card image yet</span>` },
@@ -855,12 +905,12 @@
     if (brandOpen >= 0 && arr[brandOpen]) return brandEditor(arr, brandOpen);
     brandOpen = -1;
     const grid = el("div", { class: "bgrid" }, arr.map((_, i) => brandCard(arr, i)));
-    sortable(grid, ".bcard", (a, b) => moveItem(arr, a, b), ".grip");
+    sortable(grid, ".bcard", (a, b) => moveItem(arr, a, b));
     return [...head("Branding", "Each brand is a card on the site. Open a brand to change its pictures, texts, colours, fonts and mockups."),
       el("div", { class: "toolbar" },
         el("span", { class: "grow bsum" }, `${arr.length} brand${arr.length === 1 ? "" : "s"} · shown on the site in this order`),
         el("button", { class: "btn primary", type: "button", onclick: () => { arr.unshift(newBrand()); markDirty(); openBrand(0); } }, "+ New brand")),
-      el("p", { class: "tip" }, "Tip: click a brand to edit it · hold ⠿ and drag to change the order."),
+      el("p", { class: "tip" }, "Tip: click a brand to edit it · press a brand and drag it to its place (on the phone: hold it a moment first)."),
       arr.length ? grid : el("div", { class: "bempty" }, "No brands yet — press “+ New brand”.")];
   };
 
@@ -919,7 +969,7 @@
       sw.append(el("label", { class: "bsw-c" }, col), el("div", { class: "bsw-f" }, el("div", { class: "bsw-top" }, grip(), hx, delBtn(pal, j, "colour")), en, ar));
       palBox.append(sw);
     });
-    sortable(palBox, ".bsw", (a, c) => moveItem(pal, a, c), ".grip");
+    sortable(palBox, ".bsw", (a, c) => moveItem(pal, a, c), ".bsw-top");
     palBox.append(el("button", { class: "bsw-add", type: "button", onclick: () => { pal.push({ hex: "#7C3AED", name: { en: "", ar: "" } }); markDirty(); render(); } }, el("big", {}, "+"), "Add colour"));
 
     // mockups — pictures with a caption under each
@@ -942,7 +992,7 @@
       fileDrop(card, (files) => replaceApp(j, files));
       appBox.append(card);
     });
-    sortable(appBox, ".bapp", (a, c) => moveItem(apps, a, c), ".grip");
+    sortable(appBox, ".bapp", (a, c) => moveItem(apps, a, c), ".bapp-img");
     const addApps = async (files) => { (await uploadMany(files)).forEach((p) => apps.push({ src: p, label: { en: "", ar: "" } })); markDirty(); render(); };
     appBox.append(el("button", { class: "addtile", type: "button", onclick: async () => { const files = await pickFiles({ multiple: true }); if (files.length) addApps(files); } },
       el("big", {}, "+"), "Add mockups", el("small", {}, "or drop files here")));
@@ -1124,12 +1174,35 @@
       },
       "group-rename": ({ kind, client }) => renameIn(kind, client),
       "story-order": ({ order }) => {   // the stories circles were dragged: the clients' stories follow that order
-        const all = D.content.social, isSt = (x) => x.format === "story", nm = (x) => (x.brand || "").trim(), ord = (order || []).map((x) => String(x).trim());
-        const slots = all.map((x, i) => (isSt(x) ? i : -1)).filter((i) => i >= 0);
-        const rank = (x) => { const r = ord.indexOf(nm(x)); return r < 0 ? ord.length : r; };
-        const items = slots.map((i, k) => [all[i], k]).sort((a, b) => (rank(a[0]) - rank(b[0])) || a[1] - b[1]);
-        slots.forEach((i, k) => (all[i] = items[k][0]));
+        orderClients(D.content.social, (x) => x.format === "story", (order || []).map((x) => String(x).trim()));
         quiet(); toast("Order changed ✓", "ok", 2000);
+      },
+      // dragged on the site: a brand, a grid, a campaign… next to another one of its list
+      "list-move": ({ list, from, to, after }) => {
+        const o = ref(list, from), t = ref(list, to); if (!o || !t || o === t) return;
+        const arr = LISTS()[list], openB = D.content.branding[brandOpen];
+        arr.splice(at(list, o), 1); const j = at(list, t); arr.splice(after ? j + 1 : j, 0, o);
+        if (openB) brandOpen = D.content.branding.indexOf(openB);
+        markDirty(); render(); toast("Moved ✓", "ok", 2000);
+      },
+      // a whole client, before / after another client of the same kind
+      "group-move": ({ kind, client, to, after }) => {
+        const soc = kind === "posts" || kind === "stories", all = soc ? D.content.social : SET_ARR()[kind]; if (!all) return;
+        const test = (x) => !soc || (x.format === "story") === (kind === "stories"), names = [];
+        all.forEach((x) => { const n = (x.brand || "").trim(); if (test(x) && !names.includes(n)) names.push(n); });
+        const f = names.indexOf(String(client).trim()); if (f < 0 || client === to) return;
+        const n = names.splice(f, 1)[0], j = names.indexOf(String(to).trim()); if (j < 0) return;
+        names.splice(after ? j + 1 : j, 0, n); orderClients(all, test, names);
+        markDirty(); render(); toast("Moved ✓", "ok", 2000);
+      },
+      "feat-order": ({ order }) => {
+        const l = (order || []).map((i) => ref("social", i)); if (l.some((s) => !s)) return;
+        reRank(l); markDirty(); render(); toast("Order changed ✓", "ok", 2000);
+      },
+      "row-move": ({ list, from, to, after }) => {
+        const arr = D.site[list] || [], o = arr[from], t = arr[to]; if (!o || !t || o === t) return;
+        arr.splice(from, 1); const j = arr.indexOf(t); arr.splice(after ? j + 1 : j, 0, o);
+        quiet(); post({ type: "mm-site", site: D.site }); toast("Moved ✓", "ok", 2000);
       },
       "soc-mark": async ({ client }) => {   // grids and rows: the client's logo turned white, on a purple circle
         const key = (client || "").trim(); if (!key) return toast("Give this client a name first.", "bad");
@@ -1205,10 +1278,16 @@
             el("button", { class: "btn primary", type: "button", onclick: () => { arr.forEach((p) => { if (String(p.name || "").trim() === old) p.name = nv.trim(); }); markDirty(); close(); render(); } }, "Save the name")];
         });
       },
-      "print-move": ({ from, to, after, list }) => {   // dragged in the preview: to another place, or into another kind
+      "print-move": ({ from, to, after, list, whole }) => {   // dragged in the preview: to another place, or into another kind
         const [fl, fi] = String(from).split(":"), o = ref(fl, +fi); if (!o) return;
         let t = null; if (to) { const [tl, ti] = String(to).split(":"); t = ref(tl, +ti); if (!t) return; }
         const dest = LISTS()[list]; if (!dest) return;
+        const pn = (p) => String(p.name || "").trim();
+        if (whole && t && pn(t) !== pn(o)) {     // beside another client: all of this client's designs go there together
+          const mine = dest.filter((p) => pn(p) === pn(o)), rest = dest.filter((p) => pn(p) !== pn(o)), theirs = rest.map((p, i) => (pn(p) === pn(t) ? i : -1)).filter((i) => i >= 0);
+          rest.splice(after ? theirs[theirs.length - 1] + 1 : theirs[0], 0, ...mine); dest.splice(0, dest.length, ...rest);
+          markDirty(); render(); toast("Moved ✓", "ok", 2000); return;
+        }
         LISTS()[fl].splice(at(fl, o), 1);
         if (t) { const j = dest.indexOf(t); dest.splice(after ? j + 1 : j, 0, o); } else dest.push(o);
         markDirty(); render(); setTimeout(show, 250); toast("Moved ✓", "ok", 2000);
@@ -1307,8 +1386,29 @@
     { k: "clients", ic: "✦", label: "Previous clients" },
     { k: "home", ic: "⌂", label: "Home screen" },
     { k: "about", ic: "☺", label: "About & contact" },
+    { k: "cv", ic: "▤", label: "Upload CV" },
     { k: "texts", ic: "Aa", label: "Texts (EN / AR)" },
   ];
+  // the CV: one big box — press it to pick the PDF from the computer or the phone, or drop the file on it
+  const cvBox = () => {
+    const s = D.site, name = s.cv ? decodeURIComponent(String(s.cv).split("/").pop()) : "";
+    const put = async (files) => {
+      const f = files && files[0]; if (!f) return;
+      if (!/\.pdf$/i.test(f.name) && f.type !== "application/pdf") { toast("The CV must be a PDF file.", "bad", 5000); return; }
+      if (f.size > 20 * 1048576) { toast("This PDF is too big (over 20 MB) — export a smaller one.", "bad", 6000); return; }
+      box.classList.add("busy");
+      try { s.cv = await upload(f); markDirty(); toast("CV uploaded ✓ — press Save & publish", "ok", 5000); } catch (e) { toast(`Upload failed: ${e.msg || e.message}`, "bad", 6000); }
+      render();
+    };
+    const pick = async () => put(await pickFiles({ accept: "application/pdf,.pdf" }));
+    const box = el("div", { class: `cvbox${s.cv ? " has" : ""}` },
+      el("button", { class: "cvdrop", type: "button", onclick: pick }, svgI(NAV_IC.cv), el("b", {}, s.cv ? "Upload a new CV" : "Upload CV"), el("span", {}, "Press to choose the PDF, or drop it here")),
+      el("div", { class: "cvnow" }, el("span", { class: "cvn" }, s.cv ? name : "No CV uploaded yet"),
+        s.cv ? el("a", { class: "btn small", href: srcURL(s.cv), target: "_blank", rel: "noopener" }, "Open") : null,
+        s.cv ? el("button", { class: "btn small danger", type: "button", onclick: async () => { if (await ask("Remove the CV from the site?", { ok: "Remove", danger: true })) { s.cv = ""; markDirty(); render(); } } }, "Remove") : null));
+    fileDrop(box, put);
+    return box;
+  };
   const head = (t, lead) => [el("h2", {}, t), lead ? el("p", { class: "lead" }, lead) : null];
   const DRAW = {
     social: () => [
@@ -1318,7 +1418,7 @@
     ],
     live: () => [LIVE.root()],
     branding: () => brandView(),
-    print: () => [...head("Print", "Menus, posters and packaging — each design is just the client’s name and its picture. Hold ⠿ to drag one to another place."), listEditor(D.content.print.menus, "menus", "Menus"), listEditor(D.content.print.posters, "posters", "Posters"), listEditor(D.content.print.packaging, "packaging", "Packaging")],
+    print: () => [...head("Print", "Menus, posters and packaging — each design is just the client’s name and its picture. Drag one to change its place."), listEditor(D.content.print.menus, "menus", "Menus"), listEditor(D.content.print.posters, "posters", "Posters"), listEditor(D.content.print.packaging, "packaging", "Packaging")],
     campaigns: () => [...head("Campaigns", "One block per campaign: a main visual and supporting images."), listEditor(D.content.campaigns, "campaigns", "Campaigns")],
     clients: () => [...head("Previous clients", "The logos that fall into the frame. Just pick the logo pictures — each one is turned white, trimmed and sized for the frame by itself. A name is optional (used when there is no logo, and for Google / screen readers)."), el("div", { class: "list-add" }, el("button", { class: "btn", type: "button", onclick: addClientLogos }, "＋ Add client logos")), listEditor(D.content.clients, "clients", "Clients")],
     home: () => [...head("Home screen", "The small work cards that float on the first screen."), listEditor(D.content.heroCards, "heroCards", "Cards", { open: true })],
@@ -1335,6 +1435,7 @@
         listEditor(s.tools, "tools", "Tools"),
         card("Look", ["titleFont", "logo", "sticker"])];
     },
+    cv: () => [...head("Your CV", "The CV button on the site opens this file. Upload a new PDF any time — it takes the place of the old one."), cvBox(), el("p", { class: "tip" }, "After uploading, press “Save & publish” so it shows on the site.")],
     texts: () => {
       let q = "";
       const keys = Object.keys(STR.en).filter((k2) => typeof STR.en[k2] === "string");
@@ -1378,6 +1479,7 @@
     clients: '<path d="M12 3l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.8z"/>',
     home: '<path d="M3 11l9-7 9 7"/><path d="M5 9.5V20h14V9.5"/><path d="M10 20v-6h4v6"/>',
     about: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+    cv: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M12 18v-6"/><path d="M9.5 14.2L12 11.7l2.5 2.5"/>',
     texts: '<path d="M4 7V5h11v2"/><path d="M9.5 5v14"/><path d="M7 19h5"/><path d="M14 13v-2h7v2"/><path d="M17.5 11v8"/><path d="M16 19h3"/>',
   };
   const FOOT_IC = {

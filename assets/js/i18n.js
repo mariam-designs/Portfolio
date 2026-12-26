@@ -71,7 +71,7 @@
       "camp.deliv": "Deliverables", "clients.title2": "Previous clients",
 
       "cv.title": "Curriculum Vitae",
-      "cv.empty": "Your CV will live here. Put the PDF in <code>assets/cv/</code> and set <code>cv</code> in <code>site.config.js</code> — it will appear in this window, ready to view and download.",
+      "cv.empty": "My CV will be here soon. Until then, message me on WhatsApp or by email.",
       "cv.download": "Download PDF", "cv.close": "Close",
 
       "footer.top": "Back to top", "footer.rights": "All rights reserved",
@@ -146,7 +146,7 @@
       "camp.deliv": "المخرجات", "clients.title2": "عملاء سابقون",
 
       "cv.title": "السيرة الذاتية",
-      "cv.empty": "سيرتك الذاتية ستكون هنا. ضعي ملف PDF في <code>assets/cv/</code> واكتبي مساره في <code>cv</code> داخل <code>site.config.js</code> — وسيظهر في هذه النافذة جاهزاً للعرض والتحميل.",
+      "cv.empty": "سيرتي الذاتية رح تكون هون قريباً. لحد وقتها تواصلوا معي على واتساب أو بالإيميل.",
       "cv.download": "تحميل PDF", "cv.close": "إغلاق",
 
       "footer.top": "للأعلى", "footer.rights": "جميع الحقوق محفوظة",

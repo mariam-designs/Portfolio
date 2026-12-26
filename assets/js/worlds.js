@@ -549,7 +549,14 @@
     const tall = window.matchMedia("(max-aspect-ratio:1/1)"), hero = $(".wd-hero"), appS = $(".wd-app"), trio = $(".trio");
     const size = () => {
       const T = tall.matches; [$(".wd-sky"), $(".wd-way")].forEach((s) => s.setAttribute("viewBox", T ? "890 0 1500 2000" : "0 0 3000 2000"));
-      $(".wd-sky .at").setAttribute("transform", T ? "translate(1262 840) scale(.96)" : "translate(846 800) scale(1.64)");
+      const at = $(".wd-sky .at"); at.setAttribute("transform", T ? "translate(1262 840) scale(.96)" : "translate(846 800) scale(1.64)");
+      // wide screens: the whole logo stays under the top bar (a little smaller when the sky is short)
+      const bar = document.querySelector(".sheet-bar"); if (T || !bar || !hero.clientHeight) return;
+      const b = at.getBBox(), W = hero.clientWidth, H = hero.clientHeight, k = Math.max(W / 3000, H / 2000);
+      const top = 1000 - H / k / 2 + (bar.offsetTop + bar.offsetHeight * 1.35) / k, y0 = 800 + b.y * 1.64, y1 = y0 + b.height * 1.64;
+      if (y0 >= top) return;
+      const low = y1 + Math.min(60, top - y0), s = Math.max(1, Math.min(1.64, (low - top) / b.height)), cx = 846 + (b.x + b.width / 2) * 1.64;
+      at.setAttribute("transform", `translate(${(cx - (b.x + b.width / 2) * s).toFixed(1)} ${(top - b.y * s).toFixed(1)}) scale(${s.toFixed(3)})`);
     };
     const prog = (el) => { const r = el.getBoundingClientRect(), t = scroller.getBoundingClientRect().top; return cl((t - r.top) / Math.max(1, r.height - scroller.clientHeight)); };
     // one scroll on the mountains goes straight to the trail (and back)

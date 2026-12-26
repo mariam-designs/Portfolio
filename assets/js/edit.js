@@ -67,15 +67,24 @@
     #mm-layer .mm-b.mic{position:absolute;top:0;left:0;pointer-events:auto;min-width:30px;padding:0}
     #mm-layer .mm-b.mic.on{background:#f87171;color:#fff;animation:mmMic 1.2s infinite}
     @keyframes mmMic{0%{box-shadow:0 0 0 0 rgba(248,113,113,.6)}70%{box-shadow:0 0 0 10px rgba(248,113,113,0)}100%{box-shadow:0 0 0 0 rgba(248,113,113,0)}}
-    .mm-drag{cursor:grab}
-    .mm-drag:active{cursor:grabbing}
-    .mm-dragging{opacity:.35;transform:scale(.96);transition:opacity .2s,transform .2s}
+    .mm-b.mm-grip{cursor:grab;touch-action:none;background:#2a1a3d;color:#e9d5ff}
+    .mm-b.mm-grip:hover{background:#7e22ce;color:#fff}
+    .mm-b.mm-rowg{position:absolute;inset-inline-start:-90px;top:50%;transform:translateY(-50%);min-width:26px;height:26px;padding:0;opacity:0;transition:opacity .15s}
+    .mm-edit [data-row]:hover>.mm-rowg,.mm-edit [data-row]:focus-within>.mm-rowg{opacity:1}
+    @media (hover:none){.mm-b.mm-rowg{opacity:.85;inset-inline-start:auto;inset-inline-end:28px}}
+    .mm-edit :is(.so-client .so-gh,.so-client [data-si],.pr-sec [data-pi],.posters [data-pi],[data-cmi],[data-open],[data-open-all],.sty-b,.so-gcol,[data-ri],[data-cxi] .ig-head){cursor:grab;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+    .mm-dragging{opacity:.3!important}
+    .mm-dragmode,.mm-dragmode *{cursor:grabbing!important}
+    #mm-layer .mm-ghost{position:absolute;top:0;left:0;display:flex;flex-direction:column;align-items:center;gap:8px;padding:8px;border-radius:16px;background:#1d1229;border:2px solid #a855f7;color:#fff;font:700 13px/1.2 Manrope,"IBM Plex Sans Arabic",sans-serif;box-shadow:0 24px 50px -12px rgba(0,0,0,.8);pointer-events:none;will-change:transform}
+    #mm-layer .mm-ghost img{display:block;max-width:170px;max-height:150px;border-radius:10px}
+    .mm-dz-t{box-shadow:0 -10px 0 -4px #a855f7,0 -16px 24px -8px rgba(168,85,247,.9)!important}
+    .mm-dz-u{box-shadow:0 10px 0 -4px #a855f7,0 16px 24px -8px rgba(168,85,247,.9)!important}
     .mm-dragmode #mm-layer .mm-fl{opacity:0!important;pointer-events:none!important}
-    .mm-dz-b,.mm-dz-a{position:relative}
-    .mm-dz-b{box-shadow:-10px 0 0 -6px #a855f7,-14px 0 22px -8px rgba(168,85,247,.9)}
-    .mm-dz-a{box-shadow:10px 0 0 -6px #a855f7,14px 0 22px -8px rgba(168,85,247,.9)}
-    [dir=rtl] .mm-dz-b{box-shadow:10px 0 0 -6px #a855f7,14px 0 22px -8px rgba(168,85,247,.9)}
-    [dir=rtl] .mm-dz-a{box-shadow:-10px 0 0 -6px #a855f7,-14px 0 22px -8px rgba(168,85,247,.9)}
+    .mm-dz-b,.mm-dz-a,.mm-dz-t,.mm-dz-u{position:relative;overflow:visible}
+    .mm-dz-b{box-shadow:-10px 0 0 -6px #a855f7,-14px 0 22px -8px rgba(168,85,247,.9)!important}
+    .mm-dz-a{box-shadow:10px 0 0 -6px #a855f7,14px 0 22px -8px rgba(168,85,247,.9)!important}
+    [dir=rtl] .mm-dz-b{box-shadow:10px 0 0 -6px #a855f7,14px 0 22px -8px rgba(168,85,247,.9)!important}
+    [dir=rtl] .mm-dz-a{box-shadow:-10px 0 0 -6px #a855f7,-14px 0 22px -8px rgba(168,85,247,.9)!important}
     .mm-dz-g{outline:2px dashed #a855f7;outline-offset:10px;border-radius:18px;background:rgba(168,85,247,.06)}
   ` }));
 
@@ -95,7 +104,7 @@
   const bar = (host, buttons, cls = "mm-bar") => {
     if (cls !== "mm-bar") return inPage(host, buttons, cls);
     if (FL.has(host)) return;
-    const w = document.createElement("div"); w.className = `mm-fl${host.matches("[data-ci]") ? " sm" : ""}`; w.append(...buttons);
+    const w = document.createElement("div"); w.className = `mm-fl${host.matches("[data-ci]") ? " sm" : ""}`; if (typeOf(host)) w.append(grip(host)); else if (host.matches(".so-gcol [data-gi]")) w.append(grip(host.closest(".so-gcol"))); w.append(...buttons);
     layer.append(w); FL.set(host, { w, clips: clipsOf(host) });
   };
   // client logos pile up in their frame: a logo's ✎ shows only while the mouse is on that logo (or on the ✎ itself),
@@ -128,91 +137,147 @@
   };
   requestAnimationFrame(place);
 
-  /* ---- drag a design (gallery): drop it before / after another design, or anywhere on a client's group to move it there ---- */
-  const DRAG_SEL = ".so-client[data-kind] [data-si]";
-  let dragEl = null, dropAt = null;
-  const clearMarks = () => document.querySelectorAll(".mm-dz-b,.mm-dz-a,.mm-dz-g").forEach((x) => x.classList.remove("mm-dz-b", "mm-dz-a", "mm-dz-g"));
-  document.addEventListener("dragstart", (e) => {
-    const f = e.target.closest && e.target.closest(DRAG_SEL); if (!f) return;
-    dragEl = f; f.classList.add("mm-dragging"); e.dataTransfer.effectAllowed = "move";
-    try { e.dataTransfer.setData("text/plain", f.dataset.si); } catch (er) {}
-    document.body.classList.add("mm-dragmode");
+  /* ---- drag & drop on the site itself ----
+     Everything that has an order can be dragged: brands, posts, stories, grids, rows, carousels, print, campaigns, CV lines.
+     Mouse: press the item and drag. Phone: hold it a moment, then drag — or drag its ⠿ button at once.
+     A purple line shows where it will land; the dashboard then moves it in the data. */
+  const idx = (el, a) => +el.dataset[a];
+  const same = (el, sel) => [...el.parentElement.querySelectorAll(`:scope > ${sel}`)];
+  const inRoot = (el, sel) => [...(el.closest("[data-sheet-body]") || document.querySelector("main") || document.body).querySelectorAll(sel)];
+  const cl = (el) => { const g = el.closest(".so-client"); return g ? g.dataset.client || "" : ""; };
+  const kindOf = (el) => (el.closest(".so-client") || el).dataset.kind;
+  const lm = (list, a) => (el, t, after) => send("list-move", { list, from: idx(el, a), to: idx(t, a), after });
+  // rows and carousels sit under their client: next to another client's one, the whole client moves there
+  const setT = (list, a) => ({
+    item: `.so-client [data-${a}]`, peers: (el) => inRoot(el, `.so-client [data-${a}]`), label: (el) => cl(el),
+    box: (el, t) => (t && cl(t) !== cl(el) ? el.closest(".so-client") : el), tbox: (t, el) => (cl(t) !== cl(el) ? t.closest(".so-client") : t),
+    drop: (el, t, after) => (cl(el) !== cl(t) ? send("group-move", { kind: list, client: cl(el), to: cl(t), after }) : lm(list, a)(el, t, after)),
   });
-  document.addEventListener("dragover", (e) => {
-    if (!dragEl) return;
-    const g = e.target.closest && e.target.closest(".so-client[data-kind]"), home = dragEl.closest(".so-client[data-kind]");
-    if (!g || !home || g.dataset.kind !== home.dataset.kind) { clearMarks(); dropAt = null; return; }
-    e.preventDefault(); e.dataTransfer.dropEffect = "move"; clearMarks();
-    const t = e.target.closest("[data-si]");
-    if (t && t !== dragEl && g.contains(t)) {
-      const r = t.getBoundingClientRect(), after = (e.clientX > r.left + r.width / 2) !== AR;
-      t.classList.add(after ? "mm-dz-a" : "mm-dz-b"); dropAt = { t, after, g };
-    } else if (t === dragEl) dropAt = null;
-    else { g.classList.add("mm-dz-g"); dropAt = { t: null, after: true, g }; }
+  const brandT = (a) => ({
+    item: `[data-${a === "open" ? "open" : "open-all"}]`, peers: (el) => same(el, "button"),
+    label: (el) => ((C.branding || [])[idx(el, a)] || {}).name || "", pic: (el) => { const b = (C.branding || [])[idx(el, a)] || {}; return (b.teaser && b.teaser.src) || (b.cover && b.cover.src) || ""; },
+    drop: lm("branding", a),
   });
-  document.addEventListener("drop", (e) => {
-    if (!dragEl) return; e.preventDefault();
-    const d = dropAt; clearMarks(); if (!d) return;
-    const from = dragEl.closest(".so-client[data-kind]"), box = d.g.querySelector(".so-posts, .so-stories");
-    if (d.t) d.t.insertAdjacentElement(d.after ? "afterend" : "beforebegin", dragEl); else if (box) box.append(dragEl);
-    send("post-move", { si: +dragEl.dataset.si, to: d.t ? +d.t.dataset.si : null, after: !!d.after, client: d.g.dataset.client || "" });
-    if (from && from !== d.g && !from.querySelector("[data-si]")) from.remove();
-  });
-  document.addEventListener("dragend", () => { if (dragEl) dragEl.classList.remove("mm-dragging"); dragEl = null; dropAt = null; clearMarks(); document.body.classList.remove("mm-dragmode"); });
-
-  /* ---- drag a stories circle to change the clients' order (first … last) ---- */
-  let stDrag = null, stAt = null;
-  document.addEventListener("dragstart", (e) => {
-    const b = e.target.closest && e.target.closest(".sty-b[data-client]"); if (!b) return;
-    stDrag = b; b.classList.add("mm-dragging"); e.dataTransfer.effectAllowed = "move";
-    try { e.dataTransfer.setData("text/plain", b.dataset.client); } catch (er) {}
-  });
-  document.addEventListener("dragover", (e) => {
-    if (!stDrag) return;
-    const t = e.target.closest && e.target.closest(".sty-b[data-client]"); clearMarks();
-    if (!t || t === stDrag || t.parentElement !== stDrag.parentElement) { stAt = null; return; }
-    e.preventDefault(); e.dataTransfer.dropEffect = "move";
-    const r = t.getBoundingClientRect(), after = (e.clientX > r.left + r.width / 2) !== AR;
-    t.classList.add(after ? "mm-dz-a" : "mm-dz-b"); stAt = { t, after };
-  });
-  document.addEventListener("drop", (e) => {
-    if (!stDrag) return; e.preventDefault();
-    const d = stAt; clearMarks(); if (!d) return;
-    d.t.insertAdjacentElement(d.after ? "afterend" : "beforebegin", stDrag);
-    const order = [...stDrag.parentElement.querySelectorAll(".sty-b[data-client]")].map((x) => x.dataset.client);
-    send("story-order", { order });
-  });
-  document.addEventListener("dragend", () => { if (stDrag) stDrag.classList.remove("mm-dragging"); stDrag = null; stAt = null; clearMarks(); });
-
-  /* ---- drag a print design: before / after another one, or into another kind (menus · posters · packaging) ---- */
-  const PR_SEL = ".pr-sec[data-pk] [data-pi]";
-  let prDrag = null, prAt = null;
-  document.addEventListener("dragstart", (e) => {
-    const f = e.target.closest && e.target.closest(PR_SEL); if (!f) return;
-    prDrag = f; f.classList.add("mm-dragging"); e.dataTransfer.effectAllowed = "move";
-    try { e.dataTransfer.setData("text/plain", f.dataset.pi); } catch (er) {}
-    document.body.classList.add("mm-dragmode");
-  });
-  document.addEventListener("dragover", (e) => {
-    if (!prDrag) return;
-    const g = e.target.closest && e.target.closest(".pr-sec[data-pk]");
-    if (!g) { clearMarks(); prAt = null; return; }
-    e.preventDefault(); e.dataTransfer.dropEffect = "move"; clearMarks();
-    const t = e.target.closest("[data-pi]");
-    if (t && t !== prDrag && g.contains(t)) {
-      const r = t.getBoundingClientRect(), after = (e.clientX > r.left + r.width / 2) !== AR;
-      t.classList.add(after ? "mm-dz-a" : "mm-dz-b"); prAt = { t, after, g };
-    } else if (t === prDrag) prAt = null;
-    else { g.classList.add("mm-dz-g"); prAt = { t: null, after: true, g }; }
-  });
-  document.addEventListener("drop", (e) => {
-    if (!prDrag) return; e.preventDefault();
-    const d = prAt; clearMarks(); if (!d) return;
-    const box = d.g.querySelector(".pr-grid");
-    if (d.t) d.t.insertAdjacentElement(d.after ? "afterend" : "beforebegin", prDrag); else if (box) box.insertBefore(prDrag, box.querySelector(":scope > .mm-pr-new"));
-    send("print-move", { from: prDrag.dataset.pi, to: d.t ? d.t.dataset.pi : null, after: !!d.after, list: d.g.dataset.pk });
-  });
-  document.addEventListener("dragend", () => { if (prDrag) prDrag.classList.remove("mm-dragging"); prDrag = null; prAt = null; clearMarks(); document.body.classList.remove("mm-dragmode"); });
+  const hops = (a, b) => a.closest(".pr-cl") !== b.closest(".pr-cl") && a.dataset.pi.split(":")[0] === b.dataset.pi.split(":")[0];
+  const TYPES = [
+    // a client's title: the whole client moves
+    { item: ".so-client[data-kind]:not(.so-gcol)", grab: ".so-gh", peers: (el) => inRoot(el, `.so-client[data-kind="${el.dataset.kind}"]`), label: (el) => el.dataset.client,
+      drop: (el, t, after) => send("group-move", { kind: el.dataset.kind, client: el.dataset.client || "", to: t.dataset.client || "", after }) },
+    // posts and stories: another place, or another client
+    { item: ".so-client[data-kind] [data-si]", peers: (el) => inRoot(el, `.so-client[data-kind="${kindOf(el)}"] [data-si]`), zone: (el, under) => { const g = under && under.closest(".so-client[data-kind]"); return g && g.dataset.kind === kindOf(el) ? g : null; },
+      into: (g) => g.querySelector(".so-posts, .so-stories"), label: (el) => cl(el),
+      drop: (el, t, after, g, from) => { send("post-move", { si: idx(el, "si"), to: t ? idx(t, "si") : null, after, client: t ? cl(t) : g.dataset.client || "" }); if (from && !from.querySelector("[data-si]")) from.remove(); } },
+    // the featured posts on the home page
+    { item: "#social [data-si]", peers: (el) => same(el, "[data-si]"), label: () => "★", drop: (el) => send("feat-order", { order: same(el, "[data-si]").map((x) => idx(x, "si")) }) },
+    { item: ".sty-b[data-client]", peers: (el) => same(el, ".sty-b[data-client]"), label: (el) => el.dataset.client, drop: (el) => send("story-order", { order: same(el, ".sty-b[data-client]").map((x) => x.dataset.client) }) },
+    { item: ".so-gcol", peers: (el) => same(el, ".so-gcol"), label: (el) => el.dataset.client, drop: (el, t, after) => lm("grids", "gi")(el.querySelector("[data-gi]"), t.querySelector("[data-gi]"), after) },
+    setT("rows", "ri"), setT("carousels", "cxi"),
+    brandT("open"), brandT("openAll"),
+    // print: another place or another kind (menus · posters · packaging); next to another client of the same kind, the whole client moves there
+    { item: ".pr-sec [data-pi]", peers: (el) => inRoot(el, ".pr-sec [data-pi]"), zone: (el, under) => under && (under.closest(".pr-cl") || under.closest(".pr-sec")), into: (g) => g.querySelector(".pr-row") || g.querySelector(".pr-grid"),
+      box: (el, t) => (t && hops(el, t) ? el.closest(".pr-cl") : el), tbox: (t, el) => (hops(el, t) ? t.closest(".pr-cl") : t),
+      label: (el) => { const c = el.closest(".pr-cl"); return c ? c.dataset.name : ""; },
+      drop: (el, t, after, g) => send("print-move", { from: el.dataset.pi, to: t ? t.dataset.pi : null, after, list: (t || g).closest(".pr-sec").dataset.pk, whole: !!t && el.dataset.pi.split(":")[0] === t.dataset.pi.split(":")[0] }) },
+    { item: ".posters [data-pi]", peers: (el) => same(el, "[data-pi]"), label: (el) => el.innerText.trim(), drop: (el, t, after) => send("print-move", { from: el.dataset.pi, to: t.dataset.pi, after, list: t.dataset.pi.split(":")[0] }) },
+    { item: "[data-cmi]", peers: (el) => (el.closest(".camps-all") ? [...el.closest(".camps-all").querySelectorAll("[data-cmi]")] : same(el, "[data-cmi]")), box: (el) => el.closest(".camp-wrap") || el, tbox: (t) => t.closest(".camp-wrap") || t,
+      label: (el) => { const n = el.querySelector("h3"); return n ? n.textContent : ""; }, drop: lm("campaigns", "cmi") },
+    // experience and education lines (their texts are typed in place, so they move by ⠿ only)
+    { item: "[data-row]", grab: ".mm-grip", peers: (el) => same(el, "[data-row]"), label: (el) => { const b = el.querySelector("b"); return b ? b.textContent : ""; },
+      drop: (el, t, after) => { const [list, from] = el.dataset.row.split(":"); send("row-move", { list, from: +from, to: +t.dataset.row.split(":")[1], after }); } },
+  ];
+  const typeOf = (el) => TYPES.find((T) => el.matches(T.item));
+  const grip = (host) => {
+    const b = document.createElement("button"); b.type = "button"; b.className = "mm-b mm-grip"; b.textContent = "⠿"; b.title = L("Drag to move", "اسحبيها لتنقليه"); b.contentEditable = "false"; b._host = host;
+    b.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); });
+    return b;
+  };
+  let DR = null, dragEnd = 0, reloadAfter = false;
+  const clearMarks = () => document.querySelectorAll(".mm-dz-b,.mm-dz-a,.mm-dz-t,.mm-dz-u,.mm-dz-g").forEach((x) => x.classList.remove("mm-dz-b", "mm-dz-a", "mm-dz-t", "mm-dz-u", "mm-dz-g"));
+  const scroller = (n, ax) => { for (let p = n.parentElement; p && p !== document.body && p !== document.documentElement; p = p.parentElement) { const s = getComputedStyle(p); if (/auto|scroll/.test(ax === "x" ? s.overflowX : s.overflowY) && (ax === "x" ? p.scrollWidth > p.clientWidth + 4 : p.scrollHeight > p.clientHeight + 4)) return p; } return ax === "x" ? null : document.scrollingElement; };
+  const aim = () => {
+    const d = DR, T = d.T; clearMarks(); d.at = null;
+    const under = document.elementFromPoint(d.x, d.y), ps = T.peers(d.el).filter((p) => p !== d.el && p.offsetWidth);
+    let t = under && ps.find((p) => p.contains(under));
+    if (!t && under && d.el.contains(under)) return;                       // back on its own place
+    const g = !t && T.zone ? T.zone(d.el, under) : null;
+    if (!t && !g) {                                                        // between items: the nearest one
+      let best = 170; ps.forEach((p) => { const r = p.getBoundingClientRect(), q = Math.hypot(Math.max(r.left - d.x, 0, d.x - r.right), Math.max(r.top - d.y, 0, d.y - r.bottom)); if (q < best) { best = q; t = p; } });
+    }
+    if (t) {
+      const r = t.getBoundingClientRect();
+      const beside = [...ps, d.el].some((p) => { if (p === t) return false; const q = p.getBoundingClientRect(); return Math.min(q.bottom, r.bottom) - Math.max(q.top, r.top) > Math.min(q.height, r.height) * 0.5; });
+      const after = beside ? (d.x > r.left + r.width / 2) !== AR : d.y > r.top + r.height / 2;
+      t.classList.add(beside ? (after ? "mm-dz-a" : "mm-dz-b") : after ? "mm-dz-u" : "mm-dz-t"); d.at = { t, after };
+    } else if (g) { g.classList.add("mm-dz-g"); d.at = { t: null, after: true, g }; }
+  };
+  const ghostFor = (el, T) => {
+    const n = document.createElement("div"); n.className = "mm-ghost";
+    let src = T.pic ? T.pic(el) : ""; if (!src) { const im = [...el.querySelectorAll("img")].find((x) => x.offsetWidth > 60) || el.querySelector("img"); src = im ? im.currentSrc || im.src : ""; }
+    if (src) { const im = document.createElement("img"); im.src = src; im.alt = ""; n.append(im); }
+    const s = String(T.label(el) || "").trim(); if (s) { const b = document.createElement("b"); b.textContent = s; n.append(b); }
+    if (!src && !s) n.textContent = "⠿";
+    return n;
+  };
+  const ghostAt = () => { DR.ghost.style.transform = `translate(${DR.x}px,${DR.y}px) translate(-50%,-50%) rotate(-2deg)`; };
+  const autoRoll = () => {
+    const d = DR; if (!d || !d.on) return;
+    const go = (sc, ax) => {
+      if (!sc) return;
+      const pg = sc === document.scrollingElement, r = pg ? { top: 0, bottom: innerHeight } : sc.getBoundingClientRect(), a = ax === "x" ? Math.max(0, r.left) : Math.max(0, r.top), b = ax === "x" ? Math.min(innerWidth, r.right) : Math.min(innerHeight, r.bottom), v = ax === "x" ? d.x : d.y, edge = ax === "x" ? 50 : 90;
+      const k = v < a + edge ? v - a - edge : v > b - edge ? v - b + edge : 0; if (!k) return;
+      const st = Math.max(-20, Math.min(20, k / 4)); sc.scrollBy({ [ax === "x" ? "left" : "top"]: st, behavior: "instant" }); aim();
+    };
+    go(d.sy, "y"); go(d.sx, "x"); d.raf = requestAnimationFrame(autoRoll);
+  };
+  const begin = () => {
+    const d = DR; if (!d || d.on) return; d.on = true;
+    d.sy = scroller(d.el, "y"); d.sx = scroller(d.el, "x"); d.ghost = ghostFor(d.el, d.T); layer.append(d.ghost);
+    d.el.classList.add("mm-dragging"); document.body.classList.add("mm-dragmode"); getSelection().removeAllRanges();
+    ghostAt(); aim(); d.raf = requestAnimationFrame(autoRoll);
+  };
+  const finish = (apply) => {
+    const d = DR; if (!d) return; DR = null; clearTimeout(d.holdT); cancelAnimationFrame(d.raf);
+    if (!d.on) return;
+    dragEnd = performance.now(); d.ghost.remove(); d.el.classList.remove("mm-dragging"); document.body.classList.remove("mm-dragmode"); clearMarks();
+    const a = d.at, T = d.T;
+    if (apply && a) {
+      const box = T.box ? T.box(d.el, a.t) : d.el, from = d.el.closest(".so-client"), old = [box.previousElementSibling, box.nextElementSibling, box.parentElement];
+      if (a.t) (T.tbox ? T.tbox(a.t, d.el) : a.t).insertAdjacentElement(a.after ? "afterend" : "beforebegin", box);
+      else { const into = T.into(a.g); if (into) into.insertBefore(box, into.querySelector(":scope > .mm-pr-new")); }
+      if (box.previousElementSibling !== old[0] || box.nextElementSibling !== old[1] || box.parentElement !== old[2]) T.drop(d.el, a.t, a.after, a.g, from);
+    }
+    if (reloadAfter) { reloadAfter = false; dispatchEvent(new MessageEvent("message", { origin: O, data: { type: "mm-reload" } })); }
+  };
+  addEventListener("pointerdown", (e) => {
+    if (e.button > 0 || !e.isPrimary || DR || !e.target.closest) return;
+    const h = e.target.closest(".mm-grip"); let el = null, T = null;
+    if (h) { el = h._host; T = el && typeOf(el); if (T) e.stopPropagation(); }
+    else {
+      if (e.target.closest("#mm-layer,.mm-b,[contenteditable],input,textarea,select,.cs-track,.car-track,.cs-nav,.cs-swipe,.mm-pr-new,.mm-car-new,.mm-cn-ed")) return;
+      for (const X of TYPES) { const x = e.target.closest(X.item); if (!x) continue; if (X.grab && !(e.target.closest(X.grab) && x.contains(e.target.closest(X.grab)))) continue; el = x; T = X; break; }
+    }
+    if (!T || T.peers(el).length < 2 && !T.zone) return;
+    const touch = e.pointerType !== "mouse";
+    DR = { el, T, id: e.pointerId, touch, hold: touch && !h, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, on: false };
+    if (DR.hold) DR.holdT = setTimeout(begin, 320);
+  }, true);
+  addEventListener("pointermove", (e) => {
+    const d = DR; if (!d || e.pointerId !== d.id) return;
+    d.x = e.clientX; d.y = e.clientY;
+    if (!d.on) {
+      const far = Math.hypot(d.x - d.x0, d.y - d.y0);
+      if (d.hold) { if (far > 10) finish(false); return; }                 // a swipe scrolls as usual
+      if (far < 6) return; begin();
+    }
+    e.preventDefault(); e.stopImmediatePropagation(); ghostAt(); aim();
+  }, { capture: true, passive: false });
+  addEventListener("pointerup", (e) => { if (DR && e.pointerId === DR.id) finish(true); }, true);
+  addEventListener("pointercancel", (e) => { if (DR && e.pointerId === DR.id) finish(false); }, true);
+  addEventListener("keydown", (e) => { if (e.key === "Escape" && DR && DR.on) { e.preventDefault(); e.stopImmediatePropagation(); finish(false); } }, true);
+  addEventListener("touchmove", (e) => { if (DR && DR.on) e.preventDefault(); }, { passive: false, capture: true });
+  addEventListener("contextmenu", (e) => { if (DR && DR.touch) e.preventDefault(); }, true);
+  addEventListener("dragstart", (e) => { if (e.target.closest && TYPES.some((T) => e.target.closest(T.item))) e.preventDefault(); }, true);   // no browser picture-drag
+  addEventListener("click", (e) => { if (performance.now() - dragEnd < 350) { e.preventDefault(); e.stopImmediatePropagation(); } }, true);        // letting go is not a click
 
   const decorate = () => {
     // previous clients
@@ -229,12 +294,6 @@
         btn("✎", L("Client name", "اسم الكلاينت"), "post-edit", { si }),
         btn("✕", L("Delete", "حذف"), "post-del", { si }, "del"),
       ].filter(Boolean));
-    });
-    // in the full gallery a post / story can be dragged to another place or another client
-    document.querySelectorAll(DRAG_SEL).forEach((f) => {
-      if (f.draggable) return;
-      f.draggable = true; f.classList.add("mm-drag"); f.title = L("Drag to move it — to another place or another client", "اسحبيه لتنقليه — لمكان ثاني أو لكلاينت ثاني");
-      f.querySelectorAll("img, video, svg").forEach((m) => { m.draggable = false; });
     });
     // grids, rows, carousels
     [["gi", "grids"], ["ri", "rows"], ["cxi", "carousels"]].forEach(([a, list]) => document.querySelectorAll(`[data-${a}]`).forEach((f) => {
@@ -261,7 +320,6 @@
     document.querySelectorAll(".sty-b[data-client]").forEach((b) => {
       const client = b.dataset.client || ""; if (!client) return;
       bar(b, [btn("✎", L("Rename this client", "تغيير اسم الكلاينت"), "group-rename", { kind: "stories", client }), btn("🖼", L("Picture", "الصورة"), "soc-logo", { client })]);
-      if (!b.draggable) { b.draggable = true; b.title = L("Drag to change the order", "اسحبيها لتغيّري الترتيب"); b.querySelectorAll("img").forEach((m) => { m.draggable = false; }); }
     });
     // client groups in the full gallery
     document.querySelectorAll(".so-client[data-kind]").forEach((g) => {
@@ -298,10 +356,6 @@
     document.querySelectorAll("[data-pi]").forEach((f) => {
       const [list, i] = f.dataset.pi.split(":");
       bar(f, [btn("↺", L("Replace the picture", "تبديل الصورة"), "print-replace", { list, i: +i }), btn("✎", L("Edit", "تعديل"), "print-edit", { list, i: +i }), btn("✕", L("Delete", "حذف"), "print-del", { list, i: +i }, "del")]);
-      if (!f.draggable) {
-        f.draggable = true; f.classList.add("mm-drag"); f.title = L("Drag to move it — to another place or another kind", "اسحبيه لتنقليه — لمكان ثاني أو لنوع ثاني");
-        f.querySelectorAll("img, video, svg").forEach((m) => { m.draggable = false; });
-      }
     });
     // each print kind: ＋ Add (pick pictures) and an empty frame to drop new ones on
     document.querySelectorAll(".pr-sec[data-pk]").forEach((s) => {
@@ -340,7 +394,7 @@
     document.querySelectorAll("[data-row]").forEach((li) => {
       if (li.querySelector(":scope > .mm-rowx")) return;
       const [list, i] = li.dataset.row.split(":"), x = btn("✕", L("Delete this line", "حذف هالسطر"), "row-del", { list, i: +i }, "del mm-rowx");
-      x.contentEditable = "false"; li.append(x);
+      x.contentEditable = "false"; li.append(x); const g = grip(li); g.classList.add("mm-rowg"); li.append(g);
     });
     document.querySelectorAll("[data-list]").forEach((box) => {
       if (box.querySelector(":scope > .mm-add")) return;
@@ -516,10 +570,11 @@
         }, 200);
       });
     }
+    if (m.type === "mm-reload" && DR) { reloadAfter = true; return; }      // never refresh in the middle of a drag
     if (m.type === "mm-reload") {
       const sheet = document.querySelector("[data-sheet]"), body = document.querySelector("[data-sheet-body]"), p = document.querySelector(".sh-social [data-so-panel]");
       const isOpen = sheet && sheet.classList.contains("open"), bi = isOpen && document.querySelector("[data-sheet-body] article[data-bi]");
-      const other = !isOpen ? "" : bi ? `b:${bi.dataset.bi}` : document.querySelector("[data-sheet-body] .sh-print") ? "print" : document.querySelector("[data-sheet-body] .sh-camps") ? "camps" : document.querySelector("[data-sheet-body] .br-all") ? "brands" : "";
+      const other = !isOpen ? "" : bi ? `b:${bi.dataset.bi}` : document.querySelector("[data-sheet-body] .sh-print") ? "print" : document.querySelector("[data-sheet-body] .sh-camps") ? "camps" : document.querySelector("[data-sheet-body] :is(.br-all,.br-tidy)") ? "brands" : "";
       const open = isOpen && p;
       try { sessionStorage.setItem("mm-edit-state", JSON.stringify({ y: scrollY, tab: open ? p.dataset.k : "", other, sy: isOpen ? body.scrollTop : 0 })); } catch (_) {}
       location.reload();
