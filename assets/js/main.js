@@ -405,15 +405,8 @@
       raf = requestAnimationFrame(step);
     };
     const kick = () => { if (!raf) { last = 0; acc = 0; raf = requestAnimationFrame(step); } };
-    // logo boxes size themselves to the frame and to how many clients there are, so a long list never overfills it on any screen
-    const fit = () => {
-      const n = els.filter((el) => el.classList.contains("is-logo")).length; if (!n) return;
-      const bw = box.clientWidth, bh = box.clientHeight, ph = innerWidth <= 760;
-      const w = Math.sqrt(0.32 * bw * bh / (n * 0.4)) * 1.505, lo = ph ? 125 : 147, hi = ph ? 177 : 237 * Math.max(1, Math.min(innerWidth / 1500, innerHeight / 780));
-      box.style.setProperty("--clw", `${Math.round(Math.max(lo, Math.min(hi, w)))}px`);
-    };
     const start = () => {
-      if (started) return; started = true; cf.classList.add("live"); fit(); layout();
+      if (started) return; started = true; cf.classList.add("live"); layout();
       if (reduce) { for (let k = 0; k < 900; k++) sim(); draw(); return; }
       draw(); kick();
     };
@@ -438,7 +431,7 @@
       el.classList.add("held"); box.append(el);
       addEventListener("pointermove", move); addEventListener("pointerup", up); addEventListener("pointercancel", up); kick();
     });
-    addEventListener("resize", () => { if (!started) return; fit(); const oW = W; W = box.clientWidth; H = box.clientHeight; B.forEach((b) => { b.w = b.el.offsetWidth - b.ins * 2; b.h = b.el.offsetHeight - b.ins * 2; b.x = b.x * W / (oW || W); }); kick(); });
+    addEventListener("resize", () => { if (!started) return; const oW = W; W = box.clientWidth; H = box.clientHeight; B.forEach((b) => { b.w = b.el.offsetWidth - b.ins * 2; b.h = b.el.offsetHeight - b.ins * 2; b.x = b.x * W / (oW || W); }); kick(); });
     // the logos fall the moment the Previous clients frame comes on screen — not before you reach it
     const chk = () => { const r = cf.getBoundingClientRect(); if (r.top < innerHeight * 0.6 && r.bottom > innerHeight * 0.2) { start(); removeEventListener("scroll", chk); } };
     new IntersectionObserver((en, ob) => { if (en.some((x) => x.isIntersecting)) { ob.disconnect(); addEventListener("scroll", chk, { passive: true }); chk(); } }, { threshold: 0.1 }).observe(cf);
