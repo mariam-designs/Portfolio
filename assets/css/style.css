@@ -3496,8 +3496,8 @@ body:has(.hero--about) #about{padding-top:clamp(calc(12*var(--u)),2vw,calc(28*va
 }
 
 /* ===== v90 — Previous clients: smaller logo boxes that fit the frame on every screen (main.js sets --clw from the frame size and the number of clients) ===== */
-.cf-box{--clw:calc(136*var(--u));height:calc(680*var(--u))}
-@media (max-width:760px){.cf-box{--clw:92px;height:calc(780*var(--u))}}
+.cf-box{--clw:calc(163*var(--u));height:calc(885*var(--u))}
+@media (max-width:760px){.cf-box{--clw:110px;height:calc(1015*var(--u))}}
 .cf-tile.is-logo{width:var(--clw);height:calc(var(--clw) * .6);border-radius:calc(var(--clw) * .17)}
 .cf-tile .cl-lg{width:calc(var(--clw) * .76);height:calc(var(--clw) * .42);max-width:none;max-height:none}
 
