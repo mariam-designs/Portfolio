@@ -409,7 +409,7 @@
     const fit = () => {
       const n = els.filter((el) => el.classList.contains("is-logo")).length; if (!n) return;
       const bw = box.clientWidth, bh = box.clientHeight, ph = innerWidth <= 760;
-      const w = Math.sqrt(0.5 * bw * bh / (n * 0.4)), lo = ph ? 54 : 64, hi = ph ? 76 : 100 * Math.max(1, Math.min(innerWidth / 1500, innerHeight / 780));
+      const w = Math.sqrt(0.32 * bw * bh / (n * 0.4)), lo = ph ? 44 : 52, hi = ph ? 60 : 80 * Math.max(1, Math.min(innerWidth / 1500, innerHeight / 780));
       box.style.setProperty("--clw", `${Math.round(Math.max(lo, Math.min(hi, w)))}px`);
     };
     const start = () => {
