@@ -3494,3 +3494,9 @@ body:has(.hero--about) #about{padding-top:clamp(calc(12*var(--u)),2vw,calc(28*va
   .cpc-pic{border-radius:calc(20*var(--u))}
   .cpc-txt{padding-top:calc(18*var(--u))}.cpc-go{padding:calc(13*var(--u)) calc(18*var(--u));font-size:calc(14*var(--u))}
 }
+
+/* ===== v90 — Previous clients: smaller logo boxes that fit the frame on every screen (main.js sets --clw from the frame size and the number of clients) ===== */
+.cf-box{--clw:calc(92*var(--u))}
+@media (max-width:760px){.cf-box{--clw:60px}}
+.cf-tile.is-logo{width:var(--clw);height:calc(var(--clw) * .6);border-radius:calc(var(--clw) * .17)}
+.cf-tile .cl-lg{width:calc(var(--clw) * .76);height:calc(var(--clw) * .42);max-width:none;max-height:none}
