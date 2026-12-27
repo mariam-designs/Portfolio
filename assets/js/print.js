@@ -3,7 +3,7 @@
    home: one press sheet with the six jobs on it
    page: Meat Me (the sleeve, flat then wrapped) · Jarwan (stickers onto the bags) ·
          Error (a folding menu) · KOW CO. (pages under a light) ·
-         B Hungry (the camera over the menu) · Pollo (the screens in the shop)
+         B Hungry (still, no movement) · Pollo (the screens in the shop)
    The menu pictures come from content.print.menus in data/site.json (by client name),
    so replacing one in the dashboard changes it here too. The dashboard itself keeps its plain grid.
    ===================================================================== */
@@ -78,9 +78,10 @@
         <div class="kw-dark" aria-hidden="true"></div>${title("kow")}`)}
 
 
-      ${st("hungry", 4, `
-        <div class="bh-w">${[0, 1].map((n) => `<img src="${esc(bh[n])}" alt="${L("B Hungry menu, page", "منيو B Hungry صفحة")} ${n + 1}" ${zoom(bh[n], "2000/1414")}>`).join("")}</div>${title("hungry")}`)}
-      <div class="bh-m">${[0, 1].map((n) => `<img src="${esc(bh[n])}" alt="" loading="lazy" ${zoom(bh[n], "2000/1414")}>`).join("")}</div>
+      <section class="pw-bh ps-hungry" data-ps="hungry">
+        <div class="bh-t"><h3 dir="ltr">B Hungry</h3><p>${L("Restaurant menu", "منيو المطعم")}</p></div>
+        <div class="bh-p">${[0, 1].map((n) => `<img src="${esc(bh[n])}" alt="${L("B Hungry menu, page", "منيو B Hungry صفحة")} ${n + 1}" loading="lazy" ${zoom(bh[n], "2000/1414")}>`).join("")}</div>
+      </section>
 
       ${st("pollo", 5, `
         <div class="pl-shop" aria-hidden="true"><i class="pl-ceil"></i><i class="pl-wall"></i><i class="pl-top"></i><i class="pl-count"><img src="assets/clients/pollo.png" alt=""></i></div>
@@ -108,7 +109,6 @@
     const jb = $(".jw-box"), jbag = $(".jw-bags"), js = $$(".jw-s");
     const book = $(".er-book"), e0 = $(".er-0"), e2 = $(".er-2");
     const kr = $(".kw-row"), kd = $(".kw-dark"); let ptr = null;
-    const bw = $(".bh-w"), bt = S.hungry.querySelector(".pt");
     const ps = $$(".pl-s");
     S.kow.addEventListener("pointermove", (e) => { if (e.pointerType === "mouse") { const r = S.kow.firstElementChild.getBoundingClientRect(); ptr = [e.clientX - r.left, e.clientY - r.top]; ask(); } });
     S.kow.addEventListener("pointerleave", () => { ptr = null; ask(); });
@@ -152,14 +152,6 @@
         if (!ph) { kr.style.transform = ""; kr.style.left = `${ax - aw / 2}px`; kr.style.width = `${aw}px`; kr.style.setProperty("--h", `${Math.min(kr.offsetHeight, (aw - 26) / 2 / 0.707)}px`); }
         const q = cl(p / 0.72), x = ph ? W * (0.5 + 0.22 * Math.sin(q * 9)) : ax + aw * mix(-0.25, 0.25, seg(q, 0.42, 0.62)), y = H * (0.22 + 0.62 * Math.abs(((q * 2) % 2) - (q > 0.5 ? 1 : 0)));
         const [lx, ly] = ptr || [x, y]; kd.style.setProperty("--x", `${lx}px`); kd.style.setProperty("--y", `${ly}px`); kd.style.opacity = 1 - seg(p, 0.76, 0.92);
-      },
-      hungry(p, W, H) {
-        const ph = W < H * 0.8, all = W * (ph ? 1 : 0.92) / 4000, near = H / (ph ? 1000 : 820);
-        const K = [[0, 353, 420, near], [0.12, 353, 420, near], [0.34, 1050, 860, near * 0.9], [0.52, 2250, 560, near * 0.9], [0.68, 3560, 420, near], [0.74, 3560, 420, near], [0.93, 2000, 707, all], [1.01, 2000, 707, all]];
-        let i = 0; while (i < K.length - 2 && p > K[i + 1][0]) i++; const a = K[i], b = K[i + 1], t = seg(p, a[0], b[0]), z = Math.exp(mix(Math.log(a[3]), Math.log(b[3]), t));
-        // stay inside the menu while close
-        const inx = (v, half, full) => (half * 2 >= full ? full / 2 : cl(v, half, full - half)), x = inx(mix(a[1], b[1], t), W / 2 / z, 4000), y = inx(mix(a[2], b[2], t), H / 2 / z, 1414);
-        bw.style.transform = `translate(${W / 2 - x * z}px,${H * mix(0.5, ph ? 0.5 : 0.51, seg(p, 0.76, 0.93)) - y * z}px) scale(${z})`; bt.style.opacity = seg(p, 0.86, 0.95);
       },
       pollo(p, W, H) {
         const ph = W < H * 0.8, w0 = ph ? W * 0.62 : W * 0.225, w1 = ph ? W * 0.97 : Math.min(W * 0.66, (H - 150) * 1.72);

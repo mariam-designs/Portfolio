@@ -3500,3 +3500,10 @@ body:has(.hero--about) #about{padding-top:clamp(calc(12*var(--u)),2vw,calc(28*va
 @media (max-width:760px){.cf-box{--clw:60px}}
 .cf-tile.is-logo{width:var(--clw);height:calc(var(--clw) * .6);border-radius:calc(var(--clw) * .17)}
 .cf-tile .cl-lg{width:calc(var(--clw) * .76);height:calc(var(--clw) * .42);max-width:none;max-height:none}
+
+/* ===== v91: phone stories — no empty band under a client's row ===== */
+/* the off-screen story cards were held at a 420px placeholder height, so rows with many stories left a big gap before the next client */
+@media (max-width:760px){
+  .sh-social .so-stories > *,.sh-socat .so-stories.is-full > *{content-visibility:visible;contain-intrinsic-size:none}
+  .sh-social .so-client[data-kind="stories"] + .so-client[data-kind="stories"]{margin-top:calc(28*var(--u))}
+}
