@@ -1153,7 +1153,7 @@
         const slots = all.map((x, i) => (same(x) ? i : -1)).filter((i) => i >= 0);
         const items = slots.map((i, k) => [all[i], k]).sort((a, b) => (order.indexOf(nm(a[0])) - order.indexOf(nm(b[0]))) || a[1] - b[1]);
         slots.forEach((i, k) => (all[i] = items[k][0]));
-        quiet(); toast(name ? `Moved to “${name}” ✓` : "Moved ✓", "ok", 2500);
+        markDirty(); render(); toast(name ? `Moved to “${name}” ✓` : "Moved ✓", "ok", 2500);
       },
       "post-edit": ({ si }) => {
         const s = ref("social", si); if (!s) return;
@@ -1176,7 +1176,7 @@
       "group-rename": ({ kind, client }) => renameIn(kind, client),
       "story-order": ({ order }) => {   // the stories circles were dragged: the clients' stories follow that order
         orderClients(D.content.social, (x) => x.format === "story", (order || []).map((x) => String(x).trim()));
-        quiet(); toast("Order changed ✓", "ok", 2000);
+        markDirty(); render(); toast("Order changed ✓", "ok", 2000);
       },
       // dragged on the site: a brand, a grid, a campaign… next to another one of its list
       "list-move": ({ list, from, to, after }) => {

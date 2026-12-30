@@ -825,8 +825,8 @@
     if (k === "rows") return byClient(rows).map(([name, xs]) => `<section class="so-client so-client--bare" data-client="${esc(name)}" data-kind="rows"><div class="so-grids so-rowsl">${xs.map(([r]) => igRow(r)).join("")}</div></section>`).join("");
     // carousels: up to 3 beside each other; a client with one carousel takes one place, with two takes two, with three or more the whole line
     if (k === "carousels") return `<div class="so-ccols">${byClient(cars).map(([name, xs]) => `<section class="so-group so-client so-ccol" style="--n:${Math.min(3, xs.length)};--n2:${Math.min(2, xs.length)}" data-client="${esc(name)}" data-kind="carousels"><h3 class="so-gh">${ghLabel(name, xs.length > 1 ? xs.length : 0)}</h3><div class="so-cstrip">${xs.map(([c, i]) => carStrip(c, i)).join("")}</div></section>`).join("")}</div>`;
-    if (k === "stories") return clientGroups(stories, "so-stories", (s) => socItem(s), "stories");
-    return storyBar() + clientGroups(singles, "so-posts", (s) => igPost(s, true), "posts");
+    if (k === "stories") return storyBar() + clientGroups(stories, "so-stories", (s) => socItem(s), "stories");
+    return clientGroups(singles, "so-posts", (s) => igPost(s, true), "posts");
   };
   // carousels: arrows, dots and counter follow the swipe
   const wireCars = (root) => $$(".car-view", root).forEach((v) => {
