@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-26T20:41:21.681Z",
+  "updated": "2026-12-30T20:14:18.225Z",
   "site": {
     "name": {
       "en": "Mariam Mustafa",
@@ -1133,6 +1133,21 @@
     ],
     "social": [
       {
+        "src": "images/2026-12/armani-06-hn4fj.webp",
+        "format": "post",
+        "brand": "ARMANI"
+      },
+      {
+        "src": "images/2026-12/armani-07-jyxrb.webp",
+        "format": "post",
+        "brand": "ARMANI"
+      },
+      {
+        "src": "images/2026-12/armani-01-e1hs5.webp",
+        "format": "post",
+        "brand": "ARMANI"
+      },
+      {
         "format": "post",
         "brand": "Hamasat - همسات",
         "src": "images/2026-12/hamasat-55-17-h2dwb.jpg",
@@ -1146,7 +1161,7 @@
       {
         "format": "post",
         "brand": "Hamasat - همسات",
-        "src": "images/2026-12/hamasat-post-08-22kei.jpg"
+        "src": "images/2026-12/hamasat-sp-06-tvprz.jpg"
       },
       {
         "src": "images/2026-12/route-story-30-8kwo2.jpg",
@@ -1311,7 +1326,7 @@
       {
         "format": "post",
         "brand": "Hamasat - همسات",
-        "src": "images/2026-12/hamasat-sp-06-tvprz.jpg"
+        "src": "images/2026-12/hamasat-post-08-22kei.jpg"
       },
       {
         "format": "post",
@@ -1355,9 +1370,15 @@
         "src": "images/2026-12/artboard-1-copy-4-zmkf8.webp"
       },
       {
+        "src": "images/2026-12/artboard-4-copy-13-wp4av.webp",
+        "format": "post",
+        "brand": "Analog Gaming Center"
+      },
+      {
         "format": "post",
         "brand": "Analog Gaming Center",
-        "src": "images/2026-12/analog-post-05-1-owti4.jpg"
+        "src": "images/2026-12/artboard-4-copy-8pegb.png",
+        "featured": 3
       },
       {
         "format": "post",
@@ -1365,15 +1386,24 @@
         "src": "images/2026-12/artboard-4-copy-3-1-ytv69.webp"
       },
       {
+        "src": "images/2026-12/artboard-4-copy-12-vwtzc.png",
+        "format": "post",
+        "brand": "Analog Gaming Center"
+      },
+      {
         "format": "post",
         "brand": "Analog Gaming Center",
         "src": "images/2026-12/analoge-11-6t9xn.jpg"
       },
       {
+        "src": "images/2026-12/artboard-4-copy-4-khlzn.webp",
+        "format": "post",
+        "brand": "Analog Gaming Center"
+      },
+      {
         "format": "post",
         "brand": "Analog Gaming Center",
-        "src": "images/2026-12/artboard-4-copy-8pegb.png",
-        "featured": 3
+        "src": "images/2026-12/analog-post-05-1-owti4.jpg"
       },
       {
         "format": "post",
@@ -1515,6 +1545,29 @@
       }
     ],
     "socialCarousels": [
+      {
+        "brand": "",
+        "slides": [
+          {
+            "src": "images/2026-12/artboard-4-1-bazor.jpg"
+          },
+          {
+            "src": "images/2026-12/artboard-4-copy-2-ywa1w.jpg"
+          },
+          {
+            "src": "images/2026-12/artboard-4-copy-3-hgi91.jpg"
+          },
+          {
+            "src": "images/2026-12/artboard-4-copy-pi1nu.jpg"
+          },
+          {
+            "src": "images/2026-12/artboard-5-copy-lqc1x.jpg"
+          },
+          {
+            "src": "images/2026-12/artboard-5-ftuuz.jpg"
+          }
+        ]
+      },
       {
         "brand": "200 Burger",
         "slides": [
