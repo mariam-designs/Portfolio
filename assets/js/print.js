@@ -1,6 +1,6 @@
 /* =====================================================================
    PRINT — the print section and its page, every job shown its own way
-   home: one press sheet with the six jobs on it
+   home: the names beside one big picture that changes by itself
    page: Meat Me (the sleeve, flat then wrapped) · Jarwan (stickers onto the bags) ·
          Error (a folding menu) · KOW CO. (pages under a light) ·
          B Hungry (still, no movement) · Pollo (the screens in the shop)
@@ -32,12 +32,45 @@
   const marks = '<i class="pm a"></i><i class="pm b"></i><i class="pm c"></i><i class="pm d"></i>';
   const title = (k) => { const j = JOBS.find((x) => x.k === k); return `<div class="pt"><h3 dir="ltr">${esc(j.name)}</h3><p>${L(...j.t)}</p></div>`; };
 
-  /* ---------- home: six photographs, shown whole ---------- */
-  const SHOT = { hungry: "s-hungry", pollo: "s-pollo" };
-  const home = () => `
-    <div class="phw" data-reveal>${[[0, 2], [2, 5], [5, 6]].map(([a, b]) => `<div class="phw-r">${JOBS.slice(a, b).map((j) => `
-      <button type="button" class="phw-i phw-${j.k}" data-print-job="${j.k}"><img src="${D}${SHOT[j.k] || "c-" + j.k}.webp" alt="" loading="lazy" decoding="async"><b dir="ltr">${esc(j.name)}</b></button>`).join("")}</div>`).join("")}
+  /* ---------- home: the names beside one big picture that changes by itself ---------- */
+  const ED = () => !!window.__MM_EDIT;
+  const cover = (pr) => { const l = Array.isArray(pr.cover) && pr.cover.length ? pr.cover : window.PRINT_COVER || []; return l.map((c, i) => [c, i]).filter(([c]) => c && (ED() || c.src || c.video)); };
+  const home = (pr) => {
+    const l = cover(pr);
+    return `<div class="cb" data-reveal>
+      <div class="cb-l">${l.map(([c, i], n) => { const j = JOBS.find((x) => same(tv(c.name), x.name)); return `<div class="cb-i${n ? "" : " on"}" data-cvi="${i}"><button type="button" class="cb-b" data-cb="${n}" data-job="${j ? j.k : ""}"><b><bdi>${esc(tv(c.name) || (ED() ? "—" : ""))}</bdi></b><span>${esc(tv(c.kind) || "")}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></span></button><i aria-hidden="true"></i></div>`; }).join("")}</div>
+      <div class="cb-s" data-cursor="view">${l.map(([c], n) => `<div class="cb-p${n ? "" : " on"}">${c.video ? `<video src="${esc(c.video)}" muted loop playsinline autoplay></video>` : c.src ? `<img src="${esc(c.src)}" alt="" loading="lazy" decoding="async">` : ""}</div>`).join("")}</div>
     </div>`;
+  };
+  // the active name carries a thin line that fills up; when it is full the next design comes in.
+  // It waits while the mouse is on it, while it is off the screen and while something is open over the page.
+  const homeMount = (root, open, reduce) => {
+    const cb = root.querySelector(".cb"); if (!cb) return;
+    const I = [...cb.querySelectorAll(".cb-i")], P = [...cb.querySelectorAll(".cb-p")], n = I.length; if (!n) return;
+    let at = 0, want = 0, wasOn = true, hover = false, seen = false;
+    const go = () => { cb.classList.toggle("run", seen && !hover && n > 1 && !reduce); };
+    const show = (k) => {
+      want = k = (k + n) % n; if (k === at) return;
+      const im = P[k].querySelector("img");
+      if (im && !im.complete) { im.loading = "eager"; const f = () => { if (want === k) show(k); }; im.onload = f; im.onerror = f; if (!im.complete) return; }
+      P.forEach((p, i) => { p.classList.toggle("was", i === at); p.classList.toggle("on", i === k); });
+      I.forEach((x, i) => x.classList.toggle("on", i === k)); at = k;
+    };
+    cb.addEventListener("animationend", (e) => { if (e.animationName === "cbLine" && !reduce) show(at + 1); });
+    cb.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") { hover = true; go(); } });
+    cb.addEventListener("pointerleave", () => { hover = false; go(); });
+    I.forEach((x, k) => {
+      const b = x.querySelector(".cb-b");
+      x.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") show(k); });
+      b.addEventListener("pointerdown", (e) => { wasOn = e.pointerType === "mouse" || k === at; });
+      b.addEventListener("focus", () => { if (b.matches(":focus-visible")) { wasOn = true; show(k); } });
+      // on a phone the first tap brings the picture, the second one opens it
+      b.addEventListener("click", () => { const o = wasOn && !ED(); wasOn = true; show(k); if (o) open(b.dataset.job); });
+    });
+    cb.querySelector(".cb-s").addEventListener("click", () => open(I[at].querySelector(".cb-b").dataset.job));
+    new IntersectionObserver((es) => { seen = es[es.length - 1].isIntersecting; go(); }, { threshold: 0.35 }).observe(cb.querySelector(".cb-s"));
+    cb._show = show;
+  };
 
   /* ---------- page ---------- */
   const st = (k, len, inner) => `<section class="ps ps-${k}" data-ps="${k}" style="--len:${len}"><div class="ps-in">${inner}</div></section>`;
@@ -177,5 +210,5 @@
     root.addEventListener("click", (e) => { const b = e.target.closest("[data-ps-go]"); if (b) go(scroller, b.dataset.psGo, !reduce); });
   };
   const go = (scroller, k, smooth) => { const e = scroller.querySelector(`[data-ps="${k}"]`); if (e) scroller.scrollTo({ top: scroller.scrollTop + e.getBoundingClientRect().top - scroller.getBoundingClientRect().top, behavior: smooth ? "smooth" : "instant" }); };
-  window.MMPrint = { home, page, mount, go };
+  window.MMPrint = { home, homeMount, page, mount, go };
 })();

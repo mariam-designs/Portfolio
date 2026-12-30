@@ -270,3 +270,13 @@ window.CONTENT = {
     },
   ],
 };
+
+/* The print section on the home page: the names and their pictures (edited in the dashboard: content.print.cover) */
+window.PRINT_COVER = [
+  { src: "images/2026-12/print/c-meat.webp", name: "Meat Me", kind: { en: "Sleeve packaging", ar: "تغليف وداي كات" } },
+  { src: "images/2026-12/print/c-jarwan.webp", name: "Jarwan", kind: { en: "Coffee stickers", ar: "استيكرات أكياس القهوة" } },
+  { src: "images/2026-12/print/c-kow.webp", name: "KOW CO.", kind: { en: "New items menu", ar: "منيو الأصناف الجديدة" } },
+  { src: "images/2026-12/print/c-error.webp", name: "Error", kind: { en: "Folded menu", ar: "منيو مطوي" } },
+  { src: "images/2026-12/print/s-hungry.webp", name: "B Hungry", kind: { en: "Restaurant menu", ar: "منيو المطعم" } },
+  { src: "images/2026-12/print/s-pollo.webp", name: "Pollo", kind: { en: "In-store screens", ar: "شاشات داخل المحل" } },
+];

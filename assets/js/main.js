@@ -1172,14 +1172,14 @@
   document.addEventListener("load", (e) => { if (e.target.tagName === "IMG" && e.target.closest(".pr-fr")) prShape(e.target); }, true);
   new MutationObserver(() => $$(".pr-fr img").forEach((im) => { if (im.complete && !im._sh) { im._sh = 1; prShape(im); } })).observe(document.body, { childList: true, subtree: true });
   const prTotal = PR_KINDS.reduce((n, [k]) => n + (pr[k] || []).length, 0);
-  // the public site shows the press sheet and the print page (assets/js/print.js); the dashboard keeps the plain lists it edits
-  const MP = !prEd && window.MMPrint;
+  // the names and the big picture show everywhere; the print page opens on the public site, and in the dashboard the plain lists it edits
+  const MPH = window.MMPrint, MP = !prEd && MPH;
   $("[data-print]").innerHTML = `
-    ${MP ? MP.home() : `<div class="posters">${(pr.posters || []).slice(0, 3).map(posterHtml).join("")}</div>`}
+    ${MPH ? MPH.home(pr) : `<div class="posters">${(pr.posters || []).slice(0, 3).map(posterHtml).join("")}</div>`}
     <div class="so-more pr-more" data-reveal><button class="so-all-btn" type="button" data-print-all><span class="so-all-ic">${ICON.grid}</span><span>${t("print.all")}</span><b>${pad2(prTotal)}</b><i>${ICON.arrow}</i></button></div>`;
   const showPrint = (k) => { showSheet([0], 0, () => MP.page(pr, { media }), t("sec.print")); setTimeout(() => { MP.mount(sBody, reduce); if (k) MP.go(sBody, k); }, 30); };
   window.__mmPrint = showPrint;
-  if (MP) $("[data-print]").addEventListener("click", (e) => { const j = e.target.closest("[data-print-job]"); if (j) showPrint(j.dataset.printJob); });
+  if (MPH) MPH.homeMount($("[data-print]"), (k) => (MP ? showPrint(k) : $("[data-print-all]").click()), reduce);
   $("[data-print-all]").addEventListener("click", () => MP ? showPrint() : showSheet([0], 0, () => `
     <article class="sh sh-print">
       <header class="sh-head"><p class="label sh-kicker">${pad2(prTotal)} ${t("sheet.items")}</p><h2 class="sh-title" id="sheet-t" data-split>${t("print.allT")}</h2></header>

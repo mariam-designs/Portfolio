@@ -31,6 +31,18 @@
     #mm-layer .mm-fl.sm{padding:0;background:none;backdrop-filter:none;-webkit-backdrop-filter:none}
     #mm-layer .mm-fl.sm .mm-b{min-width:24px;height:24px;padding:0 6px;font-size:11px}
     .mm-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:center;margin:0 0 18px}
+    @media (max-width:600px){#mm-layer .mm-fl:not(.sm){gap:3px;padding:2px}#mm-layer .mm-fl:not(.sm) .mm-b{min-width:25px;height:27px;padding:0 6px;font-size:11px}}
+    .mm-newc{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 26px}
+    .mm-newc .mm-b{height:38px;padding:0 18px;font-size:13.5px}
+    .mm-newc small{font-size:12px;opacity:.65}
+    .so-panel .mm-newc + .sty-bar,.mm-newc + .sty-bar{margin-top:44px!important}
+    .mm-endc{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:12px;width:100%;min-height:92px;margin:34px 0 10px;border:1.5px dashed rgba(196,181,253,.5);border-radius:20px;background:rgba(168,85,247,.07);color:#e9d5ff;font:700 15px/1.2 Manrope,"IBM Plex Sans Arabic",sans-serif;transition:background .2s,border-color .2s}
+    .mm-endc b{font-size:26px;font-weight:400}.mm-endc:hover,.mm-endc:focus-visible{background:rgba(168,85,247,.16);border-color:#c084fc}
+    .mm-edit .sty-bar .mm-sty-new{all:unset;box-sizing:border-box;cursor:pointer;flex:none;display:flex;flex-direction:column;align-items:center;gap:10px;width:86px;color:#e9d5ff;font:600 12px/1.3 Manrope,"IBM Plex Sans Arabic",sans-serif;text-align:center}
+    .mm-edit .sty-bar .sty-b{min-width:112px}
+    .mm-sty-new b{display:grid;place-items:center;width:62px;height:62px;border-radius:50%;border:1.5px dashed rgba(196,181,253,.6);background:rgba(168,85,247,.1);font-size:24px;font-weight:400}
+    .mm-cvb{display:none;gap:5px;flex-wrap:wrap;margin:8px 0 2px}.cb-i.on>.mm-cvb{display:flex}
+    .mm-edit .cb-i{cursor:grab;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
     .mm-gh{display:inline-flex;gap:6px;margin-inline-start:6px}
     .mm-gh .mm-b{height:26px;font-size:11px;letter-spacing:0;text-transform:none}
     .mm-plate{display:flex;justify-content:center;margin:10px 0 0}
@@ -178,6 +190,8 @@
       box: (el, t) => (t && hops(el, t) ? el.closest(".pr-cl") : el), tbox: (t, el) => (hops(el, t) ? t.closest(".pr-cl") : t),
       label: (el) => { const c = el.closest(".pr-cl"); return c ? c.dataset.name : ""; },
       drop: (el, t, after, g) => send("print-move", { from: el.dataset.pi, to: t ? t.dataset.pi : null, after, list: (t || g).closest(".pr-sec").dataset.pk, whole: !!t && el.dataset.pi.split(":")[0] === t.dataset.pi.split(":")[0] }) },
+    // the print cover: its names
+    { item: ".cb-i[data-cvi]", peers: (el) => same(el, ".cb-i"), label: (el) => el.querySelector("b").textContent, pic: (el) => { const p = el.closest(".cb").querySelectorAll(".cb-p")[same(el, ".cb-i").indexOf(el)], im = p && p.querySelector("img"); return im ? im.src : ""; }, drop: lm("cover", "cvi") },
     { item: ".posters [data-pi]", peers: (el) => same(el, "[data-pi]"), label: (el) => el.innerText.trim(), drop: (el, t, after) => send("print-move", { from: el.dataset.pi, to: t.dataset.pi, after, list: t.dataset.pi.split(":")[0] }) },
     { item: "[data-cmi]", peers: (el) => (el.closest(".camps-all") ? [...el.closest(".camps-all").querySelectorAll("[data-cmi]")] : same(el, "[data-cmi]")), box: (el) => el.closest(".camp-wrap") || el, tbox: (t) => t.closest(".camp-wrap") || t,
       label: (el) => { const n = el.querySelector("h3"); return n ? n.textContent : ""; }, drop: lm("campaigns", "cmi") },
@@ -298,7 +312,8 @@
     // grids, rows, carousels
     [["gi", "grids"], ["ri", "rows"], ["cxi", "carousels"]].forEach(([a, list]) => document.querySelectorAll(`[data-${a}]`).forEach((f) => {
       const i = +f.dataset[a]; if (i < 0) return;
-      bar(f, [btn(L("✎ Edit", "✎ تعديل"), "", "set-edit", { list, i }), btn("✕", L("Delete", "حذف"), "set-del", { list, i }, "del")]);
+      const g = f.closest(".so-client");
+      bar(f, [list === "rows" && g && g.dataset.client ? btn("＋", L("Add another row for this client", "أضف رو ثاني لهالكلاينت"), "group-add", { kind: "rows", client: g.dataset.client }, "add") : null, btn(L("✎ Edit", "✎ تعديل"), "", "set-edit", { list, i }), btn("✕", L("Delete", "حذف"), "set-del", { list, i }, "del")].filter(Boolean));
     }));
     // the Instagram profile picture on grids, rows and carousels: 🖼 sets the client's picture
     document.querySelectorAll("[data-gi] .ig-head .ig-av, [data-ri] .ig-head .ig-av, [data-cxi] .ig-head .ig-av").forEach((av) => {
@@ -330,21 +345,46 @@
         btn(L("✎ Name", "✎ الاسم"), L("Rename this client", "تغيير اسم الكلاينت"), "group-rename", { kind, client }));
       h.insertBefore(w, h.querySelector("b") ? h.querySelector("b").nextSibling : null);
     });
-    // a new client in the open gallery tab
-    const panel = document.querySelector(".sh-social [data-so-panel]");
-    if (panel && !panel.querySelector(".mm-row")) {
-      const kind = panel.dataset.k || "posts", w = document.createElement("div"); w.className = "mm-row";
-      w.append(btn(L("＋ New client", "＋ كلاينت جديد"), "", "group-new", { kind }, "add"));
-      panel.prepend(w);
-    }
+    // a new client: at the top of every gallery tab, and an empty frame at its end
+    document.querySelectorAll(".sh-social [data-so-panel]").forEach((panel) => {
+      const kind = panel.dataset.k || "posts";
+      if (!panel.querySelector(":scope > .mm-newc")) {
+        const w = document.createElement("div"); w.className = "mm-newc";
+        w.append(btn(L("＋ New client", "＋ كلاينت جديد"), "", "group-new", { kind }, "add"), Object.assign(document.createElement("small"), { textContent: { posts: L("a name, then its posts", "الاسم وبعدين بوستاته"), stories: L("a name, then its stories", "الاسم وبعدين ستورياته"), grids: L("a name, then its grid", "الاسم وبعدين الجريد"), rows: L("a name, then its row", "الاسم وبعدين الرو"), carousels: L("a name, then its carousel", "الاسم وبعدين الكاروسيل") }[kind] || "" }));
+        panel.prepend(w);
+      }
+      let end = panel.querySelector(":scope > .mm-endc");
+      if (!end) {
+        end = document.createElement("button"); end.type = "button"; end.className = "mm-endc"; end.innerHTML = `<b>＋</b><span>${L("New client", "كلاينت جديد")}</span>`;
+        end.addEventListener("click", (ev) => { ev.preventDefault(); ev.stopPropagation(); send("group-new", { kind }); });
+      }
+      if (panel.lastElementChild !== end) panel.append(end);
+      const sb = panel.querySelector(".sty-bar");
+      if (sb && !sb.querySelector(".mm-sty-new")) {
+        const e = document.createElement("button"); e.type = "button"; e.className = "mm-sty-new"; e.innerHTML = `<b>＋</b><span>${L("New stories", "ستوريز جديدة")}</span>`;
+        e.addEventListener("click", (ev) => { ev.preventDefault(); ev.stopPropagation(); send("group-new", { kind: "stories" }); });
+        sb.append(e);
+      }
+    });
+    // the print cover: buttons under the name that is showing, and ＋ at the end of the names
+    document.querySelectorAll(".cb-i[data-cvi]").forEach((x) => {
+      if (x.querySelector(".mm-cvb")) return;
+      const i = +x.dataset.cvi, w = document.createElement("div"); w.className = "mm-cvb";
+      w.append(grip(x), btn("↺", L("Replace the picture", "تبديل الصورة"), "print-replace", { list: "cover", i }), btn(L("✎ Edit", "✎ تعديل"), "", "print-edit", { list: "cover", i }), btn("✕", L("Delete", "حذف"), "print-del", { list: "cover", i }, "del"));
+      x.append(w);
+    });
+    const cvl = document.querySelector("#print .cb-l");
+    if (cvl && !cvl.querySelector(".mm-newc")) { const w = document.createElement("div"); w.className = "mm-newc"; w.style.margin = "14px 0 0"; w.append(btn(L("＋ Add to the cover", "＋ أضف على الكفر"), "", "cover-new", {}, "add")); cvl.append(w); }
     // whole sections: one button that opens the full editor of that part
     // (home, about and contact are edited in place — no section button)
     [["branding", [["✎ All branding", "✎ كل البراندنج", "branding"], ["＋ New brand", "＋ براند جديد", "brand-new"]]],
-     ["print", [["✎ Print", "✎ الطباعة", "print"]]],
+     ["clients", [["✎ All clients", "✎ كل الكلاينتس", "clients"]]],
+     ["social", [["✎ Social media", "✎ السوشيال ميديا", "social"], ["＋ New client", "＋ كلاينت جديد", "group-new"]]],
+     ["print", [["✎ Print", "✎ الطباعة", "print"], ["＋ New client", "＋ كلاينت جديد", "print-new-client"]]],
      ["campaigns", [["✎ Campaigns", "✎ الحملات", "campaigns"], ["＋ New campaign", "＋ حملة جديدة", "camp-new"]]],
     ].forEach(([id, list]) => {
       const s = document.getElementById(id); if (!s) return;
-      bar(s, list.map(([en, ar, k]) => /-new$/.test(k) ? btn(L(en, ar), "", k, {}, "add") : btn(L(en, ar), "", "sec", { k })), "mm-sec mm-bar");
+      bar(s, list.map(([en, ar, k]) => /-new/.test(k) ? btn(L(en, ar), "", k, {}, "add") : btn(L(en, ar), "", "sec", { k })), "mm-sec mm-bar");
     });
     // brands: the cards and an open brand
     document.querySelectorAll("[data-open],[data-open-all]").forEach((b) => {
@@ -556,7 +596,7 @@
     }
     // deleted in the dashboard: gone from the preview at once
     if (m.type === "mm-remove") {
-      const A = { social: "si", grids: "gi", rows: "ri", carousels: "cxi", clients: "ci" }[m.list];
+      const A = { social: "si", grids: "gi", rows: "ri", carousels: "cxi", clients: "ci", cover: "cvi" }[m.list];
       if (A) document.querySelectorAll(`[data-${A}="${+m.i}"]`).forEach((el) => {
         const tile = el.closest(".cf-tile") || el;
         // its little edit buttons go at once (nothing left floating where it was)

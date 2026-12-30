@@ -563,7 +563,7 @@
     style: "Text style", glyph: "Small icon", brand: "Client", format: "Size", years: "Years", place: "Company / studio", note: "What you did",
     short: "Short (2 letters)", location: "Location", titleFont: "Font for section titles", cv: "CV (PDF file)", portrait: "Your photo", aboutPhoto: "About photo (wide)",
     email: "Email", phone: "Phone", sticker: "Sticker on “Portfolio”", links: "Links", behance: "Behance", instagram: "Instagram",
-    linkedin: "LinkedIn", whatsapp: "WhatsApp link", experience: "Experience", education: "Education", school: "University / school", degree: "Degree", tools: "Tools", id: "ID (no spaces)",
+    linkedin: "LinkedIn", whatsapp: "WhatsApp link", experience: "Experience", education: "Education", school: "University / school", degree: "Degree", tools: "Tools", id: "ID (no spaces)", kind: "What it is (the small line)",
   };
   const HINT = {
     aboutPhoto: "The wide picture at the top of About — you on one side, the intro text on the empty side. Empty = the one already there.",
@@ -607,6 +607,7 @@
     applications: () => ({ src: "", label: { en: "", ar: "" } }),
     posters: () => ({ src: "", name: "", label: { en: "", ar: "" } }),
     more: () => ({ src: "" }),
+    cover: () => ({ src: "", name: "", kind: { en: "", ar: "" } }),
   };
 
   /* ---------------------------------------------------------- generic editors */
@@ -1028,7 +1029,7 @@
     // what the frame is showing: the buttons on it point at these items, even after the lists change here
     let snap = {};
     const LISTS = () => ({ social: D.content.social, clients: D.content.clients, branding: D.content.branding, campaigns: D.content.campaigns,
-      grids: D.content.socialGrids, rows: D.content.socialRows, carousels: D.content.socialCarousels, menus: D.content.print.menus, posters: D.content.print.posters, packaging: D.content.print.packaging, more: D.content.print.more });
+      grids: D.content.socialGrids, rows: D.content.socialRows, carousels: D.content.socialCarousels, menus: D.content.print.menus, posters: D.content.print.posters, packaging: D.content.print.packaging, more: D.content.print.more, cover: D.content.print.cover });
     const takeSnap = () => { snap = {}; Object.entries(LISTS()).forEach(([k2, a]) => (snap[k2] = a.slice())); };
     const ref = (list, i) => {
       const o = snap[list] && snap[list][i];
@@ -1216,7 +1217,10 @@
         const f = await pickFiles(); if (!f.length) return;
         const [p] = await uploadMany(f); if (p) { SL[key] = p; markDirty(); render(); }
       },
+      "cover-new": () => { const o = TEMPLATE.cover(); D.content.print.cover.push(o); markDirty(); editCover(o); },
       "group-new": ({ kind }) => {
+        // from the home page: which kind first
+        if (!kind) return choose("New client", "What do you want to add for this client?", [["posts", "Single posts"], ["stories", "Stories"], ["grids", "Feed grid"], ["rows", "Row"], ["carousels", "Carousel"]], (k2) => ACT["group-new"]({ kind: k2 }));
         let name = "";
         open("New client", () => {
           const n = input(name, (x) => (name = x)); n.placeholder = "Client name";
@@ -1247,6 +1251,7 @@
       "brand-new": () => { D.content.branding.unshift(newBrand()); markDirty(); brandOpen = 0; open("Brand", () => DRAW.branding(), { wide: true }); },
       "print-edit": ({ list, i }) => {
         const p = ref(list, i); if (!p) return;
+        if (list === "cover") return editCover(p);
         open("Print", () => { const j = at(list, p); if (j < 0) return [note("This one was deleted.")]; return [itemBody(LISTS()[list], j), delBtnFor(list, p, "design")]; });
       },
       "print-del": ({ list, i }) => delNow(list, i, "design"),
@@ -1261,7 +1266,9 @@
         markDirty(); render();
         toast(`${paths.length} added ✓`, "ok", 3000);
       },
-      "print-new-client": ({ list }) => {   // a new client in Menus / Posters / Packaging: its name, then its designs
+      "print-new-client": ({ list }) => {
+        if (!list) return choose("New client", "What kind of print design is it?", [["menus", "Menus"], ["posters", "Posters"], ["packaging", "Packaging"]], (k2) => ACT["print-new-client"]({ list: k2 }));
+        //   // a new client in Menus / Posters / Packaging: its name, then its designs
         let name = "";
         open("New client", () => {
           const n = input(name, (x) => (name = x)); n.placeholder = "Client name";
@@ -1351,6 +1358,11 @@
       const j = at("clients", c); if (j < 0) return [note("This client was deleted.")];
       return [itemBody(D.content.clients, j), note("Upload the logo — the site shows the logo only. The name is used when there is no logo."), delBtnFor("clients", c, "client")];
     });
+    const editCover = (o) => open("Print — home page", () => {
+      const j = at("cover", o); if (j < 0) return [note("This one was deleted.")];
+      return [itemBody(D.content.print.cover, j), note("When the name is the same as a client in the print page, tapping it opens that design."), delBtnFor("cover", o, "name")];
+    });
+    const choose = (title, q, opts, pick) => open(title, () => [note(q), el("div", { class: "list-add", style: "display:grid;gap:10px" }, opts.map(([k2, label]) => el("button", { class: "btn", type: "button", onclick: () => pick(k2) }, label)))]);
     const editCamp = (c) => open("Campaign", () => {
       const j = at("campaigns", c); if (j < 0) return [note("This campaign was deleted.")];
       return [itemBody(D.content.campaigns, j), delBtnFor("campaigns", c, "campaign")];
@@ -1418,7 +1430,7 @@
     ],
     live: () => [LIVE.root()],
     branding: () => brandView(),
-    print: () => [...head("Print", "Menus, posters and packaging — each design is just the client’s name and its picture. Drag one to change its place."), listEditor(D.content.print.menus, "menus", "Menus"), listEditor(D.content.print.posters, "posters", "Posters"), listEditor(D.content.print.packaging, "packaging", "Packaging")],
+    print: () => [...head("Print", "Menus, posters and packaging — each design is just the client’s name and its picture. Drag one to change its place."), el("p", { class: "tip" }, "“Home page names” is what people see first: a name, a small line and one picture. The three lists under it are the designs themselves."), listEditor(D.content.print.cover, "cover", "Home page names"), listEditor(D.content.print.menus, "menus", "Menus"), listEditor(D.content.print.posters, "posters", "Posters"), listEditor(D.content.print.packaging, "packaging", "Packaging")],
     campaigns: () => [...head("Campaigns", "One block per campaign: a main visual and supporting images."), listEditor(D.content.campaigns, "campaigns", "Campaigns")],
     clients: () => [...head("Previous clients", "The logos that fall into the frame. Just pick the logo pictures — each one is turned white, trimmed and sized for the frame by itself. A name is optional (used when there is no logo, and for Google / screen readers)."), el("div", { class: "list-add" }, el("button", { class: "btn", type: "button", onclick: addClientLogos }, "＋ Add client logos")), listEditor(D.content.clients, "clients", "Clients")],
     home: () => [...head("Home screen", "The small work cards that float on the first screen."), listEditor(D.content.heroCards, "heroCards", "Cards", { open: true })],
@@ -1572,6 +1584,8 @@
     D.content.print = D.content.print || {}; ["menus", "posters", "packaging", "more"].forEach((k2) => { if (!Array.isArray(D.content.print[k2])) D.content.print[k2] = []; });
     // print designs keep just the client's name and the picture (the old caption is dropped)
     ["menus", "posters", "packaging", "more"].forEach((k2) => D.content.print[k2].forEach((p) => { if (p && typeof p === "object") { delete p.label; if (typeof p.name !== "string") p.name = p.name && typeof p.name === "object" ? p.name.en || p.name.ar || "" : ""; } }));
+    // the names on the print section of the home page
+    if (!Array.isArray(D.content.print.cover) || !D.content.print.cover.length) D.content.print.cover = JSON.parse(JSON.stringify(window.PRINT_COVER || []));
     shell();
   };
   addEventListener("keydown", (e) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s" && D) { e.preventDefault(); save(); } });
