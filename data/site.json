@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-30T20:27:51.105Z",
+  "updated": "2026-12-30T20:40:08.662Z",
   "site": {
     "name": {
       "en": "Mariam Mustafa",
@@ -1604,6 +1604,26 @@
           },
           {
             "src": "images/2026-12/porrtt-12-apy0o.png"
+          }
+        ]
+      },
+      {
+        "brand": "Mamacare",
+        "slides": [
+          {
+            "src": "images/2026-12/mamacare-post-picks-09-jpg-gjc9i.jpg"
+          },
+          {
+            "src": "images/2026-12/mamacare-post-picks-10-jpg-p1q53.jpg"
+          },
+          {
+            "src": "images/2026-12/mamacare-post-picks-11-jpg-7soer.jpg"
+          },
+          {
+            "src": "images/2026-12/mamacare-post-picks-12-jpg-lnj83.jpg"
+          },
+          {
+            "src": "images/2026-12/mamacare-post-picks-13-jpg-v4qzy.jpg"
           }
         ]
       }
