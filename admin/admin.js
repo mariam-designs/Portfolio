@@ -539,14 +539,48 @@
     ["en", "ar"].forEach((l) => Object.entries(D.text[l] || {}).forEach(([k, v]) => { if (typeof v === "string" && v !== STR[l]?.[k]) out[l][k] = v; }));
     return out;
   };
+  // Something else changed the site while this dashboard was open (another tab, another device, Claude):
+  // both sets of changes are kept. base = what this dashboard opened with, m = what is here now, t = what is on the site now
+  let BASE = null, baseText = "";
+  const sameV = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  const plainO = (v) => v && typeof v === "object" && !Array.isArray(v);
+  const merge3 = (b, m, t) => {
+    if (sameV(m, t) || sameV(t, b)) return m;
+    if (sameV(m, b)) return t;
+    if (plainO(m) && plainO(t)) {
+      const o = {}, B = plainO(b) ? b : {};
+      [...new Set([...Object.keys(m), ...Object.keys(t)])].forEach((k) => { const v = merge3(B[k], m[k], t[k]); if (v !== undefined) o[k] = v; });
+      return o;
+    }
+    if (Array.isArray(m) && Array.isArray(t) && [...m, ...t].every(plainO)) {
+      const S = (a) => new Set((Array.isArray(a) ? a : []).map((x) => JSON.stringify(x))), inB = S(b), inT = S(t), inM = S(m);
+      const id = (x) => x.src || x.logo || x.id || "", mine = new Set(m.map(id).filter(Boolean));
+      const was = new Set((Array.isArray(b) ? b : []).map(id).filter(Boolean));
+      const byId = new Map(t.filter(id).map((x) => [id(x), x]));
+      // untouched here: gone if it was deleted there, or as it was edited there
+      const out = m.map((x) => (!inB.has(JSON.stringify(x)) || inT.has(JSON.stringify(x)) ? x : byId.get(id(x)) || null)).filter(Boolean);
+      // added there: next to the one it follows there
+      t.forEach((x, i) => {
+        const j = JSON.stringify(x); if (inB.has(j) || inM.has(j) || (id(x) && (mine.has(id(x)) || was.has(id(x))))) return;
+        const p = i ? out.findIndex((y) => sameV(y, t[i - 1])) : -1; out.splice(p + 1, 0, x);
+      });
+      return out;
+    }
+    return m;
+  };
   const save = async () => {
     if (saving) return;
     if (pending) { toast("Wait for the uploads to finish…"); return; }
     saving = true; const b = $("#save"); if (b) { b.disabled = true; b.textContent = "Publishing…"; }
     try {
-      const json = JSON.stringify({ updated: new Date().toISOString(), site: D.site, content: D.content, text: cleanText() }, null, 2) + "\n";
       const cur = await getFile("data/site.json");
+      if (cur && cur.text && baseText && cur.text !== baseText) {
+        let there = null; try { there = normal(JSON.parse(cur.text)); } catch (_) {}
+        if (there) { const all = merge3(BASE, clone(D), there); D.site = all.site; D.content = all.content; D.text = all.text; toast("The site had newer changes — they were kept together with yours ✓", "ok", 7000); render(); }
+      }
+      const json = JSON.stringify({ updated: new Date().toISOString(), site: D.site, content: D.content, text: cleanText() }, null, 2) + "\n";
       await putFile("data/site.json", b64enc(json), "Update site from admin", cur && cur.sha);
+      baseText = json; BASE = clone(D);
       dirty = false; updatePill(); if (view === "live") LIVE.show();
       toast(DEMO ? "Demo: this would be published now (nothing was saved)" : "Published ✓ — your site updates in about a minute", "ok", 6000);
     } catch (e) {
@@ -1559,14 +1593,9 @@
       el("details", {}, el("summary", {}, "Advanced"), el("div", { class: "f", style: "margin-top:10px" }, el("label", {}, "Repository"), repo)))));
     tok.focus();
   };
-  const boot = async () => {
-    if (!DEMO) { const r = await gh(""); cfg.branch = r.default_branch || "main"; if (r.permissions && !r.permissions.push) { const e = new Error("no write"); e.msg = "This key can only read — give it Contents: Read and write"; throw e; } }
-    else cfg.branch = "main";
-    let remote = null;
-    try { const f = await getFile("data/site.json"); if (f && f.text.trim()) remote = JSON.parse(f.text); }
-    catch (e) { if (e instanceof SyntaxError) toast("data/site.json could not be read — starting from the site defaults", "bad", 8000); else throw e; }
-    if (!remote && DEMO) { try { const r = await fetch("../data/site.json", { cache: "no-store" }); if (r.ok) remote = await r.json(); } catch (_) {} }
-    D = {
+  // what is read from the site, in the shape the dashboard works with
+  const normal = (remote) => {
+    const D = {
       site: { ...clone(DEF.site), ...(remote && remote.site) },
       content: { ...clone(DEF.content), ...(remote && remote.content) },
       text: { en: { ...(remote && remote.text && remote.text.en) }, ar: { ...(remote && remote.text && remote.text.ar) } },
@@ -1586,6 +1615,16 @@
     ["menus", "posters", "packaging", "more"].forEach((k2) => D.content.print[k2].forEach((p) => { if (p && typeof p === "object") { delete p.label; if (typeof p.name !== "string") p.name = p.name && typeof p.name === "object" ? p.name.en || p.name.ar || "" : ""; } }));
     // the names on the print section of the home page
     if (!Array.isArray(D.content.print.cover) || !D.content.print.cover.length) D.content.print.cover = JSON.parse(JSON.stringify(window.PRINT_COVER || []));
+    return D;
+  };
+  const boot = async () => {
+    if (!DEMO) { const r = await gh(""); cfg.branch = r.default_branch || "main"; if (r.permissions && !r.permissions.push) { const e = new Error("no write"); e.msg = "This key can only read — give it Contents: Read and write"; throw e; } }
+    else cfg.branch = "main";
+    let remote = null;
+    try { const f = await getFile("data/site.json"); if (f && f.text.trim()) { remote = JSON.parse(f.text); baseText = f.text; } }
+    catch (e) { if (e instanceof SyntaxError) toast("data/site.json could not be read — starting from the site defaults", "bad", 8000); else throw e; }
+    if (!remote && DEMO) { try { const r = await fetch("../data/site.json", { cache: "no-store" }); if (r.ok) remote = await r.json(); } catch (_) {} }
+    D = normal(remote); BASE = clone(D);
     shell();
   };
   addEventListener("keydown", (e) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s" && D) { e.preventDefault(); save(); } });

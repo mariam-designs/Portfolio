@@ -1133,24 +1133,59 @@
     ],
     "social": [
       {
+        "src": "images/2026-12/soft-post-01.webp",
+        "format": "post",
+        "brand": "Soft"
+      },
+      {
+        "src": "images/2026-12/hamada-post-01.webp",
+        "format": "post",
+        "brand": "Hamada"
+      },
+      {
+        "src": "images/2026-12/hamada-post-02.webp",
+        "format": "post",
+        "brand": "Hamada"
+      },
+      {
+        "src": "images/2026-12/hamada-post-03.webp",
+        "format": "post",
+        "brand": "Hamada"
+      },
+      {
+        "src": "images/2026-12/kow-co-post-01.webp",
+        "format": "post",
+        "brand": "KOW CO."
+      },
+      {
+        "src": "images/2026-12/jarwan-story-01.webp",
+        "format": "story",
+        "brand": "Jarwan Coffee"
+      },
+      {
+        "src": "images/2026-12/jarwan-story-02.webp",
+        "format": "story",
+        "brand": "Jarwan Coffee"
+      },
+      {
         "src": "images/2026-12/jabal-pharmacyy-24-zpwrf.jpg",
         "format": "post",
-        "brand": ""
+        "brand": "Jabal Pharmacy"
       },
       {
         "src": "images/2026-12/jabal-pharmacy-16-opufe.jpg",
         "format": "post",
-        "brand": ""
+        "brand": "Jabal Pharmacy"
       },
       {
         "src": "images/2026-12/jabal-pharmacy-07-n4ipg.jpg",
         "format": "post",
-        "brand": ""
+        "brand": "Jabal Pharmacy"
       },
       {
         "src": "images/2026-12/artboard-2-copy-4-7ezlw.jpg",
         "format": "post",
-        "brand": ""
+        "brand": "Jabal Pharmacy"
       },
       {
         "src": "images/2026-12/artboard-12-khnmu.jpg",
@@ -1216,42 +1251,42 @@
       {
         "src": "images/2026-12/artboard-6-copy-21vq9.webp",
         "format": "story",
-        "brand": ""
+        "brand": "Al-Barakat"
       },
       {
         "src": "images/2026-12/artboard-6-copy-5-ummiz.webp",
         "format": "story",
-        "brand": ""
+        "brand": "Perfect Bite"
       },
       {
         "src": "images/2026-12/artboard-7-copy-1v2jj.webp",
         "format": "story",
-        "brand": ""
+        "brand": "Al-Barakat"
       },
       {
         "src": "images/2026-12/artboard-6-copy-6-1gp04.webp",
         "format": "story",
-        "brand": ""
+        "brand": "Perfect Bite"
       },
       {
         "src": "images/2026-12/artboard-6-copy-4-yc684.webp",
         "format": "story",
-        "brand": ""
+        "brand": "Al-Barakat"
       },
       {
         "src": "images/2026-12/artboard-7-copy-3-gauu3.webp",
         "format": "story",
-        "brand": ""
+        "brand": "Al-Barakat"
       },
       {
         "src": "images/2026-12/artboard-6-copy-1-hnrms.webp",
         "format": "story",
-        "brand": ""
+        "brand": "Al-Barakat"
       },
       {
         "src": "images/2026-12/artboard-7-copy-5-ayqph.jpg",
         "format": "story",
-        "brand": ""
+        "brand": "Perfect Bite"
       },
       {
         "src": "images/2026-12/artboard-1-copy-7-2-vbn8y.jpg",
@@ -1360,6 +1395,11 @@
       },
       {
         "src": "images/2026-12/soft-st-05-kbq16.jpg",
+        "format": "story",
+        "brand": "Soft"
+      },
+      {
+        "src": "images/2026-12/soft-story-06.webp",
         "format": "story",
         "brand": "Soft"
       },
