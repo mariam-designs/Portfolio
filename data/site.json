@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-30T20:16:03.149Z",
+  "updated": "2026-12-30T20:25:53.626Z",
   "site": {
     "name": {
       "en": "Mariam Mustafa",
@@ -1204,31 +1204,6 @@
         "brand": "Route 65"
       },
       {
-        "src": "images/2026-12/fatty-dabs-crazy-cow-jpg-qddh6.jpg",
-        "format": "story",
-        "brand": "Fatty Dabs"
-      },
-      {
-        "src": "images/2026-12/monday-offers-fasss-28-g6uq0.jpg",
-        "format": "story",
-        "brand": "Fatty Dabs"
-      },
-      {
-        "src": "images/2026-12/monday-offers-fasss-29-h2d5j.jpg",
-        "format": "story",
-        "brand": "Fatty Dabs"
-      },
-      {
-        "src": "images/2026-12/monday-offers-fatty-dabsee-s6nu2.jpg",
-        "format": "story",
-        "brand": "Fatty Dabs"
-      },
-      {
-        "src": "images/2026-12/monday-offers-fatty-dabsww-rdctz.jpg",
-        "format": "story",
-        "brand": "Fatty Dabs"
-      },
-      {
         "src": "images/2026-12/fatty-dabs-12-24vkd.webp",
         "format": "story",
         "brand": "Fatty Dabs"
@@ -1240,6 +1215,11 @@
       },
       {
         "src": "images/2026-12/fatty-dabs-14-neanv.webp",
+        "format": "story",
+        "brand": "Fatty Dabs"
+      },
+      {
+        "src": "images/2026-12/fatty-dabs-crazy-cow-jpg-qddh6.jpg",
         "format": "story",
         "brand": "Fatty Dabs"
       },
@@ -1572,24 +1552,28 @@
     "socialCarousels": [
       {
         "brand": "",
+        "slides": []
+      },
+      {
+        "brand": "Technology the smart soulotion",
         "slides": [
           {
             "src": "images/2026-12/artboard-4-1-bazor.jpg"
           },
           {
-            "src": "images/2026-12/artboard-4-copy-2-ywa1w.jpg"
+            "src": "images/2026-12/artboard-4-copy-pi1nu.jpg"
           },
           {
             "src": "images/2026-12/artboard-4-copy-3-hgi91.jpg"
           },
           {
-            "src": "images/2026-12/artboard-4-copy-pi1nu.jpg"
-          },
-          {
-            "src": "images/2026-12/artboard-5-copy-lqc1x.jpg"
+            "src": "images/2026-12/artboard-4-copy-2-ywa1w.jpg"
           },
           {
             "src": "images/2026-12/artboard-5-ftuuz.jpg"
+          },
+          {
+            "src": "images/2026-12/artboard-5-copy-lqc1x.jpg"
           }
         ]
       },
