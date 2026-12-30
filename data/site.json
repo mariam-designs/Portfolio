@@ -1133,6 +1133,41 @@
     ],
     "social": [
       {
+        "src": "images/2026-12/soft-post-01.webp",
+        "format": "post",
+        "brand": "Soft"
+      },
+      {
+        "src": "images/2026-12/hamada-post-01.webp",
+        "format": "post",
+        "brand": "Hamada"
+      },
+      {
+        "src": "images/2026-12/hamada-post-02.webp",
+        "format": "post",
+        "brand": "Hamada"
+      },
+      {
+        "src": "images/2026-12/hamada-post-03.webp",
+        "format": "post",
+        "brand": "Hamada"
+      },
+      {
+        "src": "images/2026-12/kow-co-post-01.webp",
+        "format": "post",
+        "brand": "KOW CO."
+      },
+      {
+        "src": "images/2026-12/jarwan-story-01.webp",
+        "format": "story",
+        "brand": "Jarwan Coffee"
+      },
+      {
+        "src": "images/2026-12/jarwan-story-02.webp",
+        "format": "story",
+        "brand": "Jarwan Coffee"
+      },
+      {
         "src": "images/2026-12/artboard-12-khnmu.jpg",
         "format": "post",
         "brand": "Technology the smart solution"
@@ -1270,6 +1305,11 @@
       },
       {
         "src": "images/2026-12/soft-st-05-kbq16.jpg",
+        "format": "story",
+        "brand": "Soft"
+      },
+      {
+        "src": "images/2026-12/soft-story-06.webp",
         "format": "story",
         "brand": "Soft"
       },
