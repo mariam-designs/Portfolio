@@ -3502,3 +3502,54 @@ body:has(.hero--about) #about{padding-top:clamp(calc(12*var(--u)),2vw,calc(28*va
   .sh-social .so-stories > *,.sh-socat .so-stories.is-full > *{content-visibility:visible;contain-intrinsic-size:none}
   .sh-social .so-client[data-kind="stories"] + .so-client[data-kind="stories"]{margin-top:calc(28*var(--u))}
 }
+
+/* ===== v61: smaller Previous-clients boxes, so all the logos sit inside the frame with some air above the pile ===== */
+.cf-tile.is-logo{width:calc(98*var(--u));height:calc(57*var(--u));border-radius:calc(17*var(--u))}
+.cf-tile .cl-lg{max-width:calc(74*var(--u));max-height:calc(41*var(--u))}
+@media (max-width:760px){
+  .cf-tile.is-logo{width:calc(60*var(--u));height:calc(38*var(--u));border-radius:calc(12*var(--u))}
+  .cf-tile .cl-lg{max-width:calc(47*var(--u));max-height:calc(27*var(--u))}
+}
+
+/* the detail pages never slide sideways (rows that run to the screen edge were 2px wider than it) */
+.sheet-body{overflow-x:hidden}
+/* white client logos: on a purple circle so they can be seen; long client names take two lines instead of being cut */
+.has-lg.is-lt{background:radial-gradient(circle at 30% 25%,#a855f7,#6d28d9 70%,#4c1d95)!important}
+.has-lg.is-lt img{padding:17%}
+.sty-nm{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;text-align:center;text-wrap:balance}
+/* less empty space between Previous clients and Branding */
+.clients{padding-bottom:clamp(calc(14*var(--u)),2vw,calc(30*var(--u)))}
+@media (min-width:761px) and (max-width:1100px){
+  .cf-tile.is-logo{width:calc(84*var(--u));height:calc(50*var(--u));border-radius:calc(15*var(--u))}
+  .cf-tile .cl-lg{max-width:calc(64*var(--u));max-height:calc(36*var(--u))}
+}
+/* a tall picture opened full screen always fits the width too (posts were cut at the sides on phones) */
+.viewer-stage .media.tall{height:auto;width:min(100%,calc(84vh*(var(--ar,4/5))));max-height:none}
+
+/* ===== v62: a row's posts open full screen with arrows; carousels sit up to 3 beside each other ===== */
+.ig-t[data-row-open]{cursor:zoom-in}
+.ig-t[data-row-open]:focus-visible{outline:calc(2*var(--u)) solid #c084fc;outline-offset:calc(-2*var(--u))}
+.gv.solo .gv-back{display:none}
+.gv.solo .gv-top{position:relative;z-index:3;pointer-events:none}
+.gv.solo .gv-x{pointer-events:auto}
+@media (max-width:760px){
+  .gv-arw{display:grid;width:calc(40*var(--u));height:calc(40*var(--u));margin-top:calc(-20*var(--u));background:rgba(12,6,20,.62);border-color:rgba(255,255,255,.28)}
+  .gv-arw.prev{left:calc(16*var(--u))}.gv-arw.next{right:calc(16*var(--u))}
+}
+.so-ccols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-flow:row dense;align-items:start;gap:clamp(calc(34*var(--u)),4vw,calc(54*var(--u))) clamp(calc(20*var(--u)),2.4vw,calc(32*var(--u)))}
+.sh-social .so-ccols > .so-ccol,.sh-social .so-ccols > .so-ccol + .so-ccol{grid-column:span var(--n);min-width:0;margin-top:0}
+.so-ccol .so-cstrip{grid-template-columns:repeat(var(--n),minmax(0,1fr))}
+@media (max-width:1000px){
+  .so-ccols{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .sh-social .so-ccols > .so-ccol,.sh-social .so-ccols > .so-ccol + .so-ccol{grid-column:span var(--n2)}
+  .so-ccol .so-cstrip{grid-template-columns:repeat(var(--n2),minmax(0,1fr))}
+}
+@media (max-width:600px){
+  .so-ccols{grid-template-columns:minmax(0,1fr)}
+  .sh-social .so-ccols > .so-ccol,.sh-social .so-ccols > .so-ccol + .so-ccol{grid-column:auto}
+  .so-ccol .so-cstrip{grid-template-columns:minmax(0,1fr)}
+}
+/* dashboard: "add another carousel" is a slim bar under the client's carousels, so the preview keeps the site's real layout */
+.so-ccol .mm-car-new{grid-column:1/-1;min-height:calc(48*var(--u));grid-auto-flow:column;align-items:center;gap:calc(8*var(--u))}
+.so-ccol .mm-car-new b{font-size:calc(20*var(--u))}
+.mm-edit .so-ccol .so-gh{margin-bottom:calc(46*var(--u))}

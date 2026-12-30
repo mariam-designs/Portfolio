@@ -241,11 +241,7 @@
         "logo": "assets/clients/vrty.png"
       },
       {
-        "name": "KOW CO.",
-        "logo": "assets/clients/kow-co.png"
-      },
-      {
-        "name": "Client",
+        "name": "Error",
         "logo": "assets/clients/client-robot.png"
       },
       {
@@ -265,80 +261,72 @@
         "logo": ""
       },
       {
-        "name": "",
-        "logo": "images/2026-12/al-barakat-82nk9.png"
+        "name": "Al-Barakat Sweets",
+        "logo": "images/2026-12/logos/al-barakat-82nk9.webp"
+      },
+      {
+        "name": "Analog Gaming Center",
+        "logo": "images/2026-12/logos/analog-logo-01-68os1.webp"
+      },
+      {
+        "name": "Hamasat - همسات",
+        "logo": "images/2026-12/logos/png-1-02htx.webp"
+      },
+      {
+        "name": "Purity Iraq",
+        "logo": "images/2026-12/logos/purity-logo-01-urtae.webp"
       },
       {
         "name": "",
-        "logo": "images/2026-12/analog-logo-01-68os1.png"
+        "logo": "images/2026-12/logos/smart-logo-09-bi5wx.webp"
+      },
+      {
+        "name": "Grill Chicken Tikka",
+        "logo": "images/2026-12/logos/artboard-1-copy-20r-l67w7.webp"
+      },
+      {
+        "name": "GR Agency",
+        "logo": "images/2026-12/logos/gr-agency-logos-01-anczk.webp"
+      },
+      {
+        "name": "Fluffy Burger",
+        "logo": "images/2026-12/logos/fluffy-burger-logos-07-xjhqk.webp"
+      },
+      {
+        "name": "Fluffy Fry & Pie",
+        "logo": "images/2026-12/logos/fluffy-burger-logos-08-mzklu.webp"
       },
       {
         "name": "",
-        "logo": "images/2026-12/png-1-02htx.png"
+        "logo": "images/2026-12/logos/lychee-fruit-logo-ffnuj.webp"
       },
       {
         "name": "",
-        "logo": "images/2026-12/purity-logo-01-urtae.png"
+        "logo": "images/2026-12/logos/seen-logo-27r2u.webp"
       },
       {
         "name": "",
-        "logo": "images/2026-12/smart-logo-09-bi5wx.png"
+        "logo": "images/2026-12/logos/image-49hsr.webp"
+      },
+      {
+        "name": "Simsimyeh Shawerma",
+        "logo": "images/2026-12/logos/simsimyeh-logo-01-nbcpn.webp"
+      },
+      {
+        "name": "Ma3lom",
+        "logo": "images/2026-12/logos/ma3lom-tjvvl.webp"
+      },
+      {
+        "name": "KOW CO.",
+        "logo": "images/2026-12/logos/kow-co-11-g952u.webp"
       },
       {
         "name": "",
-        "logo": "images/2026-12/artboard-1-copy-20r-l67w7.png"
+        "logo": "images/2026-12/logos/red-calligraphy-logo-qwfjh.webp"
       },
       {
         "name": "",
-        "logo": "images/2026-12/gr-agency-logos-01-anczk.png"
-      },
-      {
-        "name": "",
-        "logo": "images/2026-12/fluffy-burger-logos-07-xjhqk.png"
-      },
-      {
-        "name": "",
-        "logo": "images/2026-12/fluffy-burger-logos-08-mzklu.png"
-      },
-      {
-        "name": "",
-        "logo": "images/2026-12/lychee-fruit-logo-ffnuj.png"
-      },
-      {
-        "name": "",
-        "logo": "images/2026-12/seen-logo-27r2u.png"
-      },
-      {
-        "name": "",
-        "logo": "images/2026-12/image-49hsr.png"
-      },
-      {
-        "name": "",
-        "logo": "images/2026-12/simsimyeh-logo-01-nbcpn.png"
-      },
-      {
-        "name": "",
-        "logo": "images/2026-12/ma3lom-tjvvl.png"
-      },
-      {
-        "name": "",
-        "logo": "images/2026-12/kow-co-11-g952u.png"
-      },
-      {
-        "name": "",
-        "logo": "images/2026-12/red-calligraphy-logo-qwfjh.png"
-      },
-      {
-        "name": "",
-        "logo": "images/2026-12/logo-black-illat.png"
-      },
-      {
-        "name": "",
-        "logo": ""
-      },
-      {
-        "name": "",
-        "logo": "images/2026-12/hekaya-saj-4-01-dfa6j.png"
+        "logo": "images/2026-12/logos/logo-black-illat.webp"
       },
       {
         "name": "",
@@ -346,11 +334,35 @@
       },
       {
         "name": "",
-        "logo": "images/2026-12/fresh-bites-sandwiches-more-xirzv.png"
+        "logo": "images/2026-12/logos/hekaya-saj-4-01-dfa6j.webp"
       },
       {
         "name": "",
-        "logo": "images/2026-12/glossy-arabic-breakfast-logo-sticker-nd9fe.png"
+        "logo": ""
+      },
+      {
+        "name": "Fresh Bites",
+        "logo": "images/2026-12/logos/fresh-bites-sandwiches-more-xirzv.webp"
+      },
+      {
+        "name": "",
+        "logo": "images/2026-12/logos/glossy-arabic-breakfast-logo-sticker-nd9fe.webp"
+      },
+      {
+        "name": "",
+        "logo": ""
+      },
+      {
+        "name": "Eatjoy",
+        "logo": "images/2026-12/logos/eatjoy-spread-the-joy-jn77f.webp"
+      },
+      {
+        "name": "One Piece Burger",
+        "logo": "images/2026-12/logos/screenshot-2026-12-25-001355-2oq12.webp"
+      },
+      {
+        "name": "PastaRella",
+        "logo": "images/2026-12/logos/screenshot-2026-12-25-001524-cote1.webp"
       },
       {
         "name": "",
@@ -358,79 +370,63 @@
       },
       {
         "name": "",
-        "logo": "images/2026-12/eatjoy-spread-the-joy-jn77f.png"
+        "logo": ""
+      },
+      {
+        "name": "Armani Decoration",
+        "logo": "images/2026-12/logos/armani-ugrsj.webp"
+      },
+      {
+        "name": "Kina",
+        "logo": "images/2026-12/logos/artboard-1-copy-2-tbcp3.webp"
+      },
+      {
+        "name": "Bbrose",
+        "logo": "images/2026-12/logos/artboard-1-copy-6-1x-1-8hy1w.webp"
+      },
+      {
+        "name": "Rewaq - رواق",
+        "logo": "images/2026-12/logos/artboard-1-kh7ff.webp"
       },
       {
         "name": "",
-        "logo": "images/2026-12/screenshot-2026-12-25-001355-2oq12.png"
+        "logo": "images/2026-12/logos/artboard-2-3-ql56g.webp"
       },
       {
-        "name": "",
-        "logo": "images/2026-12/screenshot-2026-12-25-001524-cote1.png"
+        "name": "Tasheh",
+        "logo": "images/2026-12/logos/artboard-4-2-jt3vs.webp"
+      },
+      {
+        "name": "Frida",
+        "logo": "images/2026-12/logos/frida-logo-qpdc0.webp"
+      },
+      {
+        "name": "Jabal Pharmacy",
+        "logo": "images/2026-12/logos/jabal-pharmacy-heartbeat-logo-1-2dvlf.webp"
+      },
+      {
+        "name": "Alhakeem Travel & Tourism",
+        "logo": "images/2026-12/logos/logo-al-hakeem-1pbxt.webp"
       },
       {
         "name": "",
         "logo": ""
       },
       {
-        "name": "",
-        "logo": ""
+        "name": "Papa Smash",
+        "logo": "images/2026-12/logos/logo-hh3jd.webp"
       },
       {
-        "name": "",
-        "logo": "images/2026-12/armani-ugrsj.png"
+        "name": "Soft",
+        "logo": "images/2026-12/logos/soft-09-j1ucf.webp"
       },
       {
-        "name": "",
-        "logo": "images/2026-12/artboard-1-copy-2-tbcp3.png"
+        "name": "Trend Jo",
+        "logo": "images/2026-12/logos/trend-jo-logo-white-3m1mi.webp"
       },
       {
-        "name": "",
-        "logo": "images/2026-12/artboard-1-copy-6-1x-1-8hy1w.png"
-      },
-      {
-        "name": "",
-        "logo": "images/2026-12/artboard-1-kh7ff.png"
-      },
-      {
-        "name": "",
-        "logo": "images/2026-12/artboard-2-3-ql56g.png"
-      },
-      {
-        "name": "",
-        "logo": "images/2026-12/artboard-4-2-jt3vs.png"
-      },
-      {
-        "name": "",
-        "logo": "images/2026-12/frida-logo-qpdc0.png"
-      },
-      {
-        "name": "",
-        "logo": "images/2026-12/jabal-pharmacy-heartbeat-logo-1-2dvlf.png"
-      },
-      {
-        "name": "",
-        "logo": "images/2026-12/logo-al-hakeem-1pbxt.png"
-      },
-      {
-        "name": "",
-        "logo": ""
-      },
-      {
-        "name": "",
-        "logo": "images/2026-12/logo-hh3jd.png"
-      },
-      {
-        "name": "",
-        "logo": "images/2026-12/soft-09-j1ucf.png"
-      },
-      {
-        "name": "",
-        "logo": "images/2026-12/trend-jo-logo-white-3m1mi.png"
-      },
-      {
-        "name": "",
-        "logo": "images/2026-12/whatsapp-image-2026-12-22-at-15-05-38qwz.png"
+        "name": "Marshmello",
+        "logo": "images/2026-12/logos/whatsapp-image-2026-12-22-at-15-05-38qwz.webp"
       },
       {
         "name": "",
@@ -1138,7 +1134,7 @@
     "social": [
       {
         "format": "post",
-        "brand": "Hamasat - همسات ",
+        "brand": "Hamasat - همسات",
         "src": "images/2026-12/hamasat-55-17-h2dwb.jpg",
         "featured": 1
       },
@@ -1260,57 +1256,57 @@
       {
         "src": "images/2026-12/artboard-1-copy-10-2-xjtat.webp",
         "format": "story",
-        "brand": ""
+        "brand": "Rewaq - رواق"
       },
       {
         "src": "images/2026-12/artboard-1-copy-8-4-g9cqe.webp",
         "format": "story",
-        "brand": ""
+        "brand": "Rewaq - رواق"
       },
       {
         "src": "images/2026-12/artboard-1-copy-14-1-tmiu8.webp",
         "format": "story",
-        "brand": ""
+        "brand": "Rewaq - رواق"
       },
       {
         "src": "images/2026-12/artboard-1-copy-17-1-rdsc8.webp",
         "format": "story",
-        "brand": ""
+        "brand": "Rewaq - رواق"
       },
       {
         "src": "images/2026-12/artboard-1-copy-5-3-g5kbi.webp",
         "format": "story",
-        "brand": ""
+        "brand": "Rewaq - رواق"
       },
       {
         "src": "images/2026-12/artboard-1-copy-17-2-1wfxx.webp",
         "format": "story",
-        "brand": "Lune Skin"
+        "brand": "Grill Chicken Tikka"
       },
       {
         "src": "images/2026-12/artboard-1-copy-77-3gsup.webp",
         "format": "story",
-        "brand": "Lune Skin"
+        "brand": "Grill Chicken Tikka"
       },
       {
         "src": "images/2026-12/artboard-1-copy-21-1-4i7fm.webp",
         "format": "story",
-        "brand": "Lune Skin"
+        "brand": "Grill Chicken Tikka"
       },
       {
         "format": "story",
-        "brand": "Lune Skin",
+        "brand": "Grill Chicken Tikka",
         "src": "images/2026-12/grill-chicken-tikka-09-aetv7.jpg"
       },
       {
         "src": "images/2026-12/artboard-1-copy-26-6dap6.webp",
         "format": "story",
-        "brand": "Lune Skin"
+        "brand": "Grill Chicken Tikka"
       },
       {
         "src": "images/2026-12/grill-chicken-tikka44545-04-jjzw3.jpg",
         "format": "story",
-        "brand": "Lune Skin"
+        "brand": "Grill Chicken Tikka"
       },
       {
         "format": "post",
@@ -1326,21 +1322,21 @@
       {
         "src": "images/2026-12/artboard-1-copy-4-1-52vsv.webp",
         "format": "story",
-        "brand": "Nabd Festival"
+        "brand": "Analog Gaming Center"
       },
       {
         "src": "images/2026-12/artboard-1-copy-3-z27lu.webp",
         "format": "story",
-        "brand": "Nabd Festival"
+        "brand": "Analog Gaming Center"
       },
       {
         "src": "images/2026-12/analoge-08-yl1wd.jpg",
         "format": "story",
-        "brand": "Nabd Festival"
+        "brand": "Analog Gaming Center"
       },
       {
         "format": "story",
-        "brand": "Nabd Festival",
+        "brand": "Hamada",
         "src": "images/2026-12/porrtt258-nume8.jpg"
       },
       {

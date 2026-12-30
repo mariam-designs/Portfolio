@@ -796,7 +796,7 @@
     },
     carousels: {
       label: "Carousels", count: () => D.content.socialCarousels.length,
-      lead: "Swipeable posts. Upload the slides — they line up by file name — the first slide is the cover. Carousels show under their client name.",
+      lead: "Swipeable posts. Upload the slides — they line up by file name — the first slide is the cover. On the site up to 3 carousels sit beside each other: a client with one takes one place, and a client with more keeps them side by side.",
       draw: () => {
         const arr = D.content.socialCarousels;
         return [el("div", { class: "toolbar" }, newSetBtn(arr, "+ New carousel", () => ({ brand: "", slides: [] }))), dragTip.cloneNode(true),
